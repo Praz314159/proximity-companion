@@ -42,3 +42,12 @@ This tree is a LOCAL-ONLY git repo (initialized 2026-07-21 for the
 consolidation; never pushed — the public remote carries `vanish` only, per
 the hygiene rule). Large binaries (`data/compressed/`, `*.bin`) are
 gitignored but remain on disk. Snapshot before any reorganization.
+
+## Naming convention
+
+Active scripts are verb-prefixed by role: `verify_` (theorem/identity
+verification seams), `census_` (measurements over a space), `certify_`
+(exhaustive certifications), `probe_` (decisive one-shot measurements).
+Suite gates are `sNN_topic.py` (claim-indexed, ordered). `legacy/`,
+`landscape/archive/`, and `additive/` keep their historical `exp` names —
+the notes cite them, and frozen means frozen.

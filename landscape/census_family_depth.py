@@ -55,7 +55,7 @@ def census(p):
     # ratio: recompute best rho at this prime (freeze e6 = rho e2 -> word
     # x^13 - rho x^9 up to sign conventions; scan rho over observed ratios)
     from itertools import combinations
-    from hyperplane_zoo import e_vec
+    from census_cut_families import e_vec
     subsets = list(combinations(range(S_), 8))
     V = np.zeros((len(subsets), 9), dtype=np.int64)
     for i, S in enumerate(subsets):

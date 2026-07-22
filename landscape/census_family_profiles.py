@@ -1,6 +1,6 @@
 """Zoo round 2 — separate cut size (with multiplicity) from codeword count.
 
-For each interesting hyperplane b from hyperplane_zoo.py, reconstruct the
+For each interesting hyperplane b from census_cut_families.py, reconstruct the
 word  w(x) = sum_j (-1)^j b_j x^{r-1+j}  (so that D_S(w) = <b, e(Sbar)>),
 decode it exactly, and report:
     cut |Z(b)|  vs  L = #codewords  vs  agreement profile {a_f: count},
@@ -104,7 +104,7 @@ def main():
     # S bar avoiding dom[0]? find by fitting on 8 such moment rows
     rows = [V[i].tolist() for i, s in enumerate(subsets) if 0 in s][:8]
     import random as _r
-    from hyperplane_zoo import nullspace_row
+    from census_cut_families import nullspace_row
     b0 = nullspace_row(rows, P)
     results.append(profile(b0, dom, V, P, "RANSAC-type (distance-1 word?)"))
 
@@ -135,9 +135,9 @@ def main():
         b = [cf[0], 0, cf[1], 0, cf[2], 0, cf[3], 0, cf[4]]
         results.append(profile(b, dom, V, P, f"SWEEP {cf}"))
 
-    with open("hyperplane_zoo2.json", "w") as f:
+    with open("census_family_profiles.json", "w") as f:
         json.dump(results, f, indent=1)
-    print("wrote hyperplane_zoo2.json")
+    print("wrote census_family_profiles.json")
 
 
 if __name__ == "__main__":

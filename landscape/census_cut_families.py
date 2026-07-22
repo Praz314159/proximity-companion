@@ -18,7 +18,7 @@ Questions:
      the objects we want to discover.
 
 Primes: 65537 (clean), 257 (clean, small), 97 (worst s=16 accident prime).
-Output: hyperplane_zoo.json + console summary.
+Output: census_cut_families.json + console summary.
 """
 import json
 import random
@@ -131,6 +131,6 @@ if __name__ == "__main__":
               f" top10={r['top10']}, median={r['median']}")
         if "best_cut_topclass_profile" in r:
             print(f"    best-cut GS-class profile: {r['best_cut_topclass_profile']}")
-    with open("hyperplane_zoo.json", "w") as f:
+    with open("census_cut_families.json", "w") as f:
         json.dump(results, f, indent=1)
-    print("wrote hyperplane_zoo.json")
+    print("wrote census_cut_families.json")

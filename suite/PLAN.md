@@ -45,3 +45,19 @@ README.md            # findings ledger F1-F19 (kept, gains a suite map section)
 - The 11-anomaly mechanism (p^2-divisibility vs embedding counts) and its
   census-based fix become a documented pitfall + golden test in s04.
 ```
+
+## 2026-07-21 additions (the multiplicative / top-cut program)
+
+- `s15_theorem_b_mult.py` — runs the full Theorem B_mult gate
+  (`landscape/verify_theorem_b_mult.py`, T1–T9).
+- `s16_topcut_certify.py` — certification pins off `vanish.cut_max_sparse`:
+  698 (three primes) / 3074 / exceeder L-profiles.
+- `s17_zoo_families.py` — the q=1 family zoo pins: cloud fibers 810/70/266,
+  accident jumps at 97 with top-class immunity, decode + clique identity.
+
+## Naming convention (2026-07-22)
+
+Active landscape scripts are verb-prefixed by epistemic role:
+`verify_` (theorem/identity seams), `census_` (measurements),
+`certify_` (exhaustive certifications), `probe_` (decisive one-shots).
+Archived and legacy names are frozen (notes cite them).

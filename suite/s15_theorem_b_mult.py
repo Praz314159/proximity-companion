@@ -13,7 +13,7 @@ import sys
 from common import report
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GATE = os.path.join(HERE, "..", "landscape", "theorem_b_mult.py")
+GATE = os.path.join(HERE, "..", "landscape", "verify_theorem_b_mult.py")
 
 
 def main():
