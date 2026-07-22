@@ -1,0 +1,13 @@
+  rho  delta  Johns  q  maxL bucket  ratio   e1H maxfr  kind
+0.500  0.250  0.293  4     1      1    1.0  -0.0   1.0  bucket-like 
+0.500  0.312  0.293  3     3      3    1.0  1.58  0.33  mixed*
+0.500  0.375  0.293  2    13      3    4.3   3.7  0.08  ENTROPY*
+0.500  0.438  0.293  1   715     35   20.4  6.54  0.04  ENTROPY*
+0.250  0.500  0.500  4     2      2    1.0   1.0   0.5  mixed 
+0.250  0.562  0.500  3     3      3    1.0  1.58  0.33  mixed*
+0.250  0.625  0.500  2     7      3    2.3  2.81  0.14  ENTROPY*
+0.250  0.688  0.500  1   273     21   13.0  7.98  0.01  ENTROPY*
+
+(* = beyond Johnson)   178.9s
+dumped useful_families/map_capacity.json
+EXIT=0

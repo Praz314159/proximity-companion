@@ -1,0 +1,17 @@
+finding exact-810 extremizers ...
+  p=257 seeds 7,23; p=577 seed 8
+run A (p=257): edges=810 degrees[min,max]=[405,405] packing CERTIFIED; intersection dist {'0': 405, '2': 23120, '3': 76192, '4': 128616, '5': 76192, '6': 23120}; |Aut ∩ D16| = 16
+run B (p=257): edges=810 degrees[min,max]=[405,405] packing CERTIFIED; intersection dist {'0': 405, '2': 23120, '3': 76192, '4': 128616, '5': 76192, '6': 23120}; |Aut ∩ D16| = 16
+run C (p=577): edges=810 degrees[min,max]=[405,405] packing CERTIFIED; intersection dist {'0': 405, '2': 23120, '3': 76192, '4': 128616, '5': 76192, '6': 23120}; |Aut ∩ D16| = 16
+
+within-prime  (257a vs 257b): invariants EQUAL; dihedral-canonical IDENTICAL
+across primes (257  vs 577 ): invariants EQUAL; dihedral-canonical IDENTICAL
+link sizes run A: [405] (K(15,6,7) = 405)
+link sizes run C: [405] (K(15,6,7) = 405)
+
+constant-weight-code comparison (edges = CW code n=16 d=4 w=8):
+  Johnson-chain upper bound A(16,4,8) <= 1396
+  measured design D(16,7,8) = 810; classical RS bound = 1430
+  chain values: [((10, 2), 5), ((11, 3), 18), ((12, 4), 54), ((13, 5), 140), ((14, 6), 326), ((15, 7), 698), ((16, 8), 1396)]
+  (exact A(16,4,8) from Brouwer tables: pending lookup)
+wrote design_extract.json

@@ -1,0 +1,131 @@
+
+=== hybrid rank tests: (s=16, k=6, t=8), q=2, p=65537 (death rank = n-k = 10) ===
+  [context: additive bucket_e = 6, m_struct = 6]
+  A: GS-2 moments (control)              |C|=60     DEAD (rank 10 = n-k after 6 sets)
+  C: all antipodal-pair sets             |C|=70     DEAD (rank 10 = n-k after 5 sets)
+  B: pair-hybrid class c=0               |C|=9      *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+  B: pair-hybrid class c=1               |C|=8      *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+  B: pair-hybrid class c=2               |C|=10     *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+  B: pair-hybrid class c=3               |C|=8      *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+  B: pair-hybrid class c=4               |C|=9      *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+  B: pair-hybrid class c=5               |C|=8      *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+  B: pair-hybrid class c=6               |C|=10     *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+  B: pair-hybrid class c=7               |C|=8      *** HIT *** (rank 8 < 10; kernel dim 8 > k=6)
+
+=== hybrid rank tests: (s=32, k=16, t=18), q=2, p=2130706433 (death rank = n-k = 16) ===
+  [context: additive bucket_e = 35, m_struct = 35]
+  A: GS-2 moments (control)              |C|=60     DEAD (rank 16 = n-k after 8 sets)
+  C: all antipodal-pair sets             |C|=11440  DEAD (rank 16 = n-k after 8 sets)
+  B: pair-hybrid class c=0               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=1               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=2               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=3               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=4               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=5               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=6               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=7               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=8               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=9               |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=10              |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=11              |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=12              |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=13              |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=14              |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  B: pair-hybrid class c=15              |C|=715    *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair (no freezing)            |C|=560    DEAD (rank 16 = n-k after 8 sets)
+  E: quads+pair class c=0                |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=2                |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=4                |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=6                |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=8                |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=10               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=12               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=14               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=16               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=18               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=20               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=22               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=24               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=26               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=28               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+  E: quads+pair class c=30               |C|=35     *** HIT *** (rank 14 < 16; kernel dim 18 > k=16)
+
+  s=32 HIT: class 0, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 1, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 2, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 3, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 4, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 5, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 6, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 7, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 8, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 9, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 10, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 11, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 12, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 13, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 14, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class 15, |C|=715, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 715 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 0), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 2), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 4), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 6), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 8), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 10), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 12), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 14), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 16), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 18), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 20), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 22), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 24), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 26), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 28), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=32 HIT: class ('quad', 30), |C|=35, kernel dim 18 — PRE-REGISTERED: K(32,16,18) >= 35 (vs additive 35); construct+decode on GPU to confirm exactness
+
+  s=16 HIT DECODED: class c=0, |C|=9, actual list = 9  [additive value 6; optimizer found 14]
+
+  s=16 HIT DECODED: class c=1, |C|=8, actual list = 8  [additive value 6; optimizer found 14]
+
+  s=16 HIT DECODED: class c=2, |C|=10, actual list = 10  [additive value 6; optimizer found 14]
+
+  s=16 HIT DECODED: class c=3, |C|=8, actual list = 8  [additive value 6; optimizer found 14]
+
+  s=16 HIT DECODED: class c=4, |C|=9, actual list = 9  [additive value 6; optimizer found 14]
+
+  s=16 HIT DECODED: class c=5, |C|=8, actual list = 8  [additive value 6; optimizer found 14]
+
+  s=16 HIT DECODED: class c=6, |C|=10, actual list = 10  [additive value 6; optimizer found 14]
+
+  s=16 HIT DECODED: class c=7, |C|=8, actual list = 8  [additive value 6; optimizer found 14]

@@ -1,0 +1,187 @@
+[
+ {
+  "label": "TOP e_8=256 (multiplicative)",
+  "b": [
+   65281,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "cut": 810,
+  "L": 810,
+  "profile": {
+   "8": 810
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "ADDITIVE e_1=0",
+  "b": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "cut": 70,
+  "L": 70,
+  "profile": {
+   "8": 70
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "e_4(Sbar)=0  (cut 266)",
+  "b": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "cut": 266,
+  "L": 266,
+  "profile": {
+   "8": 266
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "PAIR e_6 = 256 * e_2  (cut ~698)",
+  "b": [
+   0,
+   0,
+   65281,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "cut": 698,
+  "L": 204,
+  "profile": {
+   "8": 203,
+   "12": 1
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "RANSAC-type (distance-1 word?)",
+  "b": [
+   65536,
+   64,
+   61441,
+   65533,
+   256,
+   49153,
+   65521,
+   1024,
+   1
+  ],
+  "cut": 6435,
+  "L": 1,
+  "profile": {
+   "15": 1
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "SWEEP [2, 2, 2, 2, 2]",
+  "b": [
+   2,
+   0,
+   2,
+   0,
+   2,
+   0,
+   2,
+   0,
+   2
+  ],
+  "cut": 3071,
+  "L": 69,
+  "profile": {
+   "8": 68,
+   "14": 1
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "SWEEP [2, -2, 2, -2, 2]",
+  "b": [
+   2,
+   0,
+   65535,
+   0,
+   2,
+   0,
+   65535,
+   0,
+   2
+  ],
+  "cut": 3071,
+  "L": 69,
+  "profile": {
+   "14": 1,
+   "8": 68
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "SWEEP [1, 1, 1, 1, 1]",
+  "b": [
+   1,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "cut": 3071,
+  "L": 69,
+  "profile": {
+   "8": 68,
+   "14": 1
+  },
+  "clique_identity_ok": true
+ },
+ {
+  "label": "SWEEP [1, -1, 1, -1, 1]",
+  "b": [
+   1,
+   0,
+   65536,
+   0,
+   1,
+   0,
+   65536,
+   0,
+   1
+  ],
+  "cut": 3071,
+  "L": 69,
+  "profile": {
+   "14": 1,
+   "8": 68
+  },
+  "clique_identity_ok": true
+ }
+]

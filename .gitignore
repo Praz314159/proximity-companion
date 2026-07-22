@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# large binary datasets stay outside version control (still on disk)
+data/compressed/
+*.bin

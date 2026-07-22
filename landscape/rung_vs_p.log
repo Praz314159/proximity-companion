@@ -1,0 +1,13 @@
+p=    97 bucket= 198 mean= 132.7 | K16=  809 K15=  404 ratio=2.0025 maxfr=0.0136  through[min,max]=[404,405] simult=1.0 UNDER-CONV(15-cell)
+p=   113 bucket= 120 mean= 113.9 | K16=  809 K15=  405 ratio=1.9975 maxfr=0.0124  through[min,max]=[404,405] simult=0.998 OK
+p=   193 bucket= 102 mean=  66.7 | K16=  810 K15=  405 ratio=2.0    maxfr=0.0123  through[min,max]=[405,405] simult=1.0 OK
+p=   241 bucket=  70 mean=  53.4 | K16=  809 K15=  404 ratio=2.0025 maxfr=0.0111  through[min,max]=[404,405] simult=1.0 UNDER-CONV(15-cell)
+p=   257 bucket=  70 mean=  50.1 | K16=  810 K15=  405 ratio=2.0    maxfr=0.0123  through[min,max]=[405,405] simult=1.0 OK
+p=   337 bucket=  70 mean=  38.2 | K16=  810 K15=  405 ratio=2.0    maxfr=0.0123  through[min,max]=[405,405] simult=1.0 OK
+p=   353 bucket= 102 mean=  36.5 | K16=  810 K15=  400 ratio=2.025  maxfr=0.0123  through[min,max]=[405,405] simult=1.012 UNDER-CONV(15-cell)
+p=   433 bucket=  70 mean=  29.7 | K16=  810 K15=  405 ratio=2.0    maxfr=0.0123  through[min,max]=[405,405] simult=1.0 OK
+p=   577 bucket= 102 mean=  22.3 | K16=  810 K15=  405 ratio=2.0    maxfr=0.0123  through[min,max]=[405,405] simult=1.0 OK
+p=   593 bucket=  70 mean=  21.7 | K16=  808 K15=  405 ratio=1.9951 maxfr=0.0099  through[min,max]=[404,404] simult=0.998 OK
+p=  3617 bucket=  70 mean=   3.6 | K16=  809 K15=  400 ratio=2.0225 maxfr=0.0111  through[min,max]=[404,405] simult=1.01 UNDER-CONV(15-cell)
+p= 65537 bucket=  70 mean=   0.2 | K16=  810 K15=  404 ratio=2.005  maxfr=0.0123  through[min,max]=[405,405] simult=1.002 UNDER-CONV(15-cell)
+wrote rung_vs_p.json
