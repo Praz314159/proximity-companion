@@ -1,0 +1,42 @@
+{
+ "module": "s16_topcut_certify",
+ "when": "2026-07-21 23:53",
+ "pass": true,
+ "checks": [
+  {
+   "label": "trinomial (1,2,6) @ 257 == 698",
+   "pass": true,
+   "detail": "got 698"
+  },
+  {
+   "label": "trinomial (1,2,6) @ 113 == 698",
+   "pass": true,
+   "detail": "got 698"
+  },
+  {
+   "label": "trinomial (1,2,6) @ 97 == 698",
+   "pass": true,
+   "detail": "got 698"
+  },
+  {
+   "label": "trinomial argmax decodes to the ratio family L=204",
+   "pass": true,
+   "detail": "L=204 prof={8: 203, 12: 1}"
+  },
+  {
+   "label": "4-sparse (1,3,5,7) @ 97 == 3074",
+   "pass": true,
+   "detail": "got 3074"
+  },
+  {
+   "label": "bump-word exceeder: L=72, one agreement-14 rider",
+   "pass": true,
+   "detail": "L=72 prof={8: 71, 14: 1}"
+  },
+  {
+   "label": "5-sparse (1,2,3,5,7) @ 97 == 3074 (known monster only)",
+   "pass": true,
+   "detail": "got 3074"
+  }
+ ]
+}
