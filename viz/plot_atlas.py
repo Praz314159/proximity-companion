@@ -66,7 +66,7 @@ for (s, j), pts in by.items():
     if j == s // 2:
         continue
     big = [zf for p, zf in pts if p > 50000] or [zf for p, zf in pts]
-    struct[(s, j)] = mode(big)
+    struct[(s, j)] = min(big)      # accidents only add: min = structural
     for p, zf in pts:
         devs[(s, j)].append((p, zf - struct[(s, j)]))
 
@@ -92,10 +92,6 @@ def a1():
         ax.set_ylim(bottom=0.6)
         ax.text(0.99, 0.85, f"s = {s}", transform=ax.transAxes, ha="right",
                 fontsize=9, color=INK)
-        if s in (22, 24):
-            ax.text(0.99, 0.62, "coverage partial (full spectrum running)",
-                    transform=ax.transAxes, ha="right", fontsize=7,
-                    color=INK2)
         clean(ax)
     axes[0].legend(frameon=False, loc="upper center", ncol=2, fontsize=8)
     axes[-1].set_xlabel("p  (all primes $\\equiv$ 1 mod s below $10^5$)")
@@ -155,8 +151,8 @@ def a3():
     ax.set_xlabel("accident size (extra orbits, all s pooled)")
     ax.set_ylabel("occurrences")
     ax.text(0.98, 0.9,
-            f"{total} accidents: {total-nonmult} exact multiples of s\n"
-            f"({neg} negative: s=22/24 partial-coverage baselines)",
+            f"{total} accidents: {total-nonmult} exact multiples of s, "
+            f"{neg} negative",
             transform=ax.transAxes, ha="right",
             fontsize=8.5, color=INK2)
     ax.set_title("Accidents are quantized: whole dilation orbits only",
