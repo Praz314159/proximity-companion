@@ -47,35 +47,6 @@ def nullspace_row(Amat, p):
     return [int(x) for x in ns[0]] if ns else None
 
 
-def _nullspace_row_local_unused(Amat, p):
-    """(superseded by the vanish binding; kept for reference)"""
-    A = [row[:] for row in Amat]
-    ncols = len(A[0])
-    pivots, rr = [], 0
-    for c in range(ncols):
-        piv = next((i for i in range(rr, len(A)) if A[i][c] % p), None)
-        if piv is None:
-            continue
-        A[rr], A[piv] = A[piv], A[rr]
-        inv = modinv(A[rr][c], p)
-        A[rr] = [v * inv % p for v in A[rr]]
-        for i in range(len(A)):
-            if i != rr and A[i][c]:
-                f = A[i][c]
-                A[i] = [(A[i][j] - f * A[rr][j]) % p for j in range(ncols)]
-        pivots.append(c)
-        rr += 1
-    free = [c for c in range(ncols) if c not in pivots]
-    if not free:
-        return None
-    fc = free[0]
-    v = [0] * ncols
-    v[fc] = 1
-    for ri, pc in enumerate(pivots):
-        v[pc] = (-A[ri][fc]) % p
-    return v
-
-
 def census(p, ransac_iters=4000, seed=0):
     dom = list(vanish.subgroup(p, S_))
     subsets = list(combinations(range(S_), R_))
