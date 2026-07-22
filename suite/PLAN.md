@@ -54,6 +54,10 @@ README.md            # findings ledger F1-F19 (kept, gains a suite map section)
   698 (three primes) / 3074 / exceeder L-profiles.
 - `s17_zoo_families.py` — the q=1 family zoo pins: cloud fibers 810/70/266,
   accident jumps at 97 with top-class immunity, decode + clique identity.
+- `s18_sh_reduction.py` — the SH → stratified-rung-cut reduction pins
+  (`landscape/verify_sh_reduction.py`): ownership 404/280, strata, pencil
+  dictionary, stratum identities 180=180 / 69=69 on the two pinned
+  odd-cell extremals.
 
 ## Naming convention (2026-07-22)
 

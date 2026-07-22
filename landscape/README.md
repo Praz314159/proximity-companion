@@ -15,7 +15,8 @@ ingredient) + uniformity in s. See `TOP-CUT-2026-07-21.md` and
 (stages 1–13) and the superseded certification drivers (stages 20–21, now
 pinned in `../suite/s16`) are frozen in `archive/` with their outputs.
 Re-runnable claims are pinned in the suite: `s15` (theorem gate), `s16`
-(certification kernel pins), `s17` (zoo family pins).
+(certification kernel pins), `s17` (zoo family pins), `s18` (SH-reduction
+chain pins).
 
 Companion notes: `notes/proximity_clean/STRATEGY-2026-07-15.md` (superseded in
 part), `DESCENT-2026-07-15.md` (current). Artifact: trajectory anatomy
@@ -48,6 +49,7 @@ part), `DESCENT-2026-07-15.md` (current). Artifact: trajectory anatomy
 | 21 **4-sparse** | `archive/topcut_certify4.py` (pins → `../suite/s16`) | exhaustive 4-sparse (planes) | raw cut violated (48 planes to **3074 = antipodal-pair bumps**, structural) but ALL exceeders decode to L ≤ 172 → **THEOREM: ≤4-sparse top-cut optimality as L-statement (unique max 810)**; correct invariant = codeword count, monsters = near-code riders | `topcut_certify4.json` |
 | 22 **5-sparse** | `certify_sparse5.py` | close the next stratum | all 56 supports exhaustive @97 in ~19min; 8 exceeders = ALL known monsters (3074→L=72, 1336→L=50); **≤5-sparse L-certification HOLDS**; 3 strata, zero new families → dense bulk is where the action is | (console) |
 | 23 **n-scaling** | `probe_fold_scaling.py` | the decisive C′ probes at the doubled scale | **(32,14,16)@KB: composed fold-ladder → L = 810 EXACTLY (agreement 16, zero excess, FT-2 saturated at equality); (32,14,18)@65537: composed 18-word → L = 18 EXACTLY ({18:16, 20:2})** — both channels non-amplifying; mixed/ladder ratio 18/7 = 2.6× scale-INVARIANT; open enemy = native dense words at s=32 (GPU search) | (console) |
+| 24 **SH reduction** | `verify_sh_reduction.py` (pins → `../suite/s18`) | prove the singleton-heavy lemma | **SH count ≤ antipodal-stratified rung-cut occupancy (THEOREM): #class(F) ≤ Z^(F)/C(t−2F, r−2F)**; deficit-1 pencil dictionary (SH codewords = rich level sets of derived words ψ_Y) + stratum identity Z^(m) = Σ_Y ψ-collisions (exact, 180=180 @65537, 69=69 @97); master inequality: all unproven content now rung-level (= SBC); SH itself still open | `SH-REDUCTION-2026-07-22.md` |
 
 Stage 12's s=32 continuation (construct-and-decode, q-decay cells, accident
 tail) runs on the pod: `vanish/gpu/RUNBOOK_DECODE.md`, with pre-registered
