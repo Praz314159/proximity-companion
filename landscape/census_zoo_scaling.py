@@ -33,7 +33,7 @@ def is_prime(n):
     return True
 
 
-def primes_for(s, band=1500, n_large=2, large_from=30000):
+def primes_for(s, band=1500, n_large=12, large_from=30000):
     small = [p for p in range(s + 1, band, s) if is_prime(p)]
     large, p = [], large_from + 1
     p += (-(p - 1)) % s
