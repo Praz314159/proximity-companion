@@ -71,7 +71,8 @@ def census(p, ransac_iters=4000, seed=0):
         ei, ej = V[:, i], V[:, j]
         both0 = int(((ei == 0) & (ej == 0)).sum())
         nz = ei != 0
-        ratios = (ej[nz] * np.array([modinv(x, p) for x in ei[nz]])) % p
+        inv = np.array([int(x) for x in vanish.inv_mod([int(x) for x in ei[nz]], p)])
+        ratios = (ej[nz] * inv) % p
         c = Counter(ratios.tolist())
         mx = (c.most_common(1)[0][1] if c else 0) + both0
         # also the pure ej-axis cut restricted (ei=0 plane) is coordinate-ish

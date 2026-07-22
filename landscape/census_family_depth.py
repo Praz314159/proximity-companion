@@ -25,9 +25,9 @@ TS = [8, 9, 10, 11, 12]
 
 def decode_profile(p, dom, w, t):
     members = vanish.list_decode(p, dom, K_, w, t)
-    if not members:
+    if len(members) == 0:
         return 0, {}
-    P = np.array(members, dtype=np.int64)
+    P = members.astype(np.int64)
     agree = (P == np.array(w, dtype=np.int64)[None, :]).sum(axis=1)
     return len(members), dict(sorted(Counter(agree.tolist()).items()))
 

@@ -33,14 +33,6 @@ S_, R_, K_ = 16, 8, 7
 M_ = S_ - R_
 
 
-def e_vec(vals, p):
-    e = [1] + [0] * len(vals)
-    for v in vals:
-        for i in range(len(vals), 0, -1):
-            e[i] = (e[i] + v * e[i - 1]) % p
-    return e
-
-
 def build(p):
     dom = list(vanish.subgroup(p, S_))
     subsets = list(combinations(range(S_), R_))  # noqa: F841
@@ -81,7 +73,8 @@ def main(p=65537, spot=97):
         ei, ej = V[:, i], V[:, j]
         D = int(((ei == 0) & (ej == 0)).sum())
         nz = (ei != 0) & (ej != 0)
-        ratios = (ej[nz] * np.array([modinv(x, p) for x in ei[nz]])) % p
+        inv = np.array([int(x) for x in vanish.inv_mod([int(x) for x in ei[nz]], p)])
+        ratios = (ej[nz] * inv) % p
         # power-class test: ratio r admits y^{j-i} = -bi/bj sol <->
         # for the OPTIMAL b choose class maximizing count:
         # count ratios r with (-bi/bj) = r having 16/g-th power char:

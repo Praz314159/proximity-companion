@@ -55,7 +55,7 @@ def census(p):
         nd = (ei != 0) & (ej != 0) & (el != 0)
         inv = np.zeros(len(V), dtype=np.int64)
         idx = np.where(nd)[0]
-        inv[idx] = np.array([pow(int(x), p - 2, p) for x in ei[idx]])
+        inv[idx] = np.array([int(x) for x in vanish.inv_mod([int(x) for x in ei[idx]], p)])
         u = (ej * inv) % p
         v = (el * inv) % p
         fibers = Counter(zip(u[idx].tolist(), v[idx].tolist()))

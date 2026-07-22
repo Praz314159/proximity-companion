@@ -26,14 +26,6 @@ M = S_ - R_
 P = 65537
 
 
-def e_vec(vals, p):
-    e = [1] + [0] * len(vals)
-    for v in vals:
-        for i in range(len(vals), 0, -1):
-            e[i] = (e[i] + v * e[i - 1]) % p
-    return e
-
-
 def modinv(a, p):
     return pow(int(a) % p, p - 2, p)
 
@@ -91,7 +83,7 @@ def main():
     # best (2,6) ratio cut: recompute argmax ratio
     e2, e6 = V[:, 2], V[:, 6]
     nz = e2 != 0
-    inv2 = np.array([modinv(x, P) for x in e2[nz]])
+    inv2 = np.array([int(x) for x in vanish.inv_mod([int(x) for x in e2[nz]], P)])
     ratios = (e6[nz] * inv2) % P
     rc = Counter(ratios.tolist())
     rho, rmax = rc.most_common(1)[0]
