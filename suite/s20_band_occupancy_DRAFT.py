@@ -34,13 +34,6 @@ def mu(n):
     w = pow(GEN, (P - 1) // n, P)
     pts, x = [], 1
     for _ in range(n):
-        x_next = x
-        pts.append(x_next)
-        x = x * w % P
-    # fix: build properly
-    pts = []
-    x = 1
-    for _ in range(n):
         pts.append(x)
         x = x * w % P
     assert len(set(pts)) == n and pow(pts[1], n, P) == 1
@@ -201,24 +194,32 @@ CELLS = [
     (8, 7,  [ (4, [2,3]) ]),                        # s=16,k=7:  n=8, ke=4, ko=3
 ]
 
-print(f"p = {P}; planted band instances + random controls")
-print("band = F-ko < m <= n-2F+ke-1 (middle range of surpluses)")
-all_ok = True
-for n, k, Fms in CELLS:
-    dom = mu(n)
-    ke, ko = (k+1)//2, (k-1)//2
-    for F, ms in Fms:
-        lo, hi = F - ko, n - 2*F + ke - 1
-        print(f"--- n={n} k={k} (ke={ke},ko={ko}) F={F}: band is {lo} < m <= {hi}")
-        for m in ms:
-            inst = plant(n, k, F, m, dom)
-            if inst is None:
-                print(f"  (m={m}: cannot plant two partners — F-m >= ko)"); continue
-            we, wo = inst
-            all_ok &= run_instance(f"n{n} k{k} F{F} planted m={m}", n, k, F, we, wo, dom)
-        # random controls
-        for i in range(2):
-            we = {x: random.randrange(P) for x in dom}
-            wo = {x: random.randrange(P) for x in dom}
-            all_ok &= run_instance(f"n{n} k{k} F{F} random {i}", n, k, F, we, wo, dom)
-print("ALL CHAIN INEQUALITIES HOLD" if all_ok else "CHAIN VIOLATION FOUND")
+def main():
+    print(f"p = {P}; planted band instances + random controls")
+    print("band = F-ko < m <= n-2F+ke-1 (middle range of surpluses)")
+    all_ok = True
+    for n, k, Fms in CELLS:
+        dom = mu(n)
+        ke, ko = (k+1)//2, (k-1)//2
+        for F, ms in Fms:
+            lo, hi = F - ko, n - 2*F + ke - 1
+            print(f"--- n={n} k={k} (ke={ke},ko={ko}) F={F}: band is {lo} < m <= {hi}")
+            for m in ms:
+                inst = plant(n, k, F, m, dom)
+                if inst is None:
+                    print(f"  (m={m}: cannot plant two partners — F-m >= ko)"); continue
+                we, wo = inst
+                all_ok &= run_instance(f"n{n} k{k} F{F} planted m={m}", n, k, F, we, wo, dom)
+            # random controls
+            for i in range(2):
+                we = {x: random.randrange(P) for x in dom}
+                wo = {x: random.randrange(P) for x in dom}
+                all_ok &= run_instance(f"n{n} k{k} F{F} random {i}", n, k, F, we, wo, dom)
+    print("ALL CHAIN INEQUALITIES HOLD" if all_ok else "CHAIN VIOLATION FOUND")
+
+    return 0 if all_ok else 1
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
