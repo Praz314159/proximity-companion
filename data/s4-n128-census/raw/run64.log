@@ -1,7 +1,0 @@
-s4_n128 level 64 threads 252
-DP pins: window 106495542464222 pairs 3049510275016 skeletons 1524755137544
-combos: 504
-A side: 15 slots, 14348907 entries, built+sorted in 5.0s
-join done in 261.9s: m1 pairs 3013418648 m2 pairs 1299060528 solvable pairs 695974452 SOLUTIONS 3758482820 prime-mismatch 0
-samples: 100044 -> samples_64.txt
-S4 VERDICT level 64: predicted N(128) = 3758482820 ground truth 3758482820 -> EXACT MATCH
