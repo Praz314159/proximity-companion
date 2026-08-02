@@ -1,0 +1,89 @@
+{
+ "machine1": {
+  "2423 (lam*, k-orbit 0 rep (16,13))": {
+   "1": {
+    "bound": 0,
+    "truth": 0,
+    "slack": null
+   },
+   "2": {
+    "bound": 2112,
+    "truth": 64,
+    "slack": 33.0
+   },
+   "3": {
+    "bound": 29728,
+    "truth": 272,
+    "slack": 109.3
+   },
+   "4": {
+    "bound": 121350,
+    "truth": 632,
+    "slack": 192.0
+   },
+   "5": {
+    "bound": 181889,
+    "truth": 744,
+    "slack": 244.5
+   },
+   "6": {
+    "bound": 66297,
+    "truth": 684,
+    "slack": 96.9
+   },
+   "7": {
+    "bound": 7611,
+    "truth": 0,
+    "slack": null
+   },
+   "8": {
+    "bound": 800,
+    "truth": 27,
+    "slack": 29.6
+   }
+  },
+  "2674 (record, class 0, weights -4/+4)": {
+   "1": {
+    "bound": 0,
+    "truth": 0,
+    "slack": null
+   },
+   "2": {
+    "bound": 2224,
+    "truth": 0,
+    "slack": null
+   },
+   "3": {
+    "bound": 29856,
+    "truth": 352,
+    "slack": 84.8
+   },
+   "4": {
+    "bound": 121672,
+    "truth": 640,
+    "slack": 190.1
+   },
+   "5": {
+    "bound": 181968,
+    "truth": 784,
+    "slack": 232.1
+   },
+   "6": {
+    "bound": 66707,
+    "truth": 424,
+    "slack": 157.3
+   },
+   "7": {
+    "bound": 9068,
+    "truth": 464,
+    "slack": 19.5
+   },
+   "8": {
+    "bound": 499,
+    "truth": 0,
+    "slack": null
+   }
+  }
+ },
+ "machine2": "trivariate thresholds vacuous at all r (see log)"
+}

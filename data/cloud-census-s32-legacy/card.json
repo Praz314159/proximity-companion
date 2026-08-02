@@ -1,0 +1,8 @@
+{
+ "name": "cloud-census-s32-legacy",
+ "description": "Per-prime cloud/census summaries at s=32 for ~500 good primes below 1e5 (the pre-VsSpace campaign era; includes the 77569 tail event and 51361 bad-set primes). Schema predates the card system; treat as read-only provenance.",
+ "created": "2026-07 (early July campaigns)",
+ "schema": "json per prime (legacy, uncarded schema)",
+ "verification": "legacy \u2014 superseded instruments; see suite/",
+ "files": "600 files cloud_s32_<prime>.json"
+}

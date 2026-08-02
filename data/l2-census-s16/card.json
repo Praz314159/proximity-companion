@@ -1,0 +1,17 @@
+{
+ "name": "l2-census-s16",
+ "description": "Exhaustive pointwise L2 census at (16,7)/r=8: every p = 1 mod 16 to 1e6 (9,761 primes, certified). K_16 = 1.002 (orbit norm.); 25 accident primes, all <= 4993. Exact Z[zeta16] preamble + value collisions.",
+ "created": "2026-07 (arc: vanish/L2/decoder sessions)",
+ "instrument": "see verify",
+ "parameters": {
+  "p": 2130706433
+ },
+ "schema": "jsonl: {p, h: {j: [distinct, max_mult, top3]}}; exact: {j: {N, M_inf}}",
+ "verification": "landscape/verify_l2_tail.py (stage 32, ALL PASS)",
+ "files": [
+  "l2census_s16_shard0.jsonl",
+  "l2census_s16_shard1.jsonl",
+  "l2census_s16_exact.json",
+  "l2census_s16_valcollisions.json"
+ ]
+}

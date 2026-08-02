@@ -1,0 +1,22 @@
+{
+ "module": "s01_structural",
+ "when": "2026-07-31 16:39",
+ "pass": true,
+ "checks": [
+  {
+   "label": "rung == M_struct, q=1..8, certified small (tier<=2)",
+   "pass": true,
+   "detail": "1 primes x 8 rungs, 0 failures"
+  },
+  {
+   "label": "rung == M_struct, q=1..8, >2^49 tier-1",
+   "pass": true,
+   "detail": "25 primes x 8 rungs, 0 failures"
+  },
+  {
+   "label": "M_struct formula pins",
+   "pass": true,
+   "detail": "5 pins, 0 failures"
+  }
+ ]
+}

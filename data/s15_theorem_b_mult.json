@@ -1,12 +1,12 @@
 {
  "module": "s15_theorem_b_mult",
- "when": "2026-07-22 00:05",
- "pass": true,
+ "when": "2026-07-31 16:35",
+ "pass": false,
  "checks": [
   {
    "label": "theorem gate exit 0 + ALL PASS",
-   "pass": true,
-   "detail": "rc=0"
+   "pass": false,
+   "detail": "rc=1"
   },
   {
    "label": "no individual FAIL lines",

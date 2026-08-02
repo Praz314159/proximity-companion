@@ -1,6 +1,6 @@
 """Atlas instruments — exploratory figures over the full-spectrum census.
 
-Reads landscape/census_zoo_scaling.json (all p < 1e5). Four instruments:
+Reads landscape/census/census_zoo_scaling.json (all p < 1e5). Four instruments:
 
   atlas_spectroscopy  — extra-orbit counts vs p per s: the accident spectrum
   atlas_threshold     — jump fraction vs p: the sliding height cutoff
@@ -54,8 +54,8 @@ def save(fig, name):
     print("wrote", name)
 
 
-rows = json.load(open(os.path.join(HERE, "..", "landscape",
-                                   "census_zoo_scaling.json")))
+rows = json.load(open(os.path.join(HERE, "..", "landscape", "census",
+                    "census_zoo_scaling.json")))
 S_LIST = sorted({r["s"] for r in rows})
 by = defaultdict(list)
 for r in rows:

@@ -1,0 +1,74 @@
+GATE word_L2423_s114.json: cell (c=2, a=14) L=2423 (expect 2423)
+GATE word_L2202_s53.json: cell (c=12, a=7) L=2202 (expect 2202)
+GATE word_L2202_s71.json: cell (c=30, a=7) L=2202 (expect 2202)
+word_L2423_s114 scale m=1 L=2423
+word_L2423_s114 scale m=2 L=42
+word_L2423_s114 scale m=2130706432 L=2423
+word_L2423_s114 scale m=2130706431 L=42
+word_L2423_s114 scale m=1065353217 L=1
+word_L2423_s114 ratio t=1 L=2423
+word_L2423_s114 ratio t=2130706432 L=2422
+word_L2423_s114 ratio t=2 L=1118
+word_L2423_s114 ratio t=1065353217 L=1106
+word_L2423_s114 ratio t=170455089 L=1106
+word_L2423_s114 ratio t=1525737196 L=1106
+word_L2423_s114 ratio t=1 L=2423
+word_L2423_s114 ratio t=1453081008 L=1106
+word_L2423_s114 ratio t=13819177 L=1106
+word_L2423_s114 ratio t=726548508 L=1106
+word_L2423_s114 ratio t=1079716292 L=1106
+word_L2423_s114 ratio t=995834409 L=1106
+word_L2423_s114 ratio t=1929080207 L=1106
+word_L2423_s114 ratio t=1298580839 L=1106
+word_L2423_s114 ratio t=173548140 L=1106
+word_L2423_s114 ratio t=717311090 L=1106
+word_L2423_s114 anatomy done
+word_L2202_s53 scale m=1 L=2202
+word_L2202_s53 scale m=2 L=20
+word_L2202_s53 scale m=2130706432 L=2202
+word_L2202_s53 scale m=2130706431 L=20
+word_L2202_s53 scale m=1065353217 L=4
+word_L2202_s53 ratio t=1 L=2202
+word_L2202_s53 ratio t=2130706432 L=2202
+word_L2202_s53 ratio t=2 L=971
+word_L2202_s53 ratio t=1065353217 L=973
+word_L2202_s53 ratio t=170455089 L=971
+word_L2202_s53 ratio t=1525737196 L=971
+word_L2202_s53 ratio t=520442418 L=2071
+word_L2202_s53 ratio t=2042091121 L=971
+word_L2202_s53 ratio t=1945925197 L=971
+word_L2202_s53 ratio t=508494273 L=971
+word_L2202_s53 ratio t=347333407 L=971
+word_L2202_s53 ratio t=1312386199 L=971
+word_L2202_s53 ratio t=1084288921 L=971
+word_L2202_s53 ratio t=92407809 L=971
+word_L2202_s53 ratio t=1580538761 L=971
+word_L2202_s53 ratio t=785864885 L=971
+word_L2202_s53 anatomy done
+word_L2202_s71 scale m=1 L=2202
+word_L2202_s71 scale m=2 L=8
+word_L2202_s71 scale m=2130706432 L=2202
+word_L2202_s71 scale m=2130706431 L=8
+word_L2202_s71 scale m=1065353217 L=37
+word_L2202_s71 ratio t=1 L=2202
+word_L2202_s71 ratio t=2130706432 L=2202
+word_L2202_s71 ratio t=2 L=972
+word_L2202_s71 ratio t=1065353217 L=992
+word_L2202_s71 ratio t=170455089 L=972
+word_L2202_s71 ratio t=1525737196 L=972
+word_L2202_s71 ratio t=773535752 L=2024
+word_L2202_s71 ratio t=1263092719 L=972
+word_L2202_s71 ratio t=1905197377 L=972
+word_L2202_s71 ratio t=1723882549 L=972
+word_L2202_s71 ratio t=363096250 L=972
+word_L2202_s71 ratio t=1424186083 L=972
+word_L2202_s71 ratio t=1536452577 L=972
+word_L2202_s71 ratio t=588743920 L=972
+word_L2202_s71 ratio t=1657223269 L=972
+word_L2202_s71 ratio t=1282667060 L=972
+word_L2202_s71 equal m=2 L=1
+word_L2202_s71 equal m=4 L=2423
+word_L2202_s71 equal m=8 L=42
+word_L2202_s71 equal m=2130706431 L=1
+word_L2202_s71 anatomy done
+FAMILYMAP-ANATOMY-DONE

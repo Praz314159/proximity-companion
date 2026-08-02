@@ -1,0 +1,15 @@
+{
+ "name": "retune",
+ "description": "Per-cell equal-weight summit scan on the record line (omega in {6,22}): summit law = f(ord(gamma)); peak L=2472 at class 16; resonant lambda in lambda*.mu32.",
+ "created": "2026-07 (arc: vanish/L2/decoder sessions)",
+ "instrument": "see verify",
+ "parameters": {
+  "p": 2130706433
+ },
+ "schema": "json: {p, line, results: {c|a|lam: L}}",
+ "verification": "gates: known resonances (2,14,lam*) and (30,7,4)",
+ "files": [
+  "retune_line6.json",
+  "retune_line22.json"
+ ]
+}

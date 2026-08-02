@@ -1,0 +1,38 @@
+{
+ "word": "s32 sign-flip: x^15 + x^31 - 4*d_0 + 4*d_16, cell gamma=1",
+ "params": {
+  "s": 32,
+  "k": 15,
+  "t": 17
+ },
+ "decodes": {
+  "2130706433": 2674,
+  "2013265921": 2674,
+  "65537": 2678,
+  "12289": 2828,
+  "641": 14752,
+  "257": 37218
+ },
+ "companion_4sqrt2_word": {
+  "p": 2130706433,
+  "L": 1932,
+  "weights": "(-4*sqrt2, +4*sqrt2)"
+ },
+ "invalid_run": {
+  "p": 2281701377,
+  "note": "p >= 2^31 violates kernel bound; spurious L = 104487; guard added"
+ },
+ "excess_analysis": {
+  "baseline_random_subsets": "C(32,17)/p^2",
+  "structured_excess_257": 25976,
+  "structured_excess_641": 10701,
+  "ratio": 2.43,
+  "prime_ratio": 2.49,
+  "conclusion": "257 and 641 on one smooth ~a/p curve: NO collision-specific signal; H1/H2 both dissolve; accident landscape at s=32 = dense decaying profile E(p), not sparse set"
+ },
+ "near_list": {
+  "t16_list_size": 4270987,
+  "note": "lower bound: kernel emission cap OVERFLOW; the a>=16 shell of the sign-flip word has ~4.3M codewords vs 2674 at a>=17",
+  "promotion_model_verdict": "naive model killed quantitatively: 16*N16/p predicts ~1042 extra at p=65537, observed +4 (250x suppression); even the fitted a~7e6 (vs naive 6.8e7, already 10x suppressed) fails at 65537. E(p) is ARITHMETIC, not a density: promotion requires p | N(miss-value), and the miss-value norms are evidently 2-adically concentrated like every other obstruction in this program \u2014 only a small arithmetically active subpopulation drives E(p), with strong prime-to-prime modulation."
+ }
+}

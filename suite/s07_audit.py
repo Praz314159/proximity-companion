@@ -1,9 +1,12 @@
-"""s07 — THE standing scale-audit: one command re-verifies every live claim in
+"""
+s07 — THE standing scale-audit: one command re-verifies every live claim in
 the notes (supersedes exp26/27). Run after any vanish upgrade; all lines must
 PASS. Audits: (A) closure/anatomy law at all 23,194 bad-set primes + clean
 controls [anatomy.tex]; (B) attack thresholds vs golden tables
 [attack_thresholds.tex]; (C) L2 conjecture across the full sweep [moments.tex,
-corrected bound 1.29]; (D) toy plateau law at s=32 [toy findings]."""
+corrected bound 1.29]; (D) toy plateau law at s=32 [toy findings].
+"""
+
 import json, random
 from math import comb
 import vanish
@@ -15,6 +18,7 @@ def run():
     CS, R1S = comb(32, 16), sum(comb(16, w) * 2**w * comb(16 - w, (16 - w) // 2) ** 2
                                 for w in range(0, 17, 2))
     checks = []
+
     # A: closure law, full bad set (parallel) + clean controls
     bad = {int(p): wc for p, wc in
            json.load(open(os.path.join(DATA, "badset_s32.json")))["primes"].items()}
@@ -32,6 +36,7 @@ def run():
     bad_clean = sum(t != 12870 for _, t, _ in vanish.decompose_many(S, R, clean))
     checks.append(("A: clean controls == 12870", bad_clean == 0,
                    f"100 primes, {bad_clean} failures"))
+    
     # B: attack thresholds vs goldens
     import numpy as np
     lam = 6 * np.log2(2130706433) - 128

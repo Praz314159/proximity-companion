@@ -1,0 +1,15 @@
+{
+ "name": "certificate-shootout",
+ "description": "E-D: SBC-style strata-quotient bounds vs pair-weighted interpolation, scored per stratum against exact F-profiles of the 2423 and 2674 record words. VERDICT: strata-quotient is the only operative certificate (valid at every stratum, slack 20-245x, exact ZERO certificates at boundary strata where Z^{F-1}=0); trivariate pair interpolation is VACUOUS at every multiplicity (D/r ~ 14.6 requires F >= 15 of max 8-9; cost ~r^3 vs credit ~F*r is a structural failure, not a tuning failure). For resonant/sink words the tier law gives exact counts, no certificate needed. FIGURE fig_certificate_slack.png: per-stratum bound-vs-truth bars for 2423 and 2674 with slack annotations (20-245x), exact-zero boundary strata visible.",
+ "created": "2026-07-24",
+ "instrument": "cut strata via CloudEngine.strata_counts (gated); F-profiles via GPU decode + reconstruction; bound = min(Z^F/(17-2F), Z^{F-1}/(2F)) [rung-dispersion argument]",
+ "parameters": {
+  "p": 2130706433,
+  "s": 32,
+  "k": 15,
+  "t": 17
+ },
+ "schema": "results.json: {machine1: {word: {F: {bound, truth, slack}}}, machine2: note}",
+ "verification": "bounds >= truth at every stratum on both words (no violation); zero-certificates match zero truth",
+ "files": "results.json, fig_certificate_slack.png"
+}

@@ -1,0 +1,43 @@
+{
+ "seed": 20260728,
+ "alpha_snap_err": {
+  "32": 1.1546319456101628e-14,
+  "64": 1.4921397450962104e-13
+ },
+ "gate_A": {
+  "window": 3492117,
+  "pairs": 356588,
+  "skeletons": 178304,
+  "match": true
+ },
+ "gate_B": {
+  "criterion_total": 26084,
+  "exact": 26084,
+  "match": true
+ },
+ "gate_C": {
+  "n": 200000,
+  "nhat": 25907.901139999998,
+  "ci95": 722.8885951818274,
+  "exact": 26084,
+  "covered": true
+ },
+ "level64_totals": {
+  "window": 106495542464222,
+  "pairs": 3049510275016,
+  "skeletons": 1524755137544,
+  "s2_window": 106495542464222,
+  "s2_budget": 1524755137544
+ },
+ "level64_sample": {
+  "n": 1000000,
+  "m1_pass": 994,
+  "m2_pass": 425,
+  "hits": 218,
+  "sample_solutions": 1116,
+  "nhat": 3403253466.917856,
+  "ci95": 695876576.6500795,
+  "ground_truth": 3758482820,
+  "inside_ci": true
+ }
+}

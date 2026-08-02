@@ -1,0 +1,16 @@
+{
+ "name": "family-resonance-sweeps",
+ "description": "Hybrid sweep (64 cells, (c,E)-family refuted -> resonance) and lambda-resonance profile of the 2423 word (delta at +/-lambda*, dyadic side-lobes). FIGURE fig_lambda_impulse.png: the scaling impulse response L(c*lambda*) \u2014 delta at c=+-1 (2423), single dyadic lobe at c=2 (L=42), c=1/2 nearly dead (L=1), silence at c=3..15.",
+ "created": "2026-07 (arc: vanish/L2/decoder sessions)",
+ "instrument": "see verify",
+ "parameters": {
+  "p": 2130706433
+ },
+ "schema": "json: {p, ..., results: {tag: L}}",
+ "verification": "gates inside the sweep scripts (lift + record L)",
+ "files": [
+  "hybrid_sweep_results.json",
+  "lambda_sweep_results.json",
+  "fig_lambda_impulse.png"
+ ]
+}

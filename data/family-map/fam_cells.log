@@ -1,0 +1,39 @@
+GATE word_L2423_s114.json: cell (c=2, a=14) L=2423 (expect 2423)
+GATE word_L2202_s53.json: cell (c=12, a=7) L=2202 (expect 2202)
+GATE word_L2202_s71.json: cell (c=30, a=7) L=2202 (expect 2202)
+class 0: hits [(0, 'word_L2202_s71', 2202), (0, 'word_L2202_s71-swap', 2202), (1, 'word_L2202_s53', 2184), (1, 'word_L2202_s53-swap', 2184), (5, 'word_L2423_s114', 2406)]
+class 1: hits []
+class 2: hits [(9, 'word_L2202_s71', 2202), (9, 'word_L2202_s71-swap', 2202), (10, 'word_L2202_s53', 2143), (10, 'word_L2202_s53-swap', 2249), (14, 'word_L2423_s114', 2423)]
+class 3: hits []
+class 4: hits [(2, 'word_L2202_s71', 2117), (2, 'word_L2202_s71-swap', 2318), (3, 'word_L2202_s53', 2192), (3, 'word_L2202_s53-swap', 2192), (7, 'word_L2423_s114', 2402)]
+class 5: hits []
+class 6: hits [(0, 'word_L2423_s114', 2423), (11, 'word_L2202_s71', 2202), (11, 'word_L2202_s71-swap', 2202), (12, 'word_L2202_s53', 2231), (12, 'word_L2202_s53-swap', 2165)]
+class 7: hits []
+class 8: hits [(4, 'word_L2202_s71', 2198), (4, 'word_L2202_s71-swap', 2198), (5, 'word_L2202_s53', 2172), (5, 'word_L2202_s53-swap', 2172), (9, 'word_L2423_s114', 2470)]
+class 9: hits []
+class 10: hits [(2, 'word_L2423_s114', 2423), (13, 'word_L2202_s71', 2202), (13, 'word_L2202_s71-swap', 2202), (14, 'word_L2202_s53', 2204), (14, 'word_L2202_s53-swap', 2184)]
+class 11: hits []
+class 12: hits [(6, 'word_L2202_s71', 2180), (6, 'word_L2202_s71-swap', 2261), (7, 'word_L2202_s53', 2202), (7, 'word_L2202_s53-swap', 2202), (11, 'word_L2423_s114', 2402)]
+class 13: hits []
+class 14: hits [(0, 'word_L2202_s53', 2120), (0, 'word_L2202_s53-swap', 2264), (4, 'word_L2423_s114', 2423), (15, 'word_L2202_s71', 2202), (15, 'word_L2202_s71-swap', 2202)]
+class 15: hits []
+class 16: hits [(8, 'word_L2202_s71', 2228), (8, 'word_L2202_s71-swap', 2228), (9, 'word_L2202_s53', 2176), (9, 'word_L2202_s53-swap', 2176), (13, 'word_L2423_s114', 2472)]
+class 17: hits []
+class 18: hits [(1, 'word_L2202_s71', 2202), (1, 'word_L2202_s71-swap', 2202), (2, 'word_L2202_s53', 2264), (2, 'word_L2202_s53-swap', 2120), (6, 'word_L2423_s114', 2423)]
+class 19: hits []
+class 20: hits [(10, 'word_L2202_s71', 2261), (10, 'word_L2202_s71-swap', 2180), (11, 'word_L2202_s53', 2202), (11, 'word_L2202_s53-swap', 2202), (15, 'word_L2423_s114', 2402)]
+class 21: hits []
+class 22: hits [(3, 'word_L2202_s71', 2202), (3, 'word_L2202_s71-swap', 2202), (4, 'word_L2202_s53', 2204), (4, 'word_L2202_s53-swap', 2184), (8, 'word_L2423_s114', 2423)]
+class 23: hits []
+class 24: hits [(1, 'word_L2423_s114', 2470), (12, 'word_L2202_s71', 2198), (12, 'word_L2202_s71-swap', 2198), (13, 'word_L2202_s53', 2172), (13, 'word_L2202_s53-swap', 2172)]
+class 25: hits []
+class 26: hits [(5, 'word_L2202_s71', 2202), (5, 'word_L2202_s71-swap', 2202), (6, 'word_L2202_s53', 2231), (6, 'word_L2202_s53-swap', 2165), (10, 'word_L2423_s114', 2423)]
+class 27: hits []
+class 28: hits [(3, 'word_L2423_s114', 2402), (14, 'word_L2202_s71', 2318), (14, 'word_L2202_s71-swap', 2117), (15, 'word_L2202_s53', 2192), (15, 'word_L2202_s53-swap', 2192)]
+class 29: hits []
+class 30: hits [(7, 'word_L2202_s71', 2202), (7, 'word_L2202_s71-swap', 2202), (8, 'word_L2202_s53', 2143), (8, 'word_L2202_s53-swap', 2249), (12, 'word_L2423_s114', 2423)]
+class 31: hits []
+orbit word_L2423_s114: 32/32 exact
+orbit word_L2202_s53: 32/32 exact
+orbit word_L2202_s71: 32/32 exact
+FAMILYMAP-CELLS-DONE

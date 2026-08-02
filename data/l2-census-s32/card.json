@@ -1,0 +1,17 @@
+{
+ "name": "l2-census-s32",
+ "description": "Pointwise L2 census at (32,15)/r=16 (601M subsets per prime): 196 primes dense-to-20k + log-spaced to 2^24. Exact floors (13 computed + symmetry): odd coords 12870=C(16,8); quantization exact above pigeonhole. FIGURE fig_prime_axis.png (viz/fig_prime_axis_and_bands.py): the prime-axis panorama \u2014 worst-coordinate excess vs p for s=16+s=32+deep: accidents, the zero-excess floor line, the s=16 DIE-OUT at 4993 vs the s=32 smooth dense-regime decay to the density horizon.",
+ "created": "2026-07 (arc: vanish/L2/decoder sessions)",
+ "instrument": "see verify",
+ "parameters": {
+  "p": 2130706433
+ },
+ "schema": "as l2-census-s16; exact includes provenance",
+ "verification": "engine C6 gates + exact preamble cross-check",
+ "files": [
+  "l2census_s32_shard0.jsonl",
+  "l2census_s32_shard1.jsonl",
+  "l2census_s32_exact.json",
+  "fig_prime_axis.png"
+ ]
+}

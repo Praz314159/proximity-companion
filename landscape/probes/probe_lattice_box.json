@@ -1,0 +1,60 @@
+[
+ {
+  "level": 8,
+  "N": 8,
+  "configs": 6,
+  "mult_histogram": {
+   "1": 4,
+   "2": 2
+  },
+  "mean_mult": 1.3333333333333333,
+  "log2_max_mult": 1.0,
+  "even_dim": 0,
+  "P1_powers_of_two": true,
+  "P2_dim_bound": true,
+  "alpha_configs": 0.5039617607727125,
+  "mass_term": 0.08091530490864642,
+  "beta": 0.5848770656813589
+ },
+ {
+  "level": 16,
+  "N": 94,
+  "configs": 55,
+  "mult_histogram": {
+   "1": 22,
+   "2": 32,
+   "8": 1
+  },
+  "mean_mult": 1.709090909090909,
+  "log2_max_mult": 3.0,
+  "even_dim": 1,
+  "P1_powers_of_two": true,
+  "P2_dim_bound": true,
+  "alpha_configs": 0.45696219073468963,
+  "mass_term": 0.061116501726004135,
+  "beta": 0.5180786924606937
+ },
+ {
+  "level": 32,
+  "N": 26084,
+  "configs": 9156,
+  "mult_histogram": {
+   "1": 1948,
+   "2": 4600,
+   "4": 1754,
+   "6": 80,
+   "8": 662,
+   "16": 94,
+   "32": 16,
+   "64": 2
+  },
+  "mean_mult": 2.8488422892092617,
+  "log2_max_mult": 6.0,
+  "even_dim": 3,
+  "P1_powers_of_two": false,
+  "P2_dim_bound": false,
+  "alpha_configs": 0.4672978669148578,
+  "mass_term": 0.053629822247691895,
+  "beta": 0.5209276891625497
+ }
+]

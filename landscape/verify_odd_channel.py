@@ -1,7 +1,7 @@
 """Stage 30 — the odd-channel composition identification (E4 headline).
 
 The native record word at (32, 15, 17) (L = 2423, archived
-gpu_s32/word_L2423_s114.json) is a CONSTRUCTION: its canonical lift
+../data/record-words-s32/word_L2423_s114.json) is a CONSTRUCTION: its canonical lift
 fold-splits exactly as
 
     w(x) = E(x^2) + x * T(x^2)
@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def main():
-    W = json.load(open(os.path.join(HERE, "gpu_s32/word_L2423_s114.json")))
+    W = json.load(open(os.path.join(HERE, "../data/record-words-s32/word_L2423_s114.json")))
     p = W["p"]
     vs32 = vanish.VsSpace(p, 32, 15)
     b = vs32.syndrome(W["w"])

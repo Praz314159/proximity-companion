@@ -1,0 +1,17 @@
+{
+ "name": "l2-census-s32-deep",
+ "description": "Deep probes 2.4e7..2.1e9 (24 runs over all 16 coords via conjugate reps). Last census-visible accident p=189,812,897 -- a DENSITY HORIZON, not a die-out (see accident-identity-cards).",
+ "created": "2026-07 (arc: vanish/L2/decoder sessions)",
+ "instrument": "see verify",
+ "parameters": {
+  "p": 2130706433
+ },
+ "schema": "jsonl: {p, h: {j: [distinct, max_mult, top3]}}",
+ "verification": "Burnside anchor asserted per prime",
+ "files": [
+  "l2census_s32_deep_shard0.jsonl",
+  "l2census_s32_deep_shard1.jsonl",
+  "l2census_s32_deepv2_shard0.jsonl",
+  "l2census_s32_deepv2_shard1.jsonl"
+ ]
+}

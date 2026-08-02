@@ -1,66 +1,73 @@
-# landscape/ — the beyond-Johnson extremal landscape program
+# landscape/ — the verifier chain and analysis instruments
 
-**Question:** what are the words with the largest lists beyond the Johnson
-radius on smooth-domain RS codes, and what bounds them?
-**Answer (as of 2026-07-21):** the extremal words are **top buckets** (frozen
-e_r(S) = ∏S ∈ μ_s), with the proven closed form w = x^{r−1} − (−1)^{r+1}λx^{s−1}
-(Theorem B_mult); every word is a syndrome-hyperplane cut, the radius axis is
-clique counting, and top-cut optimality is certified through the 5-sparse
-strata at s = 16. The fold tower is empirically exact at the doubled scale
-(810→810, 18→18). Open core: the singleton-heavy lemma (C′'s one unproven
-ingredient) + uniformity in s. See `TOP-CUT-2026-07-21.md` and
-`FOLD-TRANSFER-2026-07-21.md`.
+Layout doctrine:
+- `verify_*.py` — the numbered stage chain: each is a frozen,
+  re-runnable audit of a result in the notes (cited there by stage
+  number). Exit 0 = ALL PASS. Do not edit a passing stage except to
+  route duplicated kernels through `analysis/toolkit.py` (wrapper
+  refactors only; re-run after any touch).
+- `census/` — the census instruments (`census_*.py`) with their
+  legacy JSON payloads alongside (pre-doctrine outputs; new datasets
+  go carded into `../data/`). Run from inside the folder (outputs
+  are written by bare relative name).
+- `probes/` — one-off probes and certificates (`probe_*.py`,
+  `certify_sparse5.py`) with their payloads.
+- `value_spectrum.py` stays top-level: it is imported by
+  `verify_value_spectrum.py` and two `../viz/` scripts.
+- Pod campaign scripts live in `../campaigns/` (moved 2026-07-26).
+- Cross-folder imports are routed by explicit `sys.path` inserts
+  (`verify_height_mult.py` → `census/census_norms_exact.py`;
+  `probes/probe_77569_clump.py` likewise); both re-verified green
+  after the sort (2026-07-26).
+- Shared kernels: the PRIMARY exact engine is the vanish rust crate
+  (`Cyclo`, `fold_unit`, `valuemap_*` — see `vanish.pyi`);
+  `../analysis/toolkit.py` is the numpy-only reference mirror and
+  pod fallback, parity-enforced by `../analysis/verify_parity.py`.
+  New scripts call vanish; never re-implement.
 
-**Layout:** active frontier scripts live here; the completed discovery arc
-(stages 1–13) and the superseded certification drivers (stages 20–21, now
-pinned in `../suite/s16`) are frozen in `archive/` with their outputs.
-Re-runnable claims are pinned in the suite: `s15` (theorem gate), `s16`
-(certification kernel pins), `s17` (zoo family pins), `s18` (SH-reduction
-chain pins).
+## Stage index
 
-Companion notes: `notes/proximity_clean/STRATEGY-2026-07-15.md` (superseded in
-part), `DESCENT-2026-07-15.md` (current). Artifact: trajectory anatomy
-(`../viz/trajectory_anatomy.html`).
-
-## The arc, stage by stage
-
-| stage | script | question | key result | output |
-|---|---|---|---|---|
-| 1 discovery | `archive/exp_s16_discovery.py` | do unbiased searches find buckets? | 640 anneals rediscover the 70-bucket; bimodal gap | `s16_discovery.json` |
-| 2 coverage | `archive/exp_s16_rate_half.py` | can sampling characterize extremizers? | 600 runs → 600 distinct attractors; coverage ≈ 0 | `s16_rate_half.json` |
-| 3 convergence | `archive/sweep.py` | was "buckets win" an artifact? | YES — converged climbs beat buckets 10–20× beyond Johnson | `sweep_s16.json` |
-| 4 phase map | `archive/map_capacity.py` | where does bucket-extremality fail? | exactly at Johnson, both rates | `map_capacity.json` |
-| 5 structure probe | `archive/structure_probe.py` | are extremizers structured? | "structureless" — WRONG, see stage 10 (probe missed e_t) | (log) |
-| 6 dynamics | `archive/trajectories.py` | what do climbs look like? | bucket basin = binomial ladder; entropy basin = ×2 doubling; basins disjoint | `trajectories.json` |
-| 7 descent lemmas | `archive/descent_verify.py` | L1a/b/c identities (through-point bijection, carry, neighbor-sum) | ALL PASS, brute-force seamed at p=17; rung ineq M_t(n,k) ≤ (n/t)M_{t−1}(n−1,k−1) | (log) |
-| 8 growth law | `archive/l2_slices.py` | growth factor + K-ladder | growth ≈ n/(n−t); rungs tight <1%; recursion certifies under-convergence | `l2_slices.json` |
-| 9 prime axis | `archive/rung_vs_p.py` | does the max depend on p / accidents? | NO: K = 808–810 at all 12 primes incl. all 5 accident primes (mean swings 660×) | `rung_vs_p.json` |
-| 10 design extraction | `archive/design_extract.py` | is it the same object across primes? | identical hypergraph (dihedral-canonical), complement-closed, Aut = 16 | `design_extract.json` |
-| 11 identification | `archive/verify_gs.py` | generating rule? | **Graham–Sloane / frozen ∏A**; 810 = N₄(16,8); 715 = C(16,9)/16; μ₁₅/F₆₁ out-of-sample → 429 ✓ | (log) |
-| 12 q-decay + rank test | (inline, session 2026-07-15) | does the family extend to q ≥ 2? | NO: all double-frozen classes have kernel = code exactly; q-decay 810 → 14 → ≲6 | memory + DESCENT note |
-| 13 hybrid ladder | `archive/hybrid_rank.py` | third mechanism at q ≥ 2? | multiplicative ladder: fold + frozen product; K(32,16,18) ≥ 715, kernel k+2^a | `hybrid_rank.log` |
-| 14 **theorem** | `verify_theorem_b_mult.py` | prove the design | **Theorem B_mult PROVEN: w = x^k − γx^{s−1}, D_T = 1 − ζ^{c−ΣT}**; = solved words at s=16/32; F₃₁ anomaly resolved; q-axis = cliques of syndrome hyperplane cuts (T1–T9 all pass) | `THEOREM-B-MULT-2026-07-21.md` |
-| 15 hyperplane zoo | `census_cut_families.py` + `_zoo2.py` | other families beyond additive/mult? | **YES: e₄(S̄)=0 → 266 codewords (word x¹¹, p-free, 298@97) + ratio e₆=ρe₂ → 204**; RANSAC max = distance-1 words (cut 6435, L=1 — multiplicity trap); top cut 810 unbeaten; clique identity verified live | `census_cut_families/profiles .json` |
-| 16 depth census | `census_family_depth.py` | do the new families carry depth? | **NO: e₄ and ratio have 0 genuine 9-cliques (all p)**; depth-2 order: mult fold-ladder **7** (agreement 10, p-independent incl. 97 — accident-immune) > additive C.5 **3** (→5 at 97, accident-susceptible) > zoo 0/1; supports C′ | (console) |
-| 17 top-cut attempt | `verify_dilation_identity.py` | prove top-cut optimality | **dilation-averaging identity (exact): \|Z(b)\| = (1/s)Σ_S #μ_s-roots of P_S**; affine stratum ≤ 6435 tight (= distance-1 words); binomial {0,s/2} stratum CLOSED all p (max 810 = top word); {0,j} → classical bucket per coordinate; reduced core = ≥3-sparse root-count lemma (Lam–Leung territory) | `TOP-CUT-2026-07-21.md` |
-| 18 reduced lemma | `census_linear_stratum.py` | census + level descent | Reduced Lemma holds everywhere probed (max 810, runner-up 698); T2′ proven 28/28; degenerate loci classified (odd → antipodal 70, fold recursion; top-coord → ∅; NEW loci D(2,4)=34 w/ forced e₆=0, D(2,6)=70 ≠ antipodal) | (console) |
-| 19 nondeg mass | `census_ratio_plane.py` | last estimate | **ratio-plane reformulation: nondeg cut = mass on one line**; census 56 supports ×2 primes identical: B₂ = 64, max line mass **628 = 698 − 70** (the (2,6) axis); estimate holds w/ margin, remainder = finite enumeration + CRT certification | (console) |
-| 20 **certified** | `archive/topcut_certify.py` (pins → `../suite/s16`) | exhaustive trinomial certification | transfer lemma (mod-p max ≥ char-0 max) + ALL lines/strata at 257/113/97: **global max 698 everywhere (= ratio family); THEOREM: top-cut optimality for all ≤3-sparse words, unique max 810 = top word**; 762 double-count bug caught by decode cross-check | `topcut_certify.json` |
-| 21 **4-sparse** | `archive/topcut_certify4.py` (pins → `../suite/s16`) | exhaustive 4-sparse (planes) | raw cut violated (48 planes to **3074 = antipodal-pair bumps**, structural) but ALL exceeders decode to L ≤ 172 → **THEOREM: ≤4-sparse top-cut optimality as L-statement (unique max 810)**; correct invariant = codeword count, monsters = near-code riders | `topcut_certify4.json` |
-| 22 **5-sparse** | `certify_sparse5.py` | close the next stratum | all 56 supports exhaustive @97 in ~19min; 8 exceeders = ALL known monsters (3074→L=72, 1336→L=50); **≤5-sparse L-certification HOLDS**; 3 strata, zero new families → dense bulk is where the action is | (console) |
-| 23 **n-scaling** | `probe_fold_scaling.py` | the decisive C′ probes at the doubled scale | **(32,14,16)@KB: composed fold-ladder → L = 810 EXACTLY (agreement 16, zero excess, FT-2 saturated at equality); (32,14,18)@65537: composed 18-word → L = 18 EXACTLY ({18:16, 20:2})** — both channels non-amplifying; mixed/ladder ratio 18/7 = 2.6× scale-INVARIANT; open enemy = native dense words at s=32 (GPU search) | (console) |
-| 26 **q-axis census** | `census_zoo_depth.py` | first systematic depth data | fold-ladder aligned-cell law L = N_max(s/2, r') EXACT at every prime for s = 12/16/20 (3/7/22); **BROKEN at s=24: 76 = 66 pure + 10 transverse words, all (F,Sg)=(4,6) with singletons = unions of two inscribed TRIANGLES (closed under order-3 rotation)** → multi-tower revision of C′: one fold tower per prime divisor of s; self-similar core = union of towers; pre-registration for s=32 (2-power): zero transverse excess at aligned cells; depth accidents: p=17 (194→486), p=41, p=73 | `census_zoo_depth.json` |
-| 25 **zoo scaling** | `census_zoo_scaling.py` | full-spectrum prime census | four accident laws: orbit quantization (2095/2095), volume envelope C(s,s/2)/(sp), thin arithmetic tail, sliding collapse at P*(s) = C(s,r)/s; e1 = Lam–Leung series; inversion symmetry; quarter-fold coordinate series | `census_zoo_scaling.json` + Accident Atlas artifact |
-| 24 **SH reduction** | `verify_sh_reduction.py` (pins → `../suite/s18`) | prove the singleton-heavy lemma | **SH count ≤ antipodal-stratified rung-cut occupancy (THEOREM): #class(F) ≤ Z^(F)/C(t−2F, r−2F)**; deficit-1 pencil dictionary (SH codewords = rich level sets of derived words ψ_Y) + stratum identity Z^(m) = Σ_Y ψ-collisions (exact, 180=180 @65537, 69=69 @97); master inequality: all unproven content now rung-level (= SBC); SH itself still open | `SH-REDUCTION-2026-07-22.md` |
-
-Stage 12's s=32 continuation (construct-and-decode, q-decay cells, accident
-tail) runs on the pod: `vanish/gpu/RUNBOOK_DECODE.md`, with pre-registered
-prediction 17,678,835 for the constructed multiplicative word.
-
-## Shared code
-
-The former shared helpers (`trajectories.py`'s pencil/greedy/e₁-stats,
-the e-vector/cloud/linalg builders) are now vanish bindings
-(`optimize_word`, `pencil_seed`, `decode_profile`, `moment_cloud`,
-`e_syms`, `nullspace_mod`, ...) — issues #10/#11. Archived stages import
-`archive/trajectories.py` and run from `archive/`.
+| Stage | File | Purpose (docstring head) |
+|---|---|---|
+| — | `verify_dilation_identity.py` | Top-cut optimality attempt — the DILATION-AVERAGING IDENTITY and its |
+| — | `verify_theorem_b_mult.py` | Multiplicative Theorem B — closed-form word, proof verification seam. |
+| 24 | `verify_sh_reduction.py` | Stage 24 — the SH -> stratified-rung-cut reduction, verified end to end |
+| 29 | `verify_height_mult.py` | Stage 29 — verify the height-multiplicity law (j = 1, s = 2^a). |
+| 30 | `verify_odd_channel.py` | Stage 30 — the odd-channel composition identification (E4 headline). |
+| 31 | `verify_spiked_topword.py` | Stage 31 — the spiked-top-word identification (2202 + 2423 unified). |
+| 32 | `verify_l2_tail.py` | Stage 32 — the tail-regime section of chapter 7, verified end to end. |
+| 33 | `verify_basecase_s8.py` | Stage 33 — the counting theorem's base case at (8, 3, 5). |
+| 34 | `verify_fold_bridge.py` | Stage 34 — the fold recursion's channel bridge (lem:fold-bridge). |
+| 35 | `verify_signflip_classification.py` | Stage 35 — thm:signflip-complete: the sign-flip tier at (16,7,9), |
+| 36 | `verify_p17_accident.py` | Stage 36 — the p = 17 tier-accident identity card. |
+| 37 | `verify_even_channel.py` | Stage 37 — the even-channel theory's d=3 anchored stratum |
+| 38 | `verify_d2_stratum.py` | Stage 38 — the d=2 anchored stratum (prop:d2-stratum, |
+| 39 | `verify_d1_stratum.py` | Stage 39 — the d=1 anchored stratum (prop:d1-stratum, |
+| 40 | `verify_spectrum_assembly.py` | Stage 40 — the full-spectrum assembly of the gamma = 1 cell at |
+| 41 | `verify_mass_closure.py` | Stage 41 — the mass closure of the gamma = 1 cell |
+| 42 | `verify_tier_law_s16.py` | Stage 42 — the tier law at (16,7,9) (thm:tier-law-s16 / |
+| 43 | `verify_five_spectra.py` | Stage 43 — the five spectra at (16,7,9), all derived and closed |
+| 44 | `verify_band_identity.py` | Stage 44 — the master strata identity, the excess law, and the |
+| 45 | `verify_shell_fold.py` | Stage 45 — the shell-fold reduction at s=32, instrument-verified |
+| 46 | `verify_sbc_surgery.py` | Stage 46 — the folded comparison evaluated: conj:sbc refuted as |
+| 47 | `verify_special_shell.py` | Stage 47 — the special-shell bound at (16,7,9), proven |
+| 48 | `verify_general_cut.py` | Stage 48 — the general-word folded cut bound, measured |
+| 49 | `verify_badline.py` | Stage 49 — the prime-field exceptional line (thm:badline, notes |
+| 50 | `verify_fiber_max.py` | Stage 50 — the fiber-max law tested at s=32 (notes |
+| 51 | `verify_cube_dichotomy.py` | Stage 51 — the cube dichotomy proven and audited |
+| 52 | `verify_l2_s32_envelope.py` | Stage 52 — the L2 envelope certified at s=32 from the carded |
+| 53 | `verify_equidist_probe.py` | Stage 53 — the prime-field accumulation probe: value-map |
+| 54 | `verify_value_spectrum.py` | Stage 54 — the character-sum instrument, gated and pinned |
+| 55 | `verify_fiber_of_4.py` | Stage 55 — the fiber of 4: derivation skeleton, audited |
+| 56 | `verify_foldunit_derivation.py` | Stage 56 — the fold-unit derivation of the 1250 fiber |
+| 57 | `verify_bmap_derivation.py` | Stage 57 — the (b)-map port: conj:special-shell's extremal |
+| 58 | `verify_silence_lemma.py` | Stage 58 — the silence lemma, proven and audited |
+| 59 | `verify_hypj_base.py` | Stage 59 — Hypothesis J derived at the base rung (16 -> 8) |
+| 60 | `verify_hypj_rung2.py` | Stage 60 — the 32->16 rung of Hypothesis J derived |
+| 61 | `verify_f7_layer.py` | Stage 61 — the F=7 stratum of the sign-flip at (32,16) derived: |
+| 62 | `verify_hypj_rung3.py` | Stage 62 — rung 3 (64 -> 32) of Hypothesis J computed, and |
+| 63 | `verify_sqrtlaw_decomp.py` | Stage 63 — the sqrt law decomposed: the unit-equation count IS |
+| 64 | `verify_hypj_rung4.py` | Stage 64 — rung 4 (128 -> 64) of Hypothesis J: the fourth point |
+| 65 | `verify_coherence_square.py` | Stage 65 — the coherence square measured: transport commutes with |
+| 66 | `verify_mass_law.py` | Stage 66 — the mass law of the unit-equation solution census, |
+| 67 | `verify_membership_criterion.py` | Stage 67 — the membership criterion, explicit and exact |

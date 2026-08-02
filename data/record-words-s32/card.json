@@ -1,0 +1,16 @@
+{
+ "name": "record-words-s32",
+ "description": "The three record words at (32,15,17), p=2130706433: L=2423 (seed 114), L=2202 (seeds 53, 71). All are spiked top words (stage 31).",
+ "created": "2026-07 (arc: vanish/L2/decoder sessions)",
+ "instrument": "see verify",
+ "parameters": {
+  "p": 2130706433
+ },
+ "schema": "json: {p, s, k, t, L, w: [32 evaluations]}",
+ "verification": "landscape/verify_spiked_topword.py (stage 31)",
+ "files": [
+  "word_L2423_s114.json",
+  "word_L2202_s53.json",
+  "word_L2202_s71.json"
+ ]
+}

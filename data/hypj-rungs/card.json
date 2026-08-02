@@ -1,0 +1,20 @@
+{
+ "name": "hypj-rungs",
+ "description": "Rung-4 (128->64) danger-strata computation: N(128) = 3,758,482,820 solutions of 16(1+prod y) = prod(1-y) over 32-subsets of mu_64 minus {1} (pod MITM: 2^31/2^32 halves, triple-prime keyed join, ZERO mismatches, 52 min on A100; gate: identical pipeline reproduced the stage-62 pin N(64) = 26,084 on GPU before launch). P(128) = 14,317,376,105,810,133 (laptop DP). J_32 = P + N. FOUR-RUNG GROWTH LAWS: exponents log N/log ensemble = 0.585, 0.518, 0.521, 0.533 (sqrt law holds within ~0.04 over 11 orders of magnitude, slight upward drift at rung 4 honestly flagged); N/P = 1.6, 0.23, 2.8e-3, 2.6e-7 (census-bin dominance: Hyp J constant -> 1 at the extremal word).",
+ "created": "2026-07-26",
+ "instrument": "rung4_pod.py (archived here) on user pod; verify_hypj_rung4.py (stage 64)",
+ "parameters": {
+  "primes": [
+   2013265921,
+   2130706433,
+   2113929217
+  ]
+ },
+ "schema": "rung4_n128.json (result record), rung4_64.log (run log), rung4_pod.py (instrument)",
+ "files": [
+  "rung4_n128.json",
+  "rung4_64.log",
+  "rung4_pod.py",
+  "card.json"
+ ]
+}

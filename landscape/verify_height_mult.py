@@ -21,7 +21,9 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from math import comb
 
-from census_norms_exact import cyclotomic, reduce_mod_phi, norm
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'census'))
+from census_norms_exact import cyclotomic, reduce_mod_phi, norm  # noqa: E402
 
 
 def antipode_free_sets(s, bmax):
