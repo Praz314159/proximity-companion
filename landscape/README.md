@@ -69,5 +69,5 @@ Layout doctrine:
 | 63 | `verify_sqrtlaw_decomp.py` | Stage 63 — the sqrt law decomposed: the unit-equation count IS |
 | 64 | `verify_hypj_rung4.py` | Stage 64 — rung 4 (128 -> 64) of Hypothesis J: the fourth point |
 | 65 | `verify_coherence_square.py` | Stage 65 — the coherence square measured: transport commutes with |
-| 66 | `verify_mass_law.py` | Stage 66 — the mass law of the unit-equation solution census, |
-| 67 | `verify_membership_criterion.py` | Stage 67 — the membership criterion, explicit and exact |
+| 66 | `archive/verify_mass_law.py` | Stage 66 — the mass law (ARCHIVED 2026-08-02; successor `gates/ch5_engine/gate_eng_mass.py`) |
+| 67 | `archive/verify_membership_criterion.py` | Stage 67 — the membership criterion (ARCHIVED 2026-08-02; successor `gates/ch5_engine/gate_eng_solvability.py`) |
