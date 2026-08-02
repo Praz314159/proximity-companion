@@ -42,6 +42,18 @@ from math import gcd
 LEVELS = [16, 32, 64, 128]
 
 
+def sigma_star(s, m, vec):
+    """The signed permutation sigma_m^* on addresses (eng:monomial)."""
+    dim = s // 4 - 1
+    out = [F(0)] * dim
+    for c in range(1, dim + 1):
+        e = (m * c) % s
+        ep = min(e, s - e)
+        cs, eps = (ep, 1) if ep < s // 4 else (s // 2 - ep, -1)
+        out[cs - 1] += eps * vec[c - 1]
+    return out
+
+
 def law_table(s):
     """The address table generated from the theorem's three rules.
     Returns {j: tuple of Fractions (basis c = 1..s/4-1)} for j = 1..s-1."""
@@ -64,15 +76,7 @@ def law_table(s):
         if a <= n - 4 and c <= dim:
             seed[c - 1] = F(-1, 1 << (a + 1))
 
-    def sig3(vec):                                 # eng:monomial at m = 3
-        out = [F(0)] * dim
-        for c in range(1, dim + 1):
-            e = (3 * c) % s
-            ep = min(e, s - e)
-            cs, eps = (ep, 1) if ep < s // 4 else (s // 2 - ep, -1)
-            out[cs - 1] += eps * vec[c - 1]
-        return out
-
+    sig3 = lambda vec: sigma_star(s, 3, vec)
     tab = {1: tuple([F(0)] * dim), 3: tuple(seed)}
     val, jj = list(seed), 3                        # eng:cocycle partial sums
     for _ in range(2, s // 4 + 1):
