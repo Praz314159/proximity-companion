@@ -36,6 +36,17 @@ These migrate when the probes that import them are themselves
 resolved (frontier work: torus spectrum, generation-decay
 pre-registration, n128 sampling).
 
+
+## Archived 2026-08-02 (later the same day) — absorbed by the ch. 4 gate layer
+
+| file | was | successor |
+|---|---|---|
+| `verify_sh_reduction.py` | stage 24 (SH reduction seam) | `gates/ch4_descent/gate_desc_pencils.py` (T2's v1-master layer: `gate_desc_master.py`) |
+| `s18_sh_reduction.py` | suite wrapper of stage 24 | `gates/ch4_descent/gate_desc_pencils.py` |
+| `s19_ft2_correlated.py` | FT-2 suite gate | `gates/ch4_descent/gate_desc_antisquare.py` |
+| `s20_band_occupancy_DRAFT.py` | band-occupancy DRAFT | `gates/ch4_descent/gate_desc_occupancy.py` |
+| `s21_even_core_DRAFT.py` | even-core DRAFT | `gates/ch4_descent/gate_desc_even.py` |
+
 ## Pre-2026-08 contents
 
 The earlier frozen arc (structure_probe through topcut_certify4,

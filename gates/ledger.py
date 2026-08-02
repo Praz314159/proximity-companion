@@ -14,6 +14,28 @@ Rows: (label, kind, status, reason/pointer).
 """
 
 LEDGER = {
+    "ch4_descent": [
+        ("desc:fold", "definition", "DEFINITION",
+         "the fold of a word; channel words"),
+        ("desc:profile", "definition", "DEFINITION",
+         "the list profile"),
+        ("desc:envelope", "definition", "DEFINITION",
+         "profile envelope; the descent hypothesis (statement form)"),
+        ("desc:fiber", "definition", "DEFINITION",
+         "fiber set; pair count"),
+        ("desc:joint", "definition", "DEFINITION",
+         "witness sets; the joint list"),
+        ("desc:surplus", "definition", "DEFINITION",
+         "surplus"),
+        ("desc:core", "definition", "DEFINITION",
+         "cores"),
+        ("desc:interface", "hypothesis", "HYPOTHESIS",
+         "the derived interface: structural half discharged into the "
+         "ch. 5 chain up to the bounded base; per-prime half = prime:l2"),
+        ("desc:conditional", "corollary", "PROVEN CONDITIONAL",
+         "conditional on desc:interface; the compilation arithmetic is "
+         "exercised by gate_desc_master's totals"),
+    ],
     "ch5_engine": [
         ("eng:skeleton", "definition", "DEFINITION",
          "the enriched tuple (P, H, [-1 in E])"),

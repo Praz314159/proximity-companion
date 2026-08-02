@@ -8,11 +8,38 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 
 | labels | status | gate | runtime | supersedes |
 |---|---|---|---|---|
+| `desc:pin`<br>`desc:alone`<br>`desc:antisquare` | PROVEN+GATED | `gates/ch4_descent/gate_desc_antisquare.py` | cpu-minutes | suite/s19_ft2_correlated.py |
+| `desc:evenpencil`<br>`desc:corecharge`<br>`desc:evenstratum` | PROVEN+GATED | `gates/ch4_descent/gate_desc_even.py` | cpu-minutes | suite/s21_even_core_DRAFT.py |
 | `desc:master`<br>`desc:smallform`<br>`desc:inject`<br>`desc:counting` | PROVEN+GATED | `gates/ch4_descent/gate_desc_master.py` | cpu-seconds (+gpu-minutes: s=32 cells, pending pod validation) | landscape/verify_sh_reduction.py (T2, the v1 master layer) |
+| `desc:occupancy` | PROVEN+GATED | `gates/ch4_descent/gate_desc_occupancy.py` | cpu-minutes | suite/s20_band_occupancy_DRAFT.py |
+| `desc:pencil`<br>`desc:derived`<br>`desc:derivedformula`<br>`desc:pencilagree`<br>`desc:stratumid`<br>`desc:cutcount`<br>`desc:pencilcharge` | PROVEN+GATED | `gates/ch4_descent/gate_desc_pencils.py` | cpu-seconds | landscape/verify_sh_reduction.py (stage 24)<br>suite/s18_sh_reduction.py |
 
+- **`gates/ch4_descent/gate_desc_antisquare.py`** — s19 — FT-2, the correlated-list bound (2026-07-30).  
+  regenerate: `python3 gates/ch4_descent/gate_desc_antisquare.py`  
+- **`gates/ch4_descent/gate_desc_even.py`** — Numerical gate for the EVEN-DIMENSION reroute (exact-pinning cores).  
+  regenerate: `python3 gates/ch4_descent/gate_desc_even.py`  
 - **`gates/ch4_descent/gate_desc_master.py`** — Gate: the v2 master inequality and the small-level form, instantiated  
   regenerate: `python3 gates/ch4_descent/gate_desc_master.py`  
   instruments: vanish.list_decode, vanish.VsSpace  
+- **`gates/ch4_descent/gate_desc_occupancy.py`** — Numerical gate for the band-closure route via joint rung-cut occupancy.  
+  regenerate: `python3 gates/ch4_descent/gate_desc_occupancy.py`  
+- **`gates/ch4_descent/gate_desc_pencils.py`** — Stage 24 — the SH -> stratified-rung-cut reduction, verified end to end  
+  regenerate: `python3 gates/ch4_descent/gate_desc_pencils.py`  
+  instruments: vanish  
+
+### Analytic ledger (no gate, by design)
+
+| label | kind | status | reason |
+|---|---|---|---|
+| `desc:fold` | definition | DEFINITION | the fold of a word; channel words |
+| `desc:profile` | definition | DEFINITION | the list profile |
+| `desc:envelope` | definition | DEFINITION | profile envelope; the descent hypothesis (statement form) |
+| `desc:fiber` | definition | DEFINITION | fiber set; pair count |
+| `desc:joint` | definition | DEFINITION | witness sets; the joint list |
+| `desc:surplus` | definition | DEFINITION | surplus |
+| `desc:core` | definition | DEFINITION | cores |
+| `desc:interface` | hypothesis | HYPOTHESIS | the derived interface: structural half discharged into the ch. 5 chain up to the bounded base; per-prime half = prime:l2 |
+| `desc:conditional` | corollary | PROVEN CONDITIONAL | conditional on desc:interface; the compilation arithmetic is exercised by gate_desc_master's totals |
 
 ## ch5_engine
 
@@ -77,10 +104,24 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 
 ## Reverse index: label -> gate
 
+- `desc:alone`: `gates/ch4_descent/gate_desc_antisquare.py`
+- `desc:antisquare`: `gates/ch4_descent/gate_desc_antisquare.py`
+- `desc:corecharge`: `gates/ch4_descent/gate_desc_even.py`
 - `desc:counting`: `gates/ch4_descent/gate_desc_master.py`
+- `desc:cutcount`: `gates/ch4_descent/gate_desc_pencils.py`
+- `desc:derived`: `gates/ch4_descent/gate_desc_pencils.py`
+- `desc:derivedformula`: `gates/ch4_descent/gate_desc_pencils.py`
+- `desc:evenpencil`: `gates/ch4_descent/gate_desc_even.py`
+- `desc:evenstratum`: `gates/ch4_descent/gate_desc_even.py`
 - `desc:inject`: `gates/ch4_descent/gate_desc_master.py`
 - `desc:master`: `gates/ch4_descent/gate_desc_master.py`
+- `desc:occupancy`: `gates/ch4_descent/gate_desc_occupancy.py`
+- `desc:pencil`: `gates/ch4_descent/gate_desc_pencils.py`
+- `desc:pencilagree`: `gates/ch4_descent/gate_desc_pencils.py`
+- `desc:pencilcharge`: `gates/ch4_descent/gate_desc_pencils.py`
+- `desc:pin`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:smallform`: `gates/ch4_descent/gate_desc_master.py`
+- `desc:stratumid`: `gates/ch4_descent/gate_desc_pencils.py`
 - `eng:addresslaw`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:anatomy`: `gates/ch5_engine/gate_eng_bits.py`
 - `eng:argument`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
