@@ -1,4 +1,6 @@
-r"""Level-drop gate (sec 5.6 talk-through, 2026-08-02).
+r"""Frontier gate: the level drop (journal 2026-08-02d; claims proven in
+discussion for v2 ch. 5 sec 5.6, prose not yet landed -- promote to
+gates/ch5_engine/ when it is).
 
 Claims gated, at (s,k) = (16,7) exhaustively and (32,15) by W-enumeration:
 
@@ -16,6 +18,17 @@ G3 (loss position): per-W multiplicity census of vanishing local
     non-joint multiplicity. The recursion coefficient is O(1) iff
     non-joint multiplicities are bounded.
 """
+
+GATE = {
+    "labels": ["frontier:level-drop (journal 2026-08-02d; future eng labels, sec 5.6)"],
+    "notes": "v2 ch.5 sec 5.6 (The Derived Families) -- pending prose",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": [],
+    "supersedes": ["suite/s22_level_drop_DRAFT.py"],
+    "regenerate": "python3 gates/frontier/gate_level_drop.py",
+}
 import random
 from itertools import combinations
 from collections import Counter
