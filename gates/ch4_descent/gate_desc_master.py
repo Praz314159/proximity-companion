@@ -59,6 +59,12 @@ from itertools import combinations
 from math import comb
 
 import vanish
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from _lib import channels as _channels, interp_eval, dd as leading_dd
+
+def channels(p, dom16, w):
+    return _channels(p, dom16, w)
 
 random.seed(41)
 
@@ -69,37 +75,6 @@ W14 = [1, 15, 66, 42, 79, 79, 29, 61, 94, 31, 9, 38, 52, 21, 32, 93]  # 97
 S, K = 16, 7
 N, KEV, KOD, R = 8, 4, 3, 8
 LSTAR = (N + K - 1 + 2) // 3          # ceil(14/3) = 5
-
-
-def channels(p, dom16, w):
-    inv2 = pow(2, p - 2, p)
-    wev = [(w[j] + w[j + 8]) * inv2 % p for j in range(8)]
-    wod = [(w[j] - w[j + 8]) * inv2 % p * pow(dom16[j], p - 2, p) % p
-           for j in range(8)]
-    return wev, wod
-
-
-def interp_eval(p, xs, ys, t):
-    acc = 0
-    for i, (xi, yi) in enumerate(zip(xs, ys)):
-        num = den = 1
-        for j, xj in enumerate(xs):
-            if j != i:
-                num = num * ((t - xj) % p) % p
-                den = den * ((xi - xj) % p) % p
-        acc = (acc + yi * num % p * pow(den, p - 2, p)) % p
-    return acc
-
-
-def leading_dd(p, xs, ys):
-    acc = 0
-    for i, (xi, yi) in enumerate(zip(xs, ys)):
-        den = 1
-        for j, xj in enumerate(xs):
-            if j != i:
-                den = den * ((xi - xj) % p) % p
-        acc = (acc + yi * pow(den, p - 2, p)) % p
-    return acc
 
 
 def run_cell(p, w, t, expect_L=None, tag=""):

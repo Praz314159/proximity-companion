@@ -16,6 +16,12 @@ Even k': kev = kod = k'/2.  Claims under test (blackboard sketch):
 V2 PORT (2026-08-02): the four claims are desc:evenpencil (PINNING),
 desc:corecharge (CHARGE), and desc:evenstratum (IDENTITY + COUNT
 STRUCTURE) of the streamlined notes v2 ch. 4.
+
+LIBRARY NOTE (2026-08-02 duplication pass): this gate's ported body
+hand-rolls interpolation/evaluation helpers inherited from its
+suite-era source; the re-base onto the rs/pencil module (vanish
+issue #30) replaces them wholesale, with the current body retained
+as the parity mirror at that port.
 """
 
 GATE = {

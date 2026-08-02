@@ -35,29 +35,12 @@ import sys
 from itertools import combinations, product
 
 import vanish
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from _lib import dd, esym as esym_vals
 
 random.seed(29)
 assert [int(v) for v in vanish.e_syms(97, [[3, 5, 7]])[0]] == [1, 15, 71, 8]
-
-
-def esym_vals(p, pts):
-    """Elementary symmetric vector via vanish.e_syms (library primary);
-    the pure-python mirror lives in gate_dict_dictionary, whose purpose
-    is the independent-arithmetic cross-check."""
-    if not pts:
-        return [1]
-    return [int(v) for v in vanish.e_syms(p, [list(pts)])[0]]
-
-
-def dd(p, xs, ys):
-    acc = 0
-    for i, xi in enumerate(xs):
-        den = 1
-        for j, xj in enumerate(xs):
-            if j != i:
-                den = den * ((xi - xj) % p) % p
-        acc = (acc + ys[i] * pow(den, p - 2, p)) % p
-    return acc
 
 
 def detect_convention(p, s, k, vs, dom, idx):

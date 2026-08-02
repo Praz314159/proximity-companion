@@ -37,23 +37,15 @@ from itertools import combinations
 from math import comb
 
 import vanish
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from _lib import dd
 
 random.seed(3)
 
 W18 = [14274, 45571, 60798, 30803, 16774, 53622, 23957, 63873,
        57198, 44950, 44028, 28126, 25267, 3166, 17634, 55356]
 W14 = [1, 15, 66, 42, 79, 79, 29, 61, 94, 31, 9, 38, 52, 21, 32, 93]
-
-
-def dd(p, xs, ys):
-    acc = 0
-    for i, xi in enumerate(xs):
-        den = 1
-        for j, xj in enumerate(xs):
-            if j != i:
-                den = den * ((xi - xj) % p) % p
-        acc = (acc + ys[i] * pow(den, p - 2, p)) % p
-    return acc
 
 
 def run_word(p, w, t, tag, pins=None):

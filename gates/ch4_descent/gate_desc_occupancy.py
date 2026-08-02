@@ -15,6 +15,12 @@ Compare against the trivial chain C(n,k_e)/C(F,k_e) and the truth.
 V2 PORT (2026-08-02): the chain gated here is desc:occupancy of the
 streamlined notes v2 ch. 4 (the parity-free bound at k_odd + 1,
 proven at the even-dimension resolution).
+
+LIBRARY NOTE (2026-08-02 duplication pass): this gate's ported body
+hand-rolls interpolation/evaluation helpers inherited from its
+suite-era source; the re-base onto the rs/pencil module (vanish
+issue #30) replaces them wholesale, with the current body retained
+as the parity mirror at that port.
 """
 
 GATE = {

@@ -31,6 +31,12 @@ desc:antisquare of the streamlined notes v2 ch. 4 (the v1 labels
 lem:tc-pin / lem:tc-deep / thm:tc-ft2 cited below are their source
 forms); claim D exhibits the band the v2 master's middle range
 charges through cores.
+
+LIBRARY NOTE (2026-08-02 duplication pass): this gate's ported body
+hand-rolls interpolation/evaluation helpers inherited from its
+suite-era source; the re-base onto the rs/pencil module (vanish
+issue #30) replaces them wholesale, with the current body retained
+as the parity mirror at that port.
 """
 
 GATE = {
