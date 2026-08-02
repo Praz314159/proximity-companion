@@ -42,19 +42,19 @@ from math import comb
 import vanish
 
 random.seed(31)
+assert [int(v) for v in vanish.e_syms(97, [[3, 5, 7]])[0]] == [1, 15, 71, 8]
 
 W18 = [14274, 45571, 60798, 30803, 16774, 53622, 23957, 63873,
        57198, 44950, 44028, 28126, 25267, 3166, 17634, 55356]
 
 
 def esym_vals(p, pts):
-    e = [1]
-    for x in pts:
-        ne = e + [0]
-        for i in range(len(e), 0, -1):
-            ne[i] = (ne[i - 1] * x + (e[i] if i < len(e) else 0)) % p
-        e = ne
-    return e
+    """Elementary symmetric vector via vanish.e_syms (library primary);
+    the pure-python mirror lives in gate_dict_dictionary, whose purpose
+    is the independent-arithmetic cross-check."""
+    if not pts:
+        return [1]
+    return [int(v) for v in vanish.e_syms(p, [list(pts)])[0]]
 
 
 def dd(p, xs, ys):
