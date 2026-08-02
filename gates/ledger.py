@@ -14,6 +14,27 @@ Rows: (label, kind, status, reason/pointer).
 """
 
 LEDGER = {
+    "ch0_dictionary": [
+        ("dict:good", "definition", "DEFINITION", "good primes"),
+        ("dict:domain", "definition", "DEFINITION", "the smooth domain"),
+        ("dict:code", "definition", "DEFINITION", "the code"),
+        ("dict:agreement", "definition", "DEFINITION", "words and agreement"),
+        ("dict:cell", "definition", "DEFINITION", "cells, the rung, the excess"),
+        ("dict:spectral", "definition", "DEFINITION", "spectral coordinates"),
+        ("dict:syndrome", "definition", "DEFINITION", "syndrome; the VS space"),
+        ("dict:pairing", "definition", "DEFINITION", "the pairing; dual code"),
+        ("dict:dd", "definition", "DEFINITION", "the cut functional"),
+        ("dict:cloud", "definition", "DEFINITION", "moment vector; the cloud"),
+        ("dict:bucket", "definition", "DEFINITION", "buckets; vanishing family"),
+        ("dict:clique", "definition", "DEFINITION", "cliques of the cut"),
+    ],
+    "ch1_cloud": [
+        ("cloud:valuemap", "definition", "DEFINITION", "ensembles; value maps"),
+        ("cloud:profile", "definition", "DEFINITION", "bucket profile; largest bucket"),
+        ("cloud:amap", "definition", "DEFINITION", "the alternating map"),
+        ("cloud:shell", "definition", "DEFINITION", "the shell"),
+        ("cloud:units", "definition", "DEFINITION", "fold units"),
+    ],
     "ch4_descent": [
         ("desc:fold", "definition", "DEFINITION",
          "the fold of a word; channel words"),

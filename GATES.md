@@ -4,6 +4,61 @@
 
 A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on failure; a **certification** is a gate whose successful run is the proof of a finite claim. Every gate has a mandatory CPU baseline tier (laptop/CI); a gate may declare an optional GPU scale tier extending its cells to larger s (self-validating against a baseline cell; explicit not-run without CUDA, never a silent pass). Gates write no files and regenerate with the listed command. Analytic rows record labels with nothing to gate, so every labeled statement appears exactly once. Status vocabulary: CERTIFIED, PROVEN+GATED, PROVEN (analytic), PROVEN GATE-DEFERRED, DEFINITION, FRONTIER.
 
+## ch0_dictionary
+
+| labels | status | gate | runtime | supersedes |
+|---|---|---|---|---|
+| `dict:ownership`<br>`dict:cliques`<br>`dict:list` | PROVEN+GATED | `gates/ch0_dictionary/gate_dict_cliques.py` | cpu-minutes | suite/s17_zoo_families.py (clique layer) |
+| `dict:synseq`<br>`dict:orth`<br>`dict:leading`<br>`dict:agree`<br>`dict:chs`<br>`dict:complement`<br>`dict:dictionary`<br>`dict:buckets`<br>`dict:dilation`<br>`dict:support`<br>`dict:dual` | PROVEN+GATED | `gates/ch0_dictionary/gate_dict_dictionary.py` | cpu-seconds | — |
+
+- **`gates/ch0_dictionary/gate_dict_cliques.py`** — Gate: ownership and the clique identity (streamlined notes v2,  
+  regenerate: `python3 gates/ch0_dictionary/gate_dict_cliques.py`  
+  instruments: vanish.list_decode, vanish.VsSpace  
+- **`gates/ch0_dictionary/gate_dict_dictionary.py`** — Gate: the dictionary's identity chain (streamlined notes v2, ch. 0).  
+  regenerate: `python3 gates/ch0_dictionary/gate_dict_dictionary.py`  
+  instruments: vanish.VsSpace, vanish.list_decode  
+
+### Analytic ledger (no gate, by design)
+
+| label | kind | status | reason |
+|---|---|---|---|
+| `dict:good` | definition | DEFINITION | good primes |
+| `dict:domain` | definition | DEFINITION | the smooth domain |
+| `dict:code` | definition | DEFINITION | the code |
+| `dict:agreement` | definition | DEFINITION | words and agreement |
+| `dict:cell` | definition | DEFINITION | cells, the rung, the excess |
+| `dict:spectral` | definition | DEFINITION | spectral coordinates |
+| `dict:syndrome` | definition | DEFINITION | syndrome; the VS space |
+| `dict:pairing` | definition | DEFINITION | the pairing; dual code |
+| `dict:dd` | definition | DEFINITION | the cut functional |
+| `dict:cloud` | definition | DEFINITION | moment vector; the cloud |
+| `dict:bucket` | definition | DEFINITION | buckets; vanishing family |
+| `dict:clique` | definition | DEFINITION | cliques of the cut |
+
+## ch1_cloud
+
+| labels | status | gate | runtime | supersedes |
+|---|---|---|---|---|
+| `cloud:fold`<br>`cloud:identities`<br>`cloud:valuation`<br>`cloud:conservation`<br>`cloud:rigidity`<br>`cloud:structural`<br>`cloud:silence` | PROVEN+GATED | `gates/ch1_cloud/gate_cloud_identities.py` | cpu-minutes | — |
+| `cloud:rank` | CERTIFIED | `gates/ch1_cloud/gate_cloud_rank.py` | cpu-seconds | — |
+
+- **`gates/ch1_cloud/gate_cloud_identities.py`** — Gate: the moment cloud's identity layer (streamlined notes v2,  
+  regenerate: `python3 gates/ch1_cloud/gate_cloud_identities.py`  
+  instruments: vanish.Cyclo  
+- **`gates/ch1_cloud/gate_cloud_rank.py`** — Gate: free rank of the fold units, certified (streamlined notes v2,  
+  regenerate: `python3 gates/ch1_cloud/gate_cloud_rank.py`  
+  instruments: vanish.foldunit_rank_certificate  
+
+### Analytic ledger (no gate, by design)
+
+| label | kind | status | reason |
+|---|---|---|---|
+| `cloud:valuemap` | definition | DEFINITION | ensembles; value maps |
+| `cloud:profile` | definition | DEFINITION | bucket profile; largest bucket |
+| `cloud:amap` | definition | DEFINITION | the alternating map |
+| `cloud:shell` | definition | DEFINITION | the shell |
+| `cloud:units` | definition | DEFINITION | fold units |
+
 ## ch4_descent
 
 | labels | status | gate | runtime | supersedes |
@@ -104,6 +159,14 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 
 ## Reverse index: label -> gate
 
+- `cloud:conservation`: `gates/ch1_cloud/gate_cloud_identities.py`
+- `cloud:fold`: `gates/ch1_cloud/gate_cloud_identities.py`
+- `cloud:identities`: `gates/ch1_cloud/gate_cloud_identities.py`
+- `cloud:rank`: `gates/ch1_cloud/gate_cloud_rank.py`
+- `cloud:rigidity`: `gates/ch1_cloud/gate_cloud_identities.py`
+- `cloud:silence`: `gates/ch1_cloud/gate_cloud_identities.py`
+- `cloud:structural`: `gates/ch1_cloud/gate_cloud_identities.py`
+- `cloud:valuation`: `gates/ch1_cloud/gate_cloud_identities.py`
 - `desc:alone`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:antisquare`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:corecharge`: `gates/ch4_descent/gate_desc_even.py`
@@ -122,6 +185,20 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `desc:pin`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:smallform`: `gates/ch4_descent/gate_desc_master.py`
 - `desc:stratumid`: `gates/ch4_descent/gate_desc_pencils.py`
+- `dict:agree`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:buckets`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:chs`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:cliques`: `gates/ch0_dictionary/gate_dict_cliques.py`
+- `dict:complement`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:dictionary`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:dilation`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:dual`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:leading`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:list`: `gates/ch0_dictionary/gate_dict_cliques.py`
+- `dict:orth`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:ownership`: `gates/ch0_dictionary/gate_dict_cliques.py`
+- `dict:support`: `gates/ch0_dictionary/gate_dict_dictionary.py`
+- `dict:synseq`: `gates/ch0_dictionary/gate_dict_dictionary.py`
 - `eng:addresslaw`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:anatomy`: `gates/ch5_engine/gate_eng_bits.py`
 - `eng:argument`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
