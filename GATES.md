@@ -59,6 +59,20 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 | `cloud:shell` | definition | DEFINITION | the shell |
 | `cloud:units` | definition | DEFINITION | fold units |
 
+## ch3_cuts
+
+| labels | status | gate | runtime | supersedes |
+|---|---|---|---|---|
+| `cut:form`<br>`cut:folded`<br>`cut:twisted`<br>`cut:dichotomy`<br>`cut:fire`<br>`cut:config` | PROVEN+GATED | `gates/ch3_cuts/gate_cut_dichotomy.py` | cpu-minutes | landscape/verify_cube_dichotomy.py (stage 51, v2 layer) |
+| `cut:general`<br>`cut:strata` | PROVEN+GATED | `gates/ch3_cuts/gate_cut_general.py` | cpu-minutes | landscape/verify_general_cut.py (stage 48, v2 layer) |
+
+- **`gates/ch3_cuts/gate_cut_dichotomy.py`** — Gate: the section form and the cube dichotomy (streamlined notes  
+  regenerate: `python3 gates/ch3_cuts/gate_cut_dichotomy.py`  
+  instruments: vanish.VsSpace  
+- **`gates/ch3_cuts/gate_cut_general.py`** — Gate: the general cut bound (streamlined notes v2, ch. 3:  
+  regenerate: `python3 gates/ch3_cuts/gate_cut_general.py`  
+  instruments: vanish.VsSpace  
+
 ## ch4_descent
 
 | labels | status | gate | runtime | supersedes |
@@ -167,6 +181,14 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `cloud:silence`: `gates/ch1_cloud/gate_cloud_identities.py`
 - `cloud:structural`: `gates/ch1_cloud/gate_cloud_identities.py`
 - `cloud:valuation`: `gates/ch1_cloud/gate_cloud_identities.py`
+- `cut:config`: `gates/ch3_cuts/gate_cut_dichotomy.py`
+- `cut:dichotomy`: `gates/ch3_cuts/gate_cut_dichotomy.py`
+- `cut:fire`: `gates/ch3_cuts/gate_cut_dichotomy.py`
+- `cut:folded`: `gates/ch3_cuts/gate_cut_dichotomy.py`
+- `cut:form`: `gates/ch3_cuts/gate_cut_dichotomy.py`
+- `cut:general`: `gates/ch3_cuts/gate_cut_general.py`
+- `cut:strata`: `gates/ch3_cuts/gate_cut_general.py`
+- `cut:twisted`: `gates/ch3_cuts/gate_cut_dichotomy.py`
 - `desc:alone`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:antisquare`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:corecharge`: `gates/ch4_descent/gate_desc_even.py`
