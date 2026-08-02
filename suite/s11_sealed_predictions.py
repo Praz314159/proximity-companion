@@ -24,6 +24,8 @@ spec = importlib.util.spec_from_file_location("s09", HERE / "s09_mechanism.py")
 s09 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s09)
 
 DATA = HERE.parent / "data"
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ensure
 P = str(DATA / "badset_s64_w10")
 
 def negacyclic_mult_basis(u, a, sign):
@@ -55,8 +57,8 @@ def box_multiples(u, wlo, whi):
     return out
 
 def main():
-    primes = np.fromfile(P + ".primes.bin", dtype="<u8")
-    counts = np.fromfile(P + ".counts.bin", dtype="<u4").reshape(-1, 11)
+    primes = np.fromfile(ensure("badset_s64_w10.primes.bin"), dtype="<u8")
+    counts = np.fromfile(ensure("badset_s64_w10.counts.bin"), dtype="<u4").reshape(-1, 11)
     K = (counts.sum(axis=1) // 64)
     sel = np.where((K >= 2) & (counts[:, 9:].sum(axis=1) == 0) & (primes > 3.05e9))[0]
     random.seed(7)

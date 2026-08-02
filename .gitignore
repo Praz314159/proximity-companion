@@ -6,3 +6,8 @@ data/compressed/
 
 # rust build artifacts
 target/
+# decompressed working copies of compressed store payloads (ensure())
+data/badset_s32.json
+data/w10_shard*.json
+data/qaxis_s32.json
+data/exp30_survivors.json

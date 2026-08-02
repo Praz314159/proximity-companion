@@ -20,7 +20,9 @@ import numpy as np
 import vanish
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-SHARDS = [str(DATA / f"w10_shard{i}.json") for i in range(4)]
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ensure
+SHARDS = [ensure(f"w10_shard{i}.json") for i in range(4)]
 PREFIX = str(DATA / "badset_s64_w10")
 S, WMAX = 64, 10
 

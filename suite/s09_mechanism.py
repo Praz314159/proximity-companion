@@ -21,6 +21,8 @@ import sympy
 import vanish
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ensure
 PFX = str(DATA / "badset_s64_w10")
 X = sympy.symbols('x')
 
@@ -87,8 +89,8 @@ def orbit_rep(v):
     return best
 
 def main():
-    primes = np.fromfile(PFX + ".primes.bin", dtype="<u8")
-    counts = np.fromfile(PFX + ".counts.bin", dtype="<u4").reshape(-1, 11)
+    primes = np.fromfile(ensure("badset_s64_w10.primes.bin"), dtype="<u8")
+    counts = np.fromfile(ensure("badset_s64_w10.counts.bin"), dtype="<u4").reshape(-1, 11)
     K = (counts.sum(axis=1) // 64).astype(np.int64)
     checks = []
 

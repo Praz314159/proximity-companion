@@ -10,7 +10,7 @@ corrected bound 1.29]; (D) toy plateau law at s=32 [toy findings].
 import json, random
 from math import comb
 import vanish
-from common import report, zero_bucket_prediction, DATA
+from common import report, zero_bucket_prediction, DATA, ensure
 import os
 
 def run():
@@ -21,7 +21,7 @@ def run():
 
     # A: closure law, full bad set (parallel) + clean controls
     bad = {int(p): wc for p, wc in
-           json.load(open(os.path.join(DATA, "badset_s32.json")))["primes"].items()}
+           json.load(open(ensure("badset_s32.json")))["primes"].items()}
     rows = vanish.decompose_many(S, R, sorted(bad))
     mism = sum(t != zero_bucket_prediction(bad[p]) for p, t, _ in rows)
     checks.append(("A: closure law, all bad-set primes", mism == 0,

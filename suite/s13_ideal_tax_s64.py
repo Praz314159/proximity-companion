@@ -26,6 +26,8 @@ HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("s09", HERE / "s09_mechanism.py")
 s09 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s09)
 DATA = HERE.parent / "data"
+import sys as _sys; _sys.path.insert(0, str(HERE))
+from common import ensure
 HALF = 32                          # deg Q(zeta_64) = phi(64) = 32
 CROSS = 3_048_883_595
 NCOL = 13
@@ -88,9 +90,9 @@ def select_multi_orbit(primes, path, n_per_band):
 
 
 def main():
-    primes = np.fromfile(DATA / "badset_s64_w12.primes.bin", dtype="<u8")
+    primes = np.fromfile(ensure("badset_s64_w12.primes.bin"), dtype="<u8")
     print(f"bad set: {len(primes):,} primes; selecting multi-orbit sample...")
-    sample = select_multi_orbit(primes, DATA / "badset_s64_w12.counts.bin", n_per_band=12)
+    sample = select_multi_orbit(primes, ensure("badset_s64_w12.counts.bin"), n_per_band=12)
     print(f"selected {len(sample)} multi-orbit primes (weight<=8) across 3 height bands\n")
 
     one_primitive = 0

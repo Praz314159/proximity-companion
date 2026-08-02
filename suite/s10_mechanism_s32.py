@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np, sympy, vanish
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+import sys as _sys; _sys.path.insert(0, str((__import__("pathlib").Path(__file__)).resolve().parent))
+from common import ensure
 X = sympy.symbols('x')
 CROSS = 46704
 
@@ -51,7 +53,7 @@ def orbit_rep(v):
     return best
 
 def main():
-    js = json.load(open(DATA / "badset_s32.json"))["primes"]
+    js = json.load(open(ensure("badset_s32.json")))["primes"]
     rows = []
     for ps, cw in js.items():
         p = int(ps)

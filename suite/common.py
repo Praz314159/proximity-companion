@@ -23,3 +23,21 @@ def zero_bucket_prediction(wc, s=32, r=16):
     import vanish
     return vanish.class_size(s, r, 0) + sum(
         c * vanish.class_size(s, r, int(w)) for w, c in wc.items() if int(w) % 2 == 0)
+
+def ensure(name):
+    """Resolve a store input by name. If data/<name> is absent but
+    data/compressed/<name>.gz exists, decompress it in place (the .gz
+    stays canonical; the flat copy is a gitignored working artifact).
+    Returns the resolved path; raises if neither form exists."""
+    path = os.path.join(DATA, name)
+    if not os.path.exists(path):
+        gz = os.path.join(DATA, "compressed", name + ".gz")
+        if os.path.exists(gz):
+            import gzip, shutil
+            print(f"[ensure] decompressing {name} from data/compressed/ ...")
+            with gzip.open(gz, "rb") as fin, open(path, "wb") as fout:
+                shutil.copyfileobj(fin, fout)
+        else:
+            raise FileNotFoundError(
+                f"store input {name!r}: not in data/ and no data/compressed/{name}.gz")
+    return path
