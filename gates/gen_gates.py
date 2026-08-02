@@ -69,8 +69,9 @@ def main():
             for g in ch_gates:
                 labels = "<br>".join(f"`{x}`" for x in g["labels"])
                 sup = "<br>".join(g["supersedes"]) if g["supersedes"] else "—"
+                rt = g['runtime'] + (f" (+{g['scale']})" if g.get('scale') else "")
                 w(f"| {labels} | {g['status']} | `{g['_path']}` "
-                  f"| {g['runtime']} | {sup} |")
+                  f"| {rt} | {sup} |")
             w("")
             for g in ch_gates:
                 w(f"- **`{g['_path']}`** — {g['_headline']}  ")

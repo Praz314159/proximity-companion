@@ -35,8 +35,9 @@ Cells: (16,7,9) at p = 65537 (the pinned 18-word extremal, profile
 t = 8 with L = 810 and t = 9 with L = 0; two random words) and
 p = 97 (the pinned 14-word; the top word, accident-immune at 810;
 two random words).
-Word pins from stage 24. s = 32 cells await a store-coupled variant
-(CPU decode cost); recorded as a scope note, not a gap in the claim.
+Word pins from stage 24. s = 32 cells belong to the GPU scale tier
+(decode_gpu; plumbing pending first pod validation) -- the baseline
+tier above is complete on CPU.
 """
 
 GATE = {
@@ -48,6 +49,7 @@ GATE = {
     "datasets": [],
     "instruments": ["vanish.list_decode", "vanish.VsSpace"],
     "supersedes": ["landscape/verify_sh_reduction.py (T2, the v1 master layer)"],
+    "scale": "gpu-minutes: s=32 cells, pending pod validation",
     "regenerate": "python3 gates/ch4_descent/gate_desc_master.py",
 }
 
