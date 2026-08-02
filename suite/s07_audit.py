@@ -54,5 +54,7 @@ def run():
     checks.append(("D: toy plateau law at s=32", dev < 1e-9, f"max dev {dev:.2e}"))
     return report("s07_audit", checks)
 
+import sys
+
 if __name__ == "__main__":
-    run()
+    sys.exit(0 if run() else 1)

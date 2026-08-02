@@ -34,5 +34,7 @@ def run(s=32, r=16):
     checks.append(("M_struct formula pins", pinbad == 0, f"{len(pins)} pins, {pinbad} failures"))
     return report("s01_structural", checks)
 
+import sys
+
 if __name__ == "__main__":
-    run()
+    sys.exit(0 if run() else 1)
