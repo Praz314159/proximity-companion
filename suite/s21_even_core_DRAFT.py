@@ -140,9 +140,7 @@ def run_cell16(w, tag, tvals):
         rhs = (fY[Yt](x) == w[x])                                # f_Y agrees at x
         assert lhs == rhs, f"IDENTITY FAILED {tag} at S={sub}"
         n_cut += lhs
-    rhs_total = sum(sum(1 for x in domS if x * x % P not in dict.fromkeys(Y) and fY[Y](x) == w[x])
-                    for Y in cores)
-    # careful: available = x^2 not in Y
+    # available = x^2 not in Y
     rhs_total = 0
     for Y in cores:
         Yset = set(Y)
@@ -162,6 +160,7 @@ def run_cell16(w, tag, tvals):
         for l, cnt in classes.items():
             if l >= kod:
                 ok &= cnt <= M / comb(l, kod) + 1e-9
+        assert ok, f"CHARGE FAILED {tag} t={t}: classes={classes} M={M}"
         lines.append(f"  t={t}: |Lam|={len(Lam)} classes={dict(sorted(classes.items()))} "
                      f"M(t)={M} charge_ok={ok}")
     print(f"{tag}: members={len(members)} pin_checks={pin_checked} "
@@ -209,51 +208,59 @@ def run_cell32(w, planted_f0, tag, t):
     print(f"{tag}: planted |A0|={len(A0)} pairs={len(Y0)} pin_checks={pin_checked} "
           f"identity_sampled={checks} (in cut: {incut})  M({t})={M}  ALL OK")
 
-# ---------------- cell (16, 6) ----------------
-domS = mu(16)
-# random word
-w = {x: random.randrange(P) for x in domS}
-run_cell16(w, "S16 k6 random", tvals=[9, 10, 11])
-# planted word: f0 with 4 pairs + 2 singletons (t' = 10)
-f0 = tuple(random.randrange(P) for _ in range(6))
-slots = []
-seen = set()
-for x in domS:
-    y = x * x % P
-    if y not in seen:
-        seen.add(y); slots.append((x, (P - x) % P))
-random.shuffle(slots)
-A = set()
-for x, xn in slots[:4]: A |= {x, xn}          # 4 full fibers
-A |= {slots[4][0], slots[5][0]}               # 2 singletons
-w2 = {}
-for x in domS:
-    if x in A: w2[x] = peval(f0, x)
-    else:
-        v = random.randrange(P)
-        while v == peval(f0, x): v = random.randrange(P)
-        w2[x] = v
-run_cell16(w2, "S16 k6 planted(l=4,t'=10)", tvals=[9, 10])
+def main():
+    # ---------------- cell (16, 6) ----------------
+    domS = mu(16)
+    # random word
+    w = {x: random.randrange(P) for x in domS}
+    run_cell16(w, "S16 k6 random", tvals=[9, 10, 11])
+    # planted word: f0 with 4 pairs + 2 singletons (t' = 10)
+    f0 = tuple(random.randrange(P) for _ in range(6))
+    slots = []
+    seen = set()
+    for x in domS:
+        y = x * x % P
+        if y not in seen:
+            seen.add(y); slots.append((x, (P - x) % P))
+    random.shuffle(slots)
+    A = set()
+    for x, xn in slots[:4]: A |= {x, xn}          # 4 full fibers
+    A |= {slots[4][0], slots[5][0]}               # 2 singletons
+    w2 = {}
+    for x in domS:
+        if x in A: w2[x] = peval(f0, x)
+        else:
+            v = random.randrange(P)
+            while v == peval(f0, x): v = random.randrange(P)
+            w2[x] = v
+    run_cell16(w2, "S16 k6 planted(l=4,t'=10)", tvals=[9, 10])
 
-# ---------------- cell (32, 14) ----------------
-domS = mu(32)
-f0 = tuple(random.randrange(P) for _ in range(14))
-slots = []
-seen = set()
-for x in domS:
-    y = x * x % P
-    if y not in seen:
-        seen.add(y); slots.append((x, (P - x) % P))
-random.shuffle(slots)
-A = set()
-for x, xn in slots[:8]: A |= {x, xn}          # 8 full fibers
-for x, xn in slots[8:13]: A.add(x)            # 5 singletons  (t' = 21)
-w3 = {}
-for x in mu(32):
-    if x in A: w3[x] = peval(f0, x)
-    else:
-        v = random.randrange(P)
-        while v == peval(f0, x): v = random.randrange(P)
-        w3[x] = v
-run_cell32(w3, f0, "S32 k14 planted(l=8,t'=21)", t=21)
-print("ALL EVEN-CELL CLAIMS VERIFIED")
+    # ---------------- cell (32, 14) ----------------
+    domS = mu(32)
+    f0 = tuple(random.randrange(P) for _ in range(14))
+    slots = []
+    seen = set()
+    for x in domS:
+        y = x * x % P
+        if y not in seen:
+            seen.add(y); slots.append((x, (P - x) % P))
+    random.shuffle(slots)
+    A = set()
+    for x, xn in slots[:8]: A |= {x, xn}          # 8 full fibers
+    for x, xn in slots[8:13]: A.add(x)            # 5 singletons  (t' = 21)
+    w3 = {}
+    for x in mu(32):
+        if x in A: w3[x] = peval(f0, x)
+        else:
+            v = random.randrange(P)
+            while v == peval(f0, x): v = random.randrange(P)
+            w3[x] = v
+    run_cell32(w3, f0, "S32 k14 planted(l=8,t'=21)", t=21)
+    print("ALL EVEN-CELL CLAIMS VERIFIED")
+
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
