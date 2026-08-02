@@ -1,4 +1,4 @@
-"""Level-drop gate (sec 5.6 talk-through, 2026-08-02).
+r"""Level-drop gate (sec 5.6 talk-through, 2026-08-02).
 
 Claims gated, at (s,k) = (16,7) exhaustively and (32,15) by W-enumeration:
 
@@ -60,12 +60,6 @@ def prod_lin(roots, p):
     for r in roots:
         out = polymul(out, [1, (-r) % p], p)
     return out
-
-
-def word_coeffs(vals, mu, s, p):
-    """w_m of the unique degree < s interpolant on mu (all s-th roots)."""
-    sinv = inv(s % p, p)
-    return [sinv * sum(v * pow(x, (s - 1 - m) * 1, p) % p * 0 for v, x in zip(vals, mu)) % p for m in range(0)] or _dft(vals, mu, s, p, sinv)
 
 
 def _dft(vals, mu, s, p, sinv):
@@ -214,6 +208,7 @@ def run_cell(s, k, p, g, words, exhaustive_pairs, w_labels):
                     checked += 1
             print(f"    G1 dictionary: {checked} (Y,pair) checked, mismatches = {mism}"
                   + ("  OK" if mism == 0 else "  FAILURE"))
+            assert mism == 0, f"G1 DICTIONARY FAILURE: {mism} mismatches"
 
 
 def main():
@@ -241,4 +236,8 @@ def main():
     run_cell(32, 15, p, g, words, False, labels)
 
 
-main()
+
+if __name__ == "__main__":
+    import sys
+    main()
+    sys.exit(0)
