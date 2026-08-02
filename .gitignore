@@ -3,3 +3,6 @@ __pycache__/
 # large binary datasets stay outside version control (still on disk)
 data/compressed/
 *.bin
+
+# rust build artifacts
+target/
