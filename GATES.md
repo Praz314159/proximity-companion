@@ -59,6 +59,39 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 | `cloud:shell` | definition | DEFINITION | the shell |
 | `cloud:units` | definition | DEFINITION | fold units |
 
+## ch2_primes
+
+| labels | status | gate | runtime | supersedes |
+|---|---|---|---|---|
+| `prime:window`<br>`prime:average`<br>`prime:mostprimes`<br>`prime:exactness`<br>`prime:supbound` | PROVEN+GATED | `gates/ch2_primes/gate_prime_average.py` | cpu-minutes | — |
+| `prime:core`<br>`prime:classlaw`<br>`prime:aaexact` | PROVEN+GATED | `gates/ch2_primes/gate_prime_classlaw.py` | cpu-minutes | suite/s07_audit.py (sub-audit A)<br>landscape/verify_height_mult.py (V1/V2 layers) |
+| `prime:orbits`<br>`prime:welldef`<br>`prime:criterion` | PROVEN+GATED | `gates/ch2_primes/gate_prime_criterion.py` | cpu-minutes | landscape/verify_signflip_classification.py (criterion layer)<br>landscape/verify_p17_accident.py (criterion layer) |
+| `prime:descent`<br>`prime:accident` | PROVEN+GATED | `gates/ch2_primes/gate_prime_descent.py` | cpu-minutes | — |
+| `prime:l2`<br>`prime:envelope` | CONJECTURE+EVIDENCE | `gates/ch2_primes/gate_prime_l2_evidence.py` | cpu-minutes | landscape/verify_l2_tail.py (stage 32)<br>landscape/verify_l2_s32_envelope.py (stage 52)<br>suite/s07_audit.py (sub-audit C) |
+| `prime:parseval`<br>`prime:mass`<br>`prime:tradeoff` | PROVEN+GATED | `gates/ch2_primes/gate_prime_tradeoff.py` | cpu-minutes | suite/s08_badset64.py (C3, the Parseval layer)<br>landscape/verify_height_mult.py (V3) |
+
+- **`gates/ch2_primes/gate_prime_average.py`** — Gate: the average-case family's finite shadows (v2 ch. 2:  
+  regenerate: `python3 gates/ch2_primes/gate_prime_average.py`  
+  instruments: vanish.Cyclo, vanish.is_prime  
+- **`gates/ch2_primes/gate_prime_classlaw.py`** — Gate: unique core, the exact class law, and sharpened exactness  
+  regenerate: `python3 gates/ch2_primes/gate_prime_classlaw.py`  
+  datasets: badset_s32 (compressed; canonical gz)  
+  instruments: vanish.Cyclo, vanish.decompose_many, vanish.class_size  
+- **`gates/ch2_primes/gate_prime_criterion.py`** — Gate: orbits, well-definedness, and the accident criterion  
+  regenerate: `python3 gates/ch2_primes/gate_prime_criterion.py`  
+  datasets: accident-identity-cards  
+  instruments: vanish.Cyclo, vanish.VsSpace  
+- **`gates/ch2_primes/gate_prime_descent.py`** — Gate: level descent of accidents (v2 ch. 2, prime:descent).  
+  regenerate: `python3 gates/ch2_primes/gate_prime_descent.py`  
+  instruments: vanish.Cyclo  
+- **`gates/ch2_primes/gate_prime_l2_evidence.py`** — Gate: EVIDENCE for the two conjectures (v2 ch. 2: prime:l2, the  
+  regenerate: `python3 gates/ch2_primes/gate_prime_l2_evidence.py`  
+  datasets: l2-census-s16, l2-census-s32, l2-census-s32-deep  
+  instruments: vanish.Cyclo, vanish.fold, vanish.factor, vanish.sweep_stats_q1, vanish.exact_value_census  
+- **`gates/ch2_primes/gate_prime_tradeoff.py`** — Gate: Parseval--AM--GM, support/mass, and the height--multiplicity  
+  regenerate: `python3 gates/ch2_primes/gate_prime_tradeoff.py`  
+  instruments: vanish.Cyclo  
+
 ## ch3_cuts
 
 | labels | status | gate | runtime | supersedes |
@@ -244,4 +277,22 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `eng:solvability`: `gates/ch5_engine/gate_eng_solvability.py`
 - `eng:standard`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
 - `frontier:level-drop (journal 2026-08-02d; future eng labels, sec 5.6)`: `gates/frontier/gate_level_drop.py`
+- `prime:aaexact`: `gates/ch2_primes/gate_prime_classlaw.py`
+- `prime:accident`: `gates/ch2_primes/gate_prime_descent.py`
+- `prime:average`: `gates/ch2_primes/gate_prime_average.py`
+- `prime:classlaw`: `gates/ch2_primes/gate_prime_classlaw.py`
+- `prime:core`: `gates/ch2_primes/gate_prime_classlaw.py`
+- `prime:criterion`: `gates/ch2_primes/gate_prime_criterion.py`
+- `prime:descent`: `gates/ch2_primes/gate_prime_descent.py`
+- `prime:envelope`: `gates/ch2_primes/gate_prime_l2_evidence.py`
+- `prime:exactness`: `gates/ch2_primes/gate_prime_average.py`
+- `prime:l2`: `gates/ch2_primes/gate_prime_l2_evidence.py`
+- `prime:mass`: `gates/ch2_primes/gate_prime_tradeoff.py`
+- `prime:mostprimes`: `gates/ch2_primes/gate_prime_average.py`
+- `prime:orbits`: `gates/ch2_primes/gate_prime_criterion.py`
+- `prime:parseval`: `gates/ch2_primes/gate_prime_tradeoff.py`
+- `prime:supbound`: `gates/ch2_primes/gate_prime_average.py`
+- `prime:tradeoff`: `gates/ch2_primes/gate_prime_tradeoff.py`
+- `prime:welldef`: `gates/ch2_primes/gate_prime_criterion.py`
+- `prime:window`: `gates/ch2_primes/gate_prime_average.py`
 
