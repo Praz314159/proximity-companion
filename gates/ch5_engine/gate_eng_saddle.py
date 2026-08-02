@@ -25,9 +25,14 @@ The v2 theorem is stated for windowed conditioned fibers: deficit rates
       7.098 / 17.444 / 40.472 / 87.198 / 181.642 at 16..256, and the
       per-element gap converges (net decrease from s = 32 to 256; no
       claim of monotonicity through the tiny level s = 16).
+  M (mutation): a perturbed saddle solution fails the W3 deficit
+      identities; an out-of-window tilt direction fails the W2
+      coercivity minorant. (W4/W5 are deliberately CONVERGENCE asserts
+      -- the saddle vs ensemble marginal differ by an O(1/s)
+      conditioning gap -- so the controls target W3/W2 instead.)
 
 Ported from probes/probe_saddle.py (which it supersedes), with the
-window layer new.
+window layer new. Hardened standard.
 """
 
 GATE = {
@@ -123,18 +128,24 @@ def delta_tilt(s):
 
 def main():
     # W1: window membership across the tower
+    n_lv = 0
     for e in range(4, 21):
         s = 2 ** e
         ub, vb = rates(s)
         assert WINDOW[0][0] <= ub <= WINDOW[0][1], f"W1 ubar s={s}"
         assert WINDOW[1][0] <= vb <= WINDOW[1][1], f"W1 vbar s={s}"
+        n_lv += 1
+    assert n_lv == 17, "work counter: W1 levels"
     print("  W1: first-family deficit rates windowed at s=16..2^20, -> (1/2, 1)")
 
     # W2: coercivity minorant on the window corners + center
+    n_pts = 0
     for ub in (7 / 16, 1 / 2, 9 / 16):
         for vb in (7 / 8, 1.0, 9 / 8):
             w = minorant_positive(ub, vb)
             assert w > 0.01, f"W2 MINORANT NOT POSITIVE at ({ub},{vb}): {w}"
+            n_pts += 1
+    assert n_pts == 9, "work counter: W2 window points"
     print("  W2: coercivity minorant positive on the circle, all window corners")
 
     # W3/W4/W5 at the solved saddles
@@ -167,6 +178,21 @@ def main():
               f"Chernoff {rate:.3f} >= exact {ex:.3f} (gap/{s} = {gap:.4f})")
 
     assert gaps[256] < gaps[32], "W5 per-element gap not converging"
+    assert len(gaps) == 5, "work counter: saddle levels"
+
+    # M: mutation controls (on W3 and W2; W4/W5 are convergence asserts
+    # by design -- see the docstring -- so they host no control)
+    ly, lz, classes, U, V = solve(64)
+    ub, vb = rates(64)
+    d_bad = [2 - occ(ly + 0.05 + va * lz) for va, _ in classes]
+    s1_bad = sum(2 ** -(a + 2) * d_bad[a] for a in range(len(d_bad)))
+    assert abs(s1_bad - ub) > 1e-9, \
+        "M: perturbed saddle solution passes the W3 deficit identity"
+    w_bad = minorant_positive(-1 / 2, -1.0)
+    assert w_bad <= 0.01, \
+        "M: out-of-window tilt direction passes the W2 minorant"
+    print("  M: mutation controls live (perturbed saddle fails W3; "
+          "out-of-window tilt fails the W2 minorant)")
     print("gate_eng_saddle: ALL PASS")
     return 0
 

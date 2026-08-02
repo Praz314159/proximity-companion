@@ -16,9 +16,12 @@ s = 16 and 32:
           b_o == [ frac(ad(C))[c(o)] = 1/2 ]   (c(o) odd, != 1),
       and the bit at o_1 is recovered by the relation. Checked for
       every budget pair.
+  M (mutation): one extra odd atom in a datum breaks the parity
+      relation; a half-shifted address coordinate breaks the class
+      read (cheap single-object controls at s = 16).
 
 Both checks consume only exact law-table arithmetic; no ring
-evaluation, no floats.
+evaluation, no floats. Hardened standard.
 """
 
 GATE = {
@@ -85,11 +88,50 @@ def run_level(s):
             assert b1 == bits[1], f"O1 RELATION s={s} sk={sk}"
     print(f"  s={s}: {n_pairs} budget pairs; parity relation and "
           f"class-read bits exact on all")
+    return n_pairs
 
 
 def main():
-    for s in (16, 32):
-        run_level(s)
+    for s, n_expect in ((16, 268), (32, 356_588)):
+        n = run_level(s)
+        assert n == n_expect, \
+            f"work counter: budget pairs s={s}: {n} != {n_expect}"
+
+    # M: mutation controls (s = 16; one budget pair, no re-run)
+    s = 16
+    tab = law_table(s)
+    found = None
+    for sk in all_skeletons(s):
+        p_, h_, sp = sk
+        bs = budget_signs(s, p_, h_, sp)
+        if bs:
+            found = (p_, h_, sp) + bs[0]
+            break
+    assert found is not None, "M: no budget pair at s=16"
+    p_, h_, sp, sg, t2 = found
+    q = target_atoms(s, p_, h_, sp, t2)
+
+    def read_bits(datum):
+        return {c: sum(cnt for j, cnt in datum.items()
+                       if j % 2 == 1 and fold_index(s, j) == c) % 2
+                for c in (1, 3)}
+
+    bits = read_bits(q)
+    assert sum(bits.values()) % 2 == 0, "M sanity: real datum passes parity"
+    q_bad = dict(q)
+    q_bad[1] = q_bad.get(1, 0) + 1                # one extra odd atom
+    assert sum(read_bits(q_bad).values()) % 2 != 0, \
+        "M: corrupted datum passes the parity relation"
+    m = exact_address(s, tab, q)
+    read = int((m[2] % 1) == F(1, 2))
+    assert read == bits[3], "M sanity: clean class read agrees"
+    m_bad = list(m)
+    m_bad[2] = m_bad[2] + F(1, 2)                 # half-shifted coordinate
+    read_bad = int((m_bad[2] % 1) == F(1, 2))
+    assert read_bad != bits[3], \
+        "M: corrupted address coordinate passes the class read"
+    print("  M: mutation controls live (extra odd atom fails parity; "
+          "half-shifted address fails the class read)")
     print("gate_eng_bits: ALL PASS")
     return 0
 

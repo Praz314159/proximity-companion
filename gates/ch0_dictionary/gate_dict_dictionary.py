@@ -21,6 +21,10 @@ Exact checks of the chapter's identities at (16,7) over p = 65537 and
   D6 (dict:dual)      the twisted-RS description of the dual code, the
       weight-r minimum-weight vectors u_S with <u_S, w> = D_S(w), and
       a sampled minimum-distance check.
+  M  (mutation): a corrupted syndrome coordinate breaks the dictionary
+      pairing of D3; a corrupted word coordinate is visible to syn
+      (D2 section rejects it). Hardened standard (D4 population
+      counters returned per cell and asserted in main).
 """
 
 GATE = {
@@ -141,14 +145,17 @@ def run_cell(p, s, k, decode_words):
         assert d_py in (rhs_plain, rhs_alt), "D3 dictionary"
 
     # D4 agreement/support/buckets on a decoded word
+    counts = {"n_mem": 0, "n_sup": 0, "n_agree": 0}
     for w, t in decode_words:
         b = list(map(int, vs.syndrome(w)))
         members = [list(map(int, f))
                    for f in vanish.list_decode(p, dom, k, w, t)]
+        counts["n_mem"] += len(members)
         for f in members[:20]:
             A = [x for x in dom if f[idx[x]] == w[idx[x]]]
             for S in list(combinations(A, r))[:30]:
                 assert dd(p, list(S), [w[idx[x]] for x in S]) == 0, "D4 support"
+                counts["n_sup"] += 1
         # agreement: a vanishing subset's interpolant has degree <= k-1
         found = 0
         for S in combinations(dom, r):
@@ -159,6 +166,7 @@ def run_cell(p, s, k, decode_words):
                 found += 1
                 if found >= 10:
                     break
+        counts["n_agree"] += found
         # buckets: B_lam(b) = Z(b - lam d0) via the shifted word
         lam = random.randrange(1, p)
         wshift = [(w[i] - lam * pow(dom[i], k, p)) % p for i in range(s)]
@@ -204,15 +212,47 @@ def run_cell(p, s, k, decode_words):
         "D6 u_S pairing"
 
     print(f"  (s={s}, k={k}) p={p}: D1-D6 exact")
+    return counts
 
 
 def main():
     p = 65537
     vsdom = list(vanish.subgroup(p, 16))
     top = list(map(int, vanish.top_word(p, 16, 8, 12)))
-    run_cell(p, 16, 7, [(top, 8)])
-    run_cell(97, 16, 7, [([random.randrange(97) for _ in range(16)], 9)])
+    c1 = run_cell(p, 16, 7, [(top, 8)])
+    c2 = run_cell(97, 16, 7, [([random.randrange(97) for _ in range(16)], 9)])
     run_cell(65537, 32, 15, [])
+    # D4 populations: the top word's list at t=8 is exactly 810 members
+    # (thm; ch.0 pins), and the sampled checks must have fired
+    assert c1["n_mem"] == 810, f"work counter: D4 top members {c1['n_mem']}"
+    assert c1["n_sup"] >= 20, "work counter: D4 support checks"
+    assert c1["n_agree"] == 10, "work counter: D4 agree (top)"
+    assert c2["n_agree"] >= 1, "work counter: D4 agree (p97)"
+
+    # M: mutation controls at (16,7), p = 97
+    pm, s, k = 97, 16, 7
+    r = k + 1
+    dom = list(vanish.subgroup(pm, s))
+    idx = {x: i for i, x in enumerate(dom)}
+    vs = vanish.VsSpace(pm, s, k)
+    w = [random.randrange(pm) for _ in range(s)]
+    b = list(map(int, vs.syndrome(w)))
+    S = random.sample(dom, r)
+    Sbar = [x for x in dom if x not in S]
+    e = esym(pm, Sbar)
+    d = dd(pm, S, [w[idx[x]] for x in S])
+    b_bad = list(b)
+    b_bad[0] = (b_bad[0] + 1) % pm
+    rhs_p = sum(b_bad[j] * e[j] for j in range(s - r + 1)) % pm
+    rhs_a = sum(b_bad[j] * (-1) ** j * e[j] for j in range(s - r + 1)) % pm
+    assert d not in (rhs_p, rhs_a), \
+        "M: corrupted syndrome passes the dictionary pairing"
+    w_bad = list(w)
+    w_bad[0] = (w_bad[0] + 1) % pm
+    assert list(map(int, vs.syndrome(w_bad))) != b, \
+        "M: corrupted word invisible to syn"
+    print("  M: mutation controls live (corrupted syndrome and corrupted "
+          "word both rejected)")
     print("gate_dict_dictionary: ALL PASS")
     return 0
 

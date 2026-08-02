@@ -55,6 +55,17 @@ alongside `gates/pending/` (s01, s08–s14, s15, s16).
   `verify_d1_stratum.py` (39), `verify_d2_stratum.py` (38)
 - `value_spectrum.py`, `verify_value_spectrum.py` (54)
 - `verify_spiked_topword.py` (31), `verify_fold_bridge.py` (34)
+- `verify_dilation_identity.py` — the top-cut arc (the
+  dilation-averaging identity, affine bound 6435, binomial
+  classification incl. the top word's 810 as an antipodal class pair);
+  lands with pending gate s16. Reviewed 2026-08-02: NOT absorbed by
+  `gate_prime_classlaw` B3, which uses only the histogram-invariance
+  corollary.
+- `verify_basecase_s8.py` (33) — thm:base-case at (8,3,5), L <= 2 with
+  closed-form witnesses. Reviewed 2026-08-02: not pinned by any ch4
+  gate; its v2 home is the recursion base of the interface descent —
+  **flagged as an input to the §5.6 species design session** (the
+  base-scale exhaustive machinery, vanish #4).
 
 ### The Hypothesis-J arc (pending results chapter, weaker claim)
 
@@ -65,6 +76,10 @@ best, archive candidate if that chapter doesn't want it. Keeps the
 - `verify_hypj_base.py` (59), `verify_hypj_rung2.py` (60),
   `verify_hypj_rung3.py` (62), `verify_hypj_rung4.py` (64),
   `verify_sqrtlaw_decomp.py` (63)
+- `verify_f7_layer.py` (61) — the F=7 danger-stratum census of the
+  sign-flip at (32,16); induction-draft layer accounting between
+  stages 60 and 62. Reviewed 2026-08-02: NOT absorbed by the ch4 FT-2
+  gates (they cover the tiling theorem, not this layer).
 
 ### Off the mainline — the torsion toolkit
 
@@ -74,15 +89,6 @@ mainline interface). Kept, clearly marked; repurposable later.
 - `verify_silence_lemma.py` (58), `verify_foldunit_derivation.py` (56),
   `verify_fiber_of_4.py` (55), `verify_bmap_derivation.py` (57),
   `verify_coherence_square.py` (65)
-
-### Absorption check (case-by-case, pending review)
-
-Possibly already covered by chapter gates; each either gets named in the
-owning gate's `supersedes` and archived, or re-bucketed above.
-
-- `verify_dilation_identity.py` (vs `gate_prime_classlaw` B3 / ch1)
-- `verify_basecase_s8.py` (33) (thm:base-case vs v2 ch2)
-- `verify_f7_layer.py` (61) (vs the ch4 FT-2 gates)
 
 ### Archived (gate-superseded; see `archive/INDEX.md`)
 

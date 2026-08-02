@@ -29,6 +29,11 @@ instantiates every link of the v2 proof at fully enumerated cells:
   G  the small-level form (desc:smallform): |Lam_t| <= Z_odd +
      sum_{l <= kod} |Z^(l)(b)| / C(t-2l, r-2l), with Z_odd the odd
      channel's rung cut counted by divided differences.
+  M  (mutation): a corrupted list member (one coordinate of a paired
+     fiber) breaks B's channel agreement AND falls out of the decoded
+     channel list -- the injection predicate rejects it.
+
+Hardened standard.
 
 Cells: (16,7,9) at p = 65537 (the pinned 18-word extremal, profile
 {9:16, 10:2}; the theorem top word (vanish.top_word, maximal class c = 12) at
@@ -94,6 +99,8 @@ def run_cell(p, w, t, expect_L=None, tag=""):
         ell = sum(1 for j in range(8) if j in A and j + 8 in A)
         assert ell >= t - N or len(A) < t, f"{tag}: class below t-n populated"
         classes.setdefault(ell, []).append((f, A))
+    assert sum(len(c) for c in classes.values()) == len(members), \
+        f"{tag}: work counter: partition"
 
     # channel lists per needed ell
     def chan_list(kdim, wch, ell):
@@ -122,7 +129,9 @@ def run_cell(p, w, t, expect_L=None, tag=""):
     # D: the middle charge -- pencil enumeration over all cores
     Db = 0
     a = t - 2 * KOD
+    n_cores = 0
     for Y in combinations(range(8), KOD):
+        n_cores += 1
         ys = [dom8[j] for j in Y]
         avail = [i for i in range(16) if dom16[2 * i % 16] not in ys]
         buckets = {}
@@ -137,6 +146,7 @@ def run_cell(p, w, t, expect_L=None, tag=""):
             alpha = (w[i] - g - x * h) % p * pow(V, p - 2, p) % p
             buckets[alpha] = buckets.get(alpha, 0) + 1
         Db += sum(1 for c in buckets.values() if c >= a)
+    assert n_cores == comb(8, KOD), f"{tag}: work counter: cores"
     middle_bound = 0
     for ell in range(KOD, LSTAR):
         term = Db / comb(ell, KOD)
@@ -160,9 +170,13 @@ def run_cell(p, w, t, expect_L=None, tag=""):
         f"{tag}: F MASTER VIOLATED {len(members)} > {total}"
 
     # G: the small-level form
-    z_odd = sum(1 for Ssub in combinations(range(8), KEV)
-                if leading_dd(p, [dom8[j] for j in Ssub],
-                              [wod[j] for j in Ssub]) == 0)
+    z_odd = n_odd_sub = 0
+    for Ssub in combinations(range(8), KEV):
+        n_odd_sub += 1
+        if leading_dd(p, [dom8[j] for j in Ssub],
+                      [wod[j] for j in Ssub]) == 0:
+            z_odd += 1
+    assert n_odd_sub == comb(8, KEV), f"{tag}: work counter: odd-rung subsets"
     small = z_odd + sum(strata[ell] / comb(t - 2 * ell, R - 2 * ell)
                         for ell in range(max(0, t - N), KOD + 1))
     assert len(members) <= small + 1e-9, \
@@ -176,21 +190,53 @@ def run_cell(p, w, t, expect_L=None, tag=""):
 
 
 def main():
+    n_cells = 0
     p = 65537
     top = list(map(int, vanish.top_word(p, 16, 8, 12)))
-    run_cell(p, W18, 9, expect_L=18, tag="p65537 W18 t=9")
-    run_cell(p, top, 8, expect_L=810, tag="p65537 top t=8")
-    run_cell(p, top, 9, expect_L=0, tag="p65537 top t=9")
+    run_cell(p, W18, 9, expect_L=18, tag="p65537 W18 t=9"); n_cells += 1
+    run_cell(p, top, 8, expect_L=810, tag="p65537 top t=8"); n_cells += 1
+    run_cell(p, top, 9, expect_L=0, tag="p65537 top t=9"); n_cells += 1
     for i in range(2):
         run_cell(p, [random.randrange(p) for _ in range(16)], 9,
                  tag=f"p65537 rand{i} t=9")
+        n_cells += 1
     p = 97
     top = list(map(int, vanish.top_word(p, 16, 8, 12)))
-    run_cell(p, W14, 9, expect_L=14, tag="p97 W14 t=9")
+    run_cell(p, W14, 9, expect_L=14, tag="p97 W14 t=9"); n_cells += 1
     run_cell(p, top, 8, expect_L=810, tag="p97 top t=8 (accident-immune)")
+    n_cells += 1
     for i in range(2):
         run_cell(p, [random.randrange(p) for _ in range(16)], 9,
                  tag=f"p97 rand{i} t=9")
+        n_cells += 1
+    assert n_cells == 9, "work counter: cells"
+
+    # M: mutation controls (cheap cell, p = 97)
+    dom16 = list(vanish.subgroup(p, 16))
+    dom8 = list(vanish.subgroup(p, 8))
+    wev, wod = channels(p, dom16, W14)
+    members = [list(map(int, f))
+               for f in vanish.list_decode(p, dom16, K, W14, 9)]
+    best = None
+    for f in members:
+        A = {i for i in range(16) if f[i] == W14[i]}
+        Yf = [j for j in range(8) if j in A and j + 8 in A]
+        if best is None or len(Yf) > len(best[1]):
+            best = (f, Yf)
+    f, Yf = best
+    assert len(Yf) >= KEV, "M: no deep-paired member to corrupt"
+    j = Yf[0]
+    f_bad = list(f)
+    f_bad[j] = (f_bad[j] + 1) % p
+    fev, fod = channels(p, dom16, f_bad)
+    assert not (fev[j] == wev[j] and fod[j] == wod[j]), \
+        "M: corrupted member passes B's channel agreement"
+    Lev = {tuple(map(int, g))
+           for g in vanish.list_decode(p, dom8, KEV, wev, len(Yf))}
+    assert tuple(fev) not in Lev, \
+        "M: corrupted member's even channel still in the decoded list"
+    print("  M: mutation controls live (corrupted member fails B's "
+          "channel agreement and B's injection image)")
     print("gate_desc_master: ALL PASS")
     return 0
 

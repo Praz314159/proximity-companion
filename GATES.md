@@ -111,7 +111,7 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 | labels | status | gate | runtime | supersedes |
 |---|---|---|---|---|
 | `desc:pin`<br>`desc:alone`<br>`desc:antisquare` | PROVEN+GATED | `gates/ch4_descent/gate_desc_antisquare.py` | cpu-minutes | suite/s19_ft2_correlated.py |
-| `desc:evenpencil`<br>`desc:corecharge`<br>`desc:evenstratum` | PROVEN+GATED | `gates/ch4_descent/gate_desc_even.py` | cpu-minutes | suite/s21_even_core_DRAFT.py |
+| `desc:evenpencil`<br>`desc:corecharge`<br>`desc:evenstratum` | PROVEN+GATED | `gates/ch4_descent/gate_desc_even.py` | cpu-seconds | suite/s21_even_core_DRAFT.py |
 | `desc:master`<br>`desc:smallform`<br>`desc:inject`<br>`desc:counting` | PROVEN+GATED | `gates/ch4_descent/gate_desc_master.py` | cpu-seconds (+gpu-minutes: s=32 cells, pending pod validation) | landscape/verify_sh_reduction.py (T2, the v1 master layer) |
 | `desc:occupancy` | PROVEN+GATED | `gates/ch4_descent/gate_desc_occupancy.py` | cpu-minutes | suite/s20_band_occupancy_DRAFT.py |
 | `desc:pencil`<br>`desc:derived`<br>`desc:derivedformula`<br>`desc:pencilagree`<br>`desc:stratumid`<br>`desc:cutcount`<br>`desc:pencilcharge` | PROVEN+GATED | `gates/ch4_descent/gate_desc_pencils.py` | cpu-seconds | landscape/verify_sh_reduction.py (stage 24)<br>suite/s18_sh_reduction.py |

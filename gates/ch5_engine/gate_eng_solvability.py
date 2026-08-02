@@ -21,6 +21,13 @@ L = 32, re-verified in Z[zeta]). Pins: 55 solvable skeletons at L = 16,
 9,156 at L = 32; addresses come exactly from the address law
 (gate_eng_addresslaw.law_table), no floating point in the decision.
 
+M (mutation): on a truly solvable pair at L = 16 -- a half-integral
+address is screened by gate (ii); an address corrupted at an
+unsupported coordinate is rejected by gate (iii); an unbalanced
+correction vector is rejected by the argument functional's parity
+screen. Hardened standard (work counters pin the budget-pair, truth,
+and skeleton populations).
+
 Ported from landscape stage 67 (verify_membership_criterion.py) and the
 probes it imported (probe_membership, probe_coset_law), all of which it
 supersedes; the float log-embedding address machine is replaced by the
@@ -228,7 +235,7 @@ def gate3(L, p_, h_, sp, m, sg, q_target):
     return False
 
 
-def run_level(L, n_expect):
+def run_level(L, n_expect, n_budget_expect, n_pairs_expect):
     tab = law_table(L)
     truth = set()
     for E in solutions(L):
@@ -252,14 +259,61 @@ def run_level(L, n_expect):
     assert not only_true, f"L={L}: v2 gates miss {len(only_true)} solutions"
     n_sk = len({sk for sk, _ in truth})
     assert n_sk == n_expect, f"L={L}: {n_sk} solvable skeletons != {n_expect}"
+    assert n_budget == n_budget_expect, \
+        f"work counter: L={L} budget pairs {n_budget} != {n_budget_expect}"
+    assert len(truth) == n_pairs_expect, \
+        f"work counter: L={L} truth pairs {len(truth)} != {n_pairs_expect}"
     print(f"  L={L}: {n_budget} budget pairs; v2 three-gate stack == ground "
           f"truth PER SIGN ({len(truth)} solvable (skeleton, sign) pairs, "
           f"{n_sk} skeletons)")
 
 
 def main():
-    for L, n_expect in ((16, 55), (32, 9156)):
-        run_level(L, n_expect)
+    for L, n_expect, n_budget_expect, n_pairs_expect in (
+            (16, 55, 268, 88), (32, 9156, 356_588, 15_564)):
+        run_level(L, n_expect, n_budget_expect, n_pairs_expect)
+
+    # M: mutation controls (L = 16; cheap single objects, no re-run)
+    L = 16
+    tab = law_table(L)
+    found = None
+    for sk in all_skeletons(L):
+        p_, h_, sp = sk
+        for sg, t2 in budget_signs(L, p_, h_, sp):
+            q = target_atoms(L, p_, h_, sp, t2)
+            m = exact_address(L, tab, q)
+            if any(x.denominator != 1 for x in m):
+                continue
+            mi = [int(x) for x in m]
+            if not gate3(L, p_, h_, sp, mi, sg, q):
+                continue
+            hs = set(h_)
+            slot = next((c for c in range(1, L // 4)
+                         if c not in hs and (L // 2 - c) not in hs), None)
+            if slot is not None:
+                found = (p_, h_, sp, sg, q, m, mi, slot)
+                break
+        if found:
+            break
+    assert found is not None, "M: no solvable pair with a free slot at L=16"
+    p_, h_, sp, sg, q, m, mi, slot = found
+    m_bad = list(m)
+    m_bad[0] += Fraction(1, 2)                     # half-integral address
+    assert any(x.denominator != 1 for x in m_bad), \
+        "M: half-integral address passes gate (ii)"
+    mi_bad = list(mi)
+    mi_bad[slot - 1] += 1                          # unsupported coordinate
+    assert not gate3(L, p_, h_, sp, mi_bad, sg, q), \
+        "M: corrupted address accepted by gate (iii)"
+    try:
+        theta_of(L, Counter({1: 1}), Counter())    # unbalanced correction
+        parity_caught = False
+    except AssertionError:
+        parity_caught = True
+    assert parity_caught, \
+        "M: unbalanced correction passes the argument parity screen"
+    print("  M: mutation controls live (half-integral address, corrupted "
+          "coordinate, unbalanced correction all rejected)")
     print("gate_eng_solvability: ALL PASS")
     return 0
 

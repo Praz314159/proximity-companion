@@ -17,10 +17,13 @@ and asserts it against two independent authorities:
   A4  the worked s = 16 table printed in the notes, pinned verbatim;
   A5  the orbit walk closes: the cocycle partial sums return to the zero
       address after ord(3) = s/4 steps.
+  M (mutation): a corrupted address row fails the certificate compare
+      (A1's own predicate); a bad denominator fails the denominator law
+      (A3's own predicate).
 
 A successful run IS the proof of the table identity at these levels
 (certification, not spot-check): the law and the certificate are derived
-by disjoint routes and compared exactly.
+by disjoint routes and compared exactly. Hardened standard.
 """
 
 GATE = {
@@ -151,15 +154,39 @@ NOTES_S16 = {1: (0,0,0), 2: (1,0,0), 3: (F(1,2),F(1,2),F(-1,2)), 4: (2,1,0),
 def main():
     for s in LEVELS:
         tab = law_table(s)
+        assert len(tab) == s - 1 and all(len(r) == s // 4 - 1
+                                         for r in tab.values()), \
+            f"work counter: table shape s={s}"
         denom = check_certificate(s, tab)
         check_denominators(s, tab)
         if s in (16, 32):
             check_embedding(s, tab)
         extra = " + embedding" if s in (16, 32) else ""
         print(f"  s={s}: law == certificate (D={denom}){extra}; denominator law holds")
+    assert len(NOTES_S16) == 15, "work counter: A4 notes rows"
     for j, row in NOTES_S16.items():                          # A4
         assert tuple(F(x) for x in row) == law_table(16)[j], f"A4 NOTES PIN j={j}"
     print("  s=16 worked table from the notes: pinned")
+
+    # M: mutation controls
+    def rejects(fn):
+        try:
+            fn()
+        except AssertionError:
+            return True
+        return False
+
+    tab16 = law_table(16)
+    bad_cert = dict(tab16)
+    bad_cert[3] = tuple([tab16[3][0] + F(1, 2)] + list(tab16[3][1:]))
+    assert rejects(lambda: check_certificate(16, bad_cert)), \
+        "M: corrupted address row not rejected by the certificate compare"
+    bad_den = dict(tab16)
+    bad_den[3] = tuple([F(1, 3)] + list(tab16[3][1:]))
+    assert rejects(lambda: check_denominators(16, bad_den)), \
+        "M: bad denominator not rejected by the denominator law"
+    print("  M: mutation controls live (corrupted address fails the "
+          "certificate; bad denominator fails the denominator law)")
     print("gate_eng_addresslaw: ALL PASS")
     return 0
 

@@ -33,6 +33,10 @@ master is gated by gate_desc_master); T3 = desc:pencil +
 desc:derivedformula + desc:pencilagree; T3iv = desc:stratumid. The
 pencil-charge theorem desc:pencilcharge is instantiated directly by
 gate_desc_master's middle-range check D.
+
+M (mutation): a corrupted agreement multiset breaks L0's ownership
+count; a corrupted pencil parameter (alpha + 1) breaks T3's
+reconstruction. Hardened standard.
 """
 
 GATE = {
@@ -65,7 +69,7 @@ W18 = [14274, 45571, 60798, 30803, 16774, 53622, 23957, 63873,
 W14 = [1, 15, 66, 42, 79, 79, 29, 61, 94, 31, 9, 38, 52, 21, 32, 93]  # p = 97
 
 
-def verify(p, dom, w):
+def verify(p, dom, w, expect_L=None, expect_Z=None):
     n = 16
     inv = lambda a: pow(a % p, p - 2, p)
     ok_all = True
@@ -88,12 +92,16 @@ def verify(p, dom, w):
         classes[(F, int(mask.sum()) - 2 * F)] += 1
     print(f"  L = {len(members)}, profile {dict(sorted(Counter(agree.tolist()).items()))}, "
           f"classes {dict(sorted(classes.items()))}")
+    if expect_L is not None:
+        assert len(members) == expect_L, "work counter: pinned list size"
 
     # cut and strata
     dinv = [[inv(dom[i] - dom[j]) if i != j else 0 for j in range(n)]
             for i in range(n)]
     Z = []
+    n_sub8 = 0
     for S in combinations(range(n), 8):
+        n_sub8 += 1
         tot = 0
         for x in S:
             c = w[x]
@@ -103,6 +111,9 @@ def verify(p, dom, w):
             tot = (tot + c) % p
         if tot == 0:
             Z.append(S)
+    assert n_sub8 == comb(n, 8), "work counter: 8-subsets"
+    if expect_Z is not None:
+        assert len(Z) == expect_Z, "work counter: pinned cut size"
     Z_set = set(Z)
     npairs = lambda S: sum(1 for i in S if i < 8 and (i + 8) in set(S))
     strata = Counter(npairs(S) for S in Z)
@@ -137,12 +148,15 @@ def verify(p, dom, w):
 
     # T2: |J_4| bounds the fiber-rich classes
     J = set()
+    n_core4 = 0
     for Yi in combinations(range(8), 4):
+        n_core4 += 1
         Y = [sq[i] for i in Yi]
         if lag(Y[:3], [wo[i] for i in Yi[:3]], Y[3]) != wo[Yi[3]]:
             continue
         J.add((tuple(lag(Y, [we[i] for i in Yi], v) for v in sq),
                tuple(lag(Y[:3], [wo[i] for i in Yi[:3]], v) for v in sq)))
+    assert n_core4 == comb(8, 4), "work counter: 4-cores"
     rich = sum(v for (Ff, _), v in classes.items() if Ff >= 4)
     check(f"T2 fiber-rich {rich} <= |J_4| = {len(J)}", rich <= len(J))
 
@@ -163,6 +177,7 @@ def verify(p, dom, w):
         return out
 
     ok = True
+    first33 = None
     for i, F, Sg, mask in cw:
         if (F, Sg) != (3, 3):
             continue
@@ -184,16 +199,43 @@ def verify(p, dom, w):
                     VY = VY * (yi - yv) % p
                 rec.append((gY + alpha * VY + dom[xi] * hY) % p)
             ok &= rec == [int(v) % p for v in members[i]]
+            if first33 is None:
+                first33 = (i, Yi, alpha)
     check("T3 (3,3) dictionary (level sets + reconstruction)", ok)
 
     coll = 0
+    n_core3 = 0
     for Yi in combinations(range(8), 3):
+        n_core3 += 1
         ps = psi(Yi)
         for a, b in combinations(sorted(ps), 2):
             if (a % 8) != (b % 8) and ps[a] == ps[b]:
                 coll += 1
     check(f"T3iv identity Z^(3) = {strata.get(3, 0)} = sum collisions = {coll}",
           strata.get(3, 0) == coll)
+    assert n_core3 == comb(8, 3), "work counter: 3-cores"
+
+    # M: mutation controls
+    a_bad = [int(a) for a in a8.tolist()]
+    a_bad[0] += 1
+    assert len(Z) != sum(comb(a, 8) for a in a_bad), \
+        "M: corrupted agreement multiset not caught by L0"
+    assert first33 is not None, "M: no (3,3) member to corrupt"
+    i0, Yi, alpha = first33
+    Y = [sq[j] for j in Yi]
+    rec_bad = []
+    for xi in range(n):
+        yi = sq[xi % 8]
+        gY = lag(Y, [we[j] for j in Yi], yi)
+        hY = lag(Y, [wo[j] for j in Yi], yi)
+        VY = 1
+        for yv in Y:
+            VY = VY * (yi - yv) % p
+        rec_bad.append((gY + (alpha + 1) * VY + dom[xi] * hY) % p)
+    assert rec_bad != [int(v) % p for v in members[i0]], \
+        "M: corrupted pencil parameter not caught by T3 reconstruction"
+    print("  M: mutation controls live (corrupted agreement multiset and "
+          "corrupted pencil parameter both rejected)")
     return ok_all
 
 
@@ -201,10 +243,12 @@ def main():
     t0 = time.time()
     ok = True
     print("p = 65537 (the pinned odd-cell 18-word):")
-    ok &= verify(65537, list(vanish.subgroup(65537, 16)), W18)
+    ok &= verify(65537, list(vanish.subgroup(65537, 16)), W18,
+                 expect_L=18, expect_Z=404)
 
     print("p = 97 (the pinned 14-word):")
-    ok &= verify(97, list(vanish.subgroup(97, 16)), W14)
+    ok &= verify(97, list(vanish.subgroup(97, 16)), W14,
+                 expect_L=14, expect_Z=280)
 
     print(f"\n{'ALL PASS' if ok else 'FAILURES PRESENT'} ({time.time()-t0:.0f}s)")
     sys.exit(0 if ok else 1)

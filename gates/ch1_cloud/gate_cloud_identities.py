@@ -25,6 +25,11 @@ two-power rigidity, the structural dichotomy, and the silence lemma.
                          4 at s = 16 (exhaustive over all subsets of
                          mu_s \ {1}): every member's odd half slots
                          occur in balanced complementary pairs.
+  M  (mutation)          a corrupted coefficient of an atom breaks the
+                         I3 valuation; a broken antipodal symmetry no
+                         longer vanishes (I5); a wrong fold partner
+                         breaks I1. Hardened standard (work counters
+                         on the sampled branches, exact fiber pin).
 """
 
 GATE = {
@@ -53,6 +58,24 @@ C = vanish.Cyclo
 
 def one_plus(s, e):
     return C.monomial(s, 0).add(C.monomial(s, e % s))
+
+
+def ring_sum(s, a):
+    """sum_e a_e zeta^e as a Cyclo element (I5/M helper)."""
+    val = C([0] * (s // 2))
+    for e, ae in enumerate(a):
+        if ae:
+            m = C.monomial(s, e)
+            val = val.add(C([ae * c for c in m.coeffs()]))
+    return val
+
+
+def ev_atoms(p, z, E):
+    """prod (1 - z^e) mod p (I6 camera helper)."""
+    x = 1
+    for e in E:
+        x = x * (1 - pow(z, e, p)) % p
+    return x
 
 
 def main():
@@ -105,10 +128,21 @@ def main():
             vanishes = val.is_zero()
             antipodal = all(a[e] == a[e + s // 2] for e in range(s // 2))
             assert vanishes == antipodal, f"I5 s={s}"
-    print("  I5: vanishing sums = antipodal combinations, both directions")
+    # the random sample almost never lands on the vanishing branch --
+    # force it: constructed antipodal vectors must vanish
+    n_vanish = 0
+    for s in (16, 32):
+        for _ in range(25):
+            a = [random.randrange(-3, 4) for _ in range(s // 2)] * 2
+            assert ring_sum(s, a).is_zero(), f"I5 forced antipodal s={s}"
+            n_vanish += 1
+    assert n_vanish == 50, "work counter: I5 vanishing branch"
+    print("  I5: vanishing sums = antipodal combinations, both directions "
+          "(50 forced vanishing)")
 
     # I6 the structural dichotomy with a camera
     p = 65537
+    n_dec = n_eq = 0
     for s in (16, 32):
         g = 3
         z = pow(g, (p - 1) // s, p)
@@ -124,11 +158,25 @@ def main():
                 return x
             if diff.is_zero():
                 assert ev(E1) == ev(E2), "I6 equal values differ mod p"
+                n_dec += 1
             else:
                 nm = abs(diff.norm_i128())
                 if nm % p != 0:
                     assert ev(E1) != ev(E2), "I6 collision without norm"
-    print("  I6: structural dichotomy at a split camera, 30 pairs/level")
+                    n_dec += 1
+        # the random sample almost never produces equal values -- force
+        # the equal branch with a reordered atom multiset
+        E1 = random.sample(range(1, s), s // 4)
+        E2 = list(E1)
+        random.shuffle(E2)
+        assert C.prod_one_minus(s, E1).sub(
+            C.prod_one_minus(s, E2)).is_zero(), "I6 forced equal (ring)"
+        assert ev_atoms(p, z, E1) == ev_atoms(p, z, E2), "I6 forced equal"
+        n_eq += 1
+    assert n_dec >= 40, f"work counter: I6 decided pairs ({n_dec})"
+    assert n_eq == 2, "work counter: I6 equal branch"
+    print("  I6: structural dichotomy at a split camera, 30 pairs/level "
+          "+ forced equal pair/level")
 
     # I7 silence on the complete fiber of 4 at s = 16
     s = 16
@@ -148,9 +196,24 @@ def main():
             assert all(v == 2 for v in odd_canon.values()), \
                 f"I7 unbalanced odd halves E={E}"
     assert n_fiber > 0, "I7 empty fiber"
+    assert n_fiber == 50, f"work counter: I7 fiber size ({n_fiber})"
     print(f"  I7: silence on the complete fiber of 4 at s=16 "
           f"({n_fiber} members, all odd halves balanced)")
 
+    # M: mutation controls
+    v = C.one_minus(16, 4)
+    cs = list(v.coeffs())
+    cs[0] += 1
+    assert abs(C(cs).norm_i128()) != 2 ** math.gcd(4, 16), \
+        "M: corrupted atom passes the I3 valuation"
+    a = [random.randrange(-3, 4) for _ in range(8)] * 2
+    a[0] += 1
+    assert not ring_sum(16, a).is_zero(), \
+        "M: broken antipodal symmetry still vanishes"
+    lhs = C.one_minus(16, 3).mul(C.one_minus(16, (3 + 8 + 1) % 16))
+    assert lhs != C.one_minus(16, 6), "M: wrong fold partner not caught"
+    print("  M: mutation controls live (corrupted atom, broken antipodal "
+          "symmetry, wrong fold partner all rejected)")
     print("gate_cloud_identities: ALL PASS")
     return 0
 

@@ -17,6 +17,10 @@ G3 (loss position): per-W multiplicity census of vanishing local
     conditions: joint zeros (c0=c1=c2=0), per-W counts, max
     non-joint multiplicity. The recursion coefficient is O(1) iff
     non-joint multiplicities are bounded.
+M (mutation): a corrupted codeword value breaks G0 annihilation; a
+    corrupted syndrome slot breaks the G2 channel identity against the
+    direct divided difference. Hardened standard (work counters pin
+    the W-enumeration and G1 pair populations by closed form).
 """
 
 GATE = {
@@ -32,6 +36,7 @@ GATE = {
 import random
 from itertools import combinations
 from collections import Counter
+from math import comb
 
 random.seed(20260802)
 
@@ -173,6 +178,10 @@ def run_cell(s, k, p, g, words, exhaustive_pairs, w_labels):
             else:
                 mult_hist[m_W] += 1
                 max_nonjoint = max(max_nonjoint, m_W)
+        assert total_conds == comb(len(mu2), wsize) * comb(kod + 2, 2) * 4, \
+            f"work counter: W-enumeration conditions s={s}"
+        assert id_checked >= 50, \
+            f"work counter: G2 identity samples s={s} ({id_checked})"
         print(f"  word[{w_labels[wi]}]: G2 identity OK on {id_checked} samples; "
               f"conds={total_conds}, vanish={total_vanish} "
               f"(rate {total_vanish/total_conds:.2e}, 1/p={1/p:.2e})")
@@ -219,6 +228,10 @@ def run_cell(s, k, p, g, words, exhaustive_pairs, w_labels):
                     if coll != (dv == 0):
                         mism += 1
                     checked += 1
+            n_avail = s - 2 * kod
+            assert checked == comb(len(mu2), kod) * (comb(n_avail, 2)
+                                                     - n_avail // 2), \
+                f"work counter: G1 (Y,pair) population s={s}"
             print(f"    G1 dictionary: {checked} (Y,pair) checked, mismatches = {mism}"
                   + ("  OK" if mism == 0 else "  FAILURE"))
             assert mism == 0, f"G1 DICTIONARY FAILURE: {mism} mismatches"
@@ -248,6 +261,54 @@ def main():
     labels.append("top x^15+x^31")
     run_cell(32, 15, p, g, words, False, labels)
 
+    # M: mutation controls (small cell s=16, p=97; single objects)
+    s, k, p, g = 16, 7, 97, 5
+    zeta = pow(g, (p - 1) // s, p)
+    mu = [pow(zeta, i, p) for i in range(s)]
+    sinv = inv(s % p, p)
+    # 1) corrupted codeword value fails G0 annihilation
+    cw = [(3 * pow(x, 5, p) + 11 * pow(x, 2, p)) % p for x in mu]
+    Ss = mu[:k + 1]
+    Sb = [x for x in mu if x not in Ss]
+    a = prod_lin(Sb, p)
+    cwm = _dft(cw, mu, s, p, sinv)
+    d0 = sum(cwm[k + i] * a[i] for i in range(len(a))) % p
+    assert d0 == 0, "M sanity: codeword annihilated"
+    cw_bad = list(cw)
+    cw_bad[0] = (cw_bad[0] + 1) % p
+    cbm = _dft(cw_bad, mu, s, p, sinv)
+    d1 = sum(cbm[k + i] * a[i] for i in range(len(a))) % p
+    assert d1 != 0, "M: corrupted codeword still annihilated"
+    # 2) corrupted syndrome slot breaks the G2 channel identity
+    vals = [random.randrange(p) for _ in range(s)]
+    wm = _dft(vals, mu, s, p, sinv)
+    mu2 = sorted({x * x % p for x in mu})
+    W = tuple(mu2[:3])
+    wt = prod_lin(W, p)
+    Yplus = [u for u in mu2 if u not in W]
+    x, xp = (next(z for z in mu if z * z % p == Yplus[0]),
+             next(z for z in mu if z * z % p == Yplus[1]))
+    Sset = {x, xp}
+    for y in Yplus[2:]:
+        ry = next(z for z in mu if z * z % p == y)
+        Sset.update([ry, (-ry) % p])
+    Sbar = [z for z in mu if z not in Sset]
+    aa = prod_lin(Sbar, p)
+    dv = sum(wm[k + i] * aa[i] for i in range(len(aa))) % p
+    sl = lambda wmv, j, t: wmv[k + 2 * j + t] if k + 2 * j + t < s else 0
+    cs = [sum(wt[j] * sl(wm, j, t) for j in range(len(wt))) % p
+          for t in (0, 1, 2)]
+    val = (cs[0] + (x + xp) * cs[1] + x * xp * cs[2]) % p
+    assert val == dv, "M sanity: G2 identity on the control instance"
+    wm_bad = list(wm)
+    wm_bad[k] = (wm_bad[k] + 1) % p
+    cs_b = [sum(wt[j] * sl(wm_bad, j, t) for j in range(len(wt))) % p
+            for t in (0, 1, 2)]
+    val_b = (cs_b[0] + (x + xp) * cs_b[1] + x * xp * cs_b[2]) % p
+    assert val_b != dv, "M: corrupted syndrome passes the G2 identity"
+    print("\n  M: mutation controls live (corrupted codeword fails G0; "
+          "corrupted syndrome fails the G2 identity)")
+    print("gate_level_drop: ALL PASS")
 
 
 if __name__ == "__main__":

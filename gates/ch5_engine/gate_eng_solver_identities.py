@@ -19,8 +19,10 @@ each exercised as an exact identity in Z[zeta].
      give balanced exponent vectors Delta; the functional's predicted
      zeta^theta is verified EXACTLY in Cyclo:
      prod_{Delta_j > 0} atoms == zeta^theta * prod_{Delta_j < 0} atoms.
+  M (mutation): a corrupted theta fails the S4 ring identity; an
+     unbalanced Delta is rejected by the functional's parity screen.
 
-No floats anywhere.
+No floats anywhere. Hardened standard.
 """
 
 GATE = {
@@ -99,13 +101,16 @@ def check_standard(s, trials):
 
 
 def check_budget(s):
+    n_atoms = 0
     for j in range(1, s):
         nu = math.gcd(j, s)
         nm = abs(C.one_minus(s, j).norm_i128())
         assert nm == 2 ** nu, f"S3 ATOM NORM s={s} j={j}: {nm}"
+        n_atoms += 1
         if j < s // 2 and j != s // 4:
             nm_plus = abs(one_plus(s, j).norm_i128())
             assert nm_plus == nm, f"S3 UNIT NORM s={s} e={j}"
+    assert n_atoms == s - 1, f"work counter: S3 atoms s={s}"
     print(f"  S3: |Nm(atom_j)| = 2^nu_j all j, fold units unit-norm, s={s}")
 
 
@@ -128,6 +133,7 @@ def check_argument(s, trials):
         j = random.randrange(1, s, 2)
         return Counter({(s - j) % s: 1, j: -1}), (s // 2 - j) % s
     gens = [fold_pair, pairing, reflection]
+    n_run = 0
     for _ in range(trials):
         delta, theta = Counter(), 0
         for _ in range(random.randrange(1, 5)):
@@ -139,6 +145,7 @@ def check_argument(s, trials):
         delta = Counter({j: v for j, v in delta.items() if v and j % s})
         if not delta:
             continue
+        n_run += 1
         # the formula must reproduce the composed theta
         assert theta_formula(s, delta) == theta, f"S4 FORMULA s={s} {delta}"
         # and the ring must agree exactly: num == zeta^theta * den
@@ -147,7 +154,9 @@ def check_argument(s, trials):
         den = prod_terms(s, [C.one_minus(s, j) for j, v in delta.items()
                              for _ in range(max(-v, 0))])
         assert num == C.monomial(s, theta).mul(den), f"S4 RING s={s} {delta}"
-    print(f"  S4: argument functional exact (formula + ring) on {trials} "
+    assert n_run >= trials * 3 // 4, \
+        f"work counter: S4 nonempty combinations s={s} ({n_run})"
+    print(f"  S4: argument functional exact (formula + ring) on {n_run} "
           f"random balanced combinations at s={s}")
 
 
@@ -157,6 +166,24 @@ def main():
         check_budget(s)
         check_argument(s, 200)
     check_budget(64)
+
+    # M: mutation controls
+    s = 16
+    # pairing instance at j=3: (1-z^3)(1-z^5) = z^13 (1-z^6), theta = 13
+    num = C.one_minus(s, 3).mul(C.one_minus(s, 5))
+    den = C.one_minus(s, 6)
+    assert num == C.monomial(s, 13).mul(den), "M sanity: true theta holds"
+    assert num != C.monomial(s, 14).mul(den), \
+        "M: corrupted theta passes the S4 ring identity"
+    try:
+        theta_formula(s, Counter({3: 1, 5: 1, 7: -1}))   # unbalanced Delta
+        parity_caught = False
+    except AssertionError:
+        parity_caught = True
+    assert parity_caught, \
+        "M: unbalanced Delta passes the argument parity screen"
+    print("  M: mutation controls live (corrupted theta fails the ring; "
+          "unbalanced Delta fails the parity screen)")
     print("gate_eng_solver_identities: ALL PASS")
     return 0
 

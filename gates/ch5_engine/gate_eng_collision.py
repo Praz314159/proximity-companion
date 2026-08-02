@@ -24,10 +24,14 @@ order 8 and 8 characters mod complementation):
      (measured ~1.39; the theorem's asymptotic 2*theta < 2), and the
      max fiber obeys max_v N_v <= sqrt(Coll).
 
+  M  (mutation): an odd-weight bit vector is rejected by the
+     even-weight predicate; a corrupted character sum fails the P2
+     Parseval identity.
+
 Ported from probes/probe_parseval32.py (which it supersedes), with the
 coarsening re-based onto the v2 bit layer (the mod-8 coset partition of
 the probe is replaced by the orbit-bit partition the v2 proof actually
-uses) and the family-decay assertion new.
+uses) and the family-decay assertion new. Hardened standard.
 """
 
 GATE = {
@@ -97,6 +101,8 @@ def main():
             total += 1
 
     assert total == 356_588, f"budget-pair count {total}"
+    assert len(by_bits) == 8, "work counter: even-weight bit classes"
+    assert len(by_value) == 20_004, "work counter: exact value fibers"
     assert all(sum(b) % 2 == 0 for b in by_bits), "bit vectors not even-weight"
 
     coll = sum(c * c for c in by_value.values())
@@ -153,6 +159,20 @@ def main():
     print(f"  P4: log_|Omega| Coll = {lg_coll:.4f} (< 1.45 pin; trivial = 2); "
           f"max fiber {max_fiber} <= sqrt(Coll) = {math.isqrt(coll)}")
 
+    # M: mutation controls
+    bb_bad = Counter(by_bits)
+    b0 = next(iter(bb_bad))
+    odd_vec = tuple([1 - b0[0]] + list(b0[1:]))    # weight parity broken
+    bb_bad[odd_vec] = bb_bad.pop(b0)
+    assert not all(sum(b) % 2 == 0 for b in bb_bad), \
+        "M: odd-weight bit vector passes the even-weight predicate"
+    sums_bad = dict(sums)
+    sums_bad[classes[1]] += 8                      # corrupted character sum
+    parseval_bad = sum(v * v for v in sums_bad.values())
+    assert not (parseval_bad % 8 == 0 and parseval_bad // 8 == s2_bits), \
+        "M: corrupted character sum passes the P2 Parseval identity"
+    print("  M: mutation controls live (odd-weight bit vector and "
+          "corrupted character sum both rejected)")
     print("gate_eng_collision: ALL PASS")
     return 0
 

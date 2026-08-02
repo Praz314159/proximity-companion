@@ -32,6 +32,10 @@ lem:tc-pin / lem:tc-deep / thm:tc-ft2 cited below are their source
 forms); claim D exhibits the band the v2 master's middle range
 charges through cores.
 
+M (mutation): on one cheap codeword record, a corrupted word drops a
+full-agreement codeword below the F-filter, and a corrupted codeword
+coefficient empties its agreement set. Hardened standard.
+
 LIBRARY NOTE (2026-08-02 duplication pass): this gate's ported body
 hand-rolls interpolation/evaluation helpers inherited from its
 suite-era source; the re-base onto the rs/pencil module (vanish
@@ -164,8 +168,9 @@ def scan(s, k, p, F, trials, seed):
            "band_factor_gt1": 0, "band_seen": 0,
            "outband_factor_gt1": 0, "nonempty": 0, "maxratio": 0.0,
            "covered": covered, "band": (lo, hi), "k_e": k_e, "k_o": k_o,
-           "n": n}
+           "n": n, "trials_done": 0}
     for t in range(trials):
+        res["trials_done"] += 1
         we, wo = sample_words(dom, n, k_e, k_o, p, t % 4, rng)
         Ge, Ho = codewords(dom, we, k_e, p), codewords(dom, wo, k_o, p)
         LE = [(c, A) for c, A in Ge.items() if len(A) >= F]
@@ -213,12 +218,20 @@ BAND_CELLS = [(32, 15, 97, 9, 5), (32, 13, 97, 8, 5)]
 
 def main():
     checks, band_hits, outband_hits = [], 0, 0
+    n_cells = 0
+    app = {"A": 0, "B": 0, "C": 0, "nonempty": 0}
     for (s, k, p, F) in CELLS:
         k_e = (k + 1) // 2
         if F <= k_e:                     # F <= k_e makes every subset a list member
             continue
         trials = 200 if s == 16 else 40
         r = scan(s, k, p, F, trials, 42)
+        assert r["trials_done"] == trials, "work counter: trials"
+        n_cells += 1
+        app["A"] += r["A"][1]
+        app["B"] += r["B"][1]
+        app["C"] += r["C"][1]
+        app["nonempty"] += r["nonempty"]
         tag = f"({s},{k},F={F})"
         checks.append((f"{tag} A: shallow g pins h",
                        r["A"][0] == r["A"][1],
@@ -234,8 +247,19 @@ def main():
         band_hits += r["band_factor_gt1"]
         outband_hits += r["outband_factor_gt1"]
 
+    # work counters: no cell was skipped, no trial loop truncated, and
+    # every claim's applicable population is at least its (seeded,
+    # deterministic) s = 16 floor -- vacuous 0/0 cell checks cannot hide.
+    assert n_cells == 13, "work counter: cells"
+    assert app["A"] >= 182, f"work counter: claim-A instances {app['A']}"
+    assert app["B"] >= 121, f"work counter: claim-B instances {app['B']}"
+    assert app["C"] >= 191, f"work counter: claim-C instances {app['C']}"
+    assert app["nonempty"] >= 191, \
+        f"work counter: nonempty instances {app['nonempty']}"
+
     for (s, k, p, F, seed) in BAND_CELLS:
         r = scan(s, k, p, F, 60, seed)
+        assert r["trials_done"] == 60, "work counter: band trials"
         band_hits += r["band_factor_gt1"]
         outband_hits += r["outband_factor_gt1"]
         checks.append((f"({s},{k},F={F}) band m in {r['band']} is populated",
@@ -247,6 +271,27 @@ def main():
     checks.append(("D: the band is populated (residue is real, not vacuous)",
                    band_hits > 0,
                    f"{band_hits} band depths where pinning fails"))
+
+    # M: mutation controls (one cheap codeword record at n = 8)
+    p, F_m = 97, 8
+    domm = roots_of_unity(p, 8)
+    rngm = random.Random(7)
+    c0 = tuple(rngm.randrange(p) for _ in range(4))       # k_e = 4
+    wem = [evalp(c0, x, p) for x in domm]
+    A0 = frozenset(i for i in range(8) if evalp(c0, domm[i], p) == wem[i])
+    assert len(A0) == 8 >= F_m, "M setup: full agreement"
+    wem_bad = list(wem)
+    wem_bad[0] = (wem_bad[0] + 1) % p
+    G = codewords(domm, wem_bad, 4, p)
+    assert c0 in G and not (len(G[c0]) >= F_m), \
+        "M: corrupted word not rejected by the F-agreement filter"
+    c_bad = ((c0[0] + 1) % p,) + c0[1:]
+    A_bad = frozenset(i for i in range(8)
+                      if evalp(c_bad, domm[i], p) == wem[i])
+    assert not (len(A_bad) >= F_m), \
+        "M: corrupted codeword coefficient not rejected by the F-filter"
+    print("  M: mutation controls live (corrupted word and corrupted "
+          "codeword coefficient both fall below the F-agreement filter)")
 
     ok = report("s19_ft2_correlated", checks)
     sys.exit(0 if ok else 1)

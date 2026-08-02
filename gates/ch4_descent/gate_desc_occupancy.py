@@ -16,6 +16,10 @@ V2 PORT (2026-08-02): the chain gated here is desc:occupancy of the
 streamlined notes v2 ch. 4 (the parity-free bound at k_odd + 1,
 proven at the even-dimension resolution).
 
+M (mutation): a corrupted even word drops the planted g0 below the
+F-agreement filter; a corrupted odd word breaks a consistent
+k_e-subset's top-dd consistency. Hardened standard.
+
 LIBRARY NOTE (2026-08-02 duplication pass): this gate's ported body
 hand-rolls interpolation/evaluation helpers inherited from its
 suite-era source; the re-base onto the rs/pencil module (vanish
@@ -118,9 +122,10 @@ def rs_list(word, dom, deg, F):
         if len(A) >= F: out[c] = A
     return out
 
-def run_instance(tag, n, k, F, we, wo, dom):
+def run_instance(tag, n, k, F, we, wo, dom, min_Le=0):
     ke, ko = (k + 1) // 2, (k - 1) // 2
     Le = rs_list(we, dom, ke, F)           # g's with agreement sets
+    assert len(Le) >= min_Le, f"work counter: even list at {tag}"
     Lo_global = rs_list(wo, dom, ko, F)
     # restricted lists and truth
     Ng, J, inner_max, mmax = {}, set(), 0, 0
@@ -147,15 +152,19 @@ def run_instance(tag, n, k, F, we, wo, dom):
             if T in owner and owner[T] != g:
                 raise AssertionError(f"T-disjointness violated at {tag}")
             owner[T] = g
+    assert len(owner) == sum(comb(len(Ag), ke) for Ag in Le.values()), \
+        f"work counter: owned k_e-subsets at {tag}"
     joint = 0
     consistent_cache = {}
     for T in owner:
         xs = list(T); ys = [wo[x] for x in xs]
         if top_dd(xs, ys) == 0: joint += 1
     # full odd rung cut (for "how much the covered-restriction bites")
-    Zo = 0
+    Zo = n_T = 0
     for T in itertools.combinations(dom, ke):
+        n_T += 1
         if top_dd(list(T), [wo[x] for x in T]) == 0: Zo += 1
+    assert n_T == comb(n, ke), f"work counter: full rung subsets at {tag}"
     truth = len(J)
     sumNg = sum(Ng.values())
     new_bound = joint / comb(F, ke)
@@ -220,6 +229,8 @@ def main():
     print(f"p = {P}; planted band instances + random controls")
     print("band = F-ko < m <= n-2F+ke-1 (middle range of surpluses)")
     all_ok = True
+    n_planted = n_rand = 0
+    m_inst = None
     for n, k, Fms in CELLS:
         dom = mu(n)
         ke, ko = (k+1)//2, (k-1)//2
@@ -231,12 +242,42 @@ def main():
                 if inst is None:
                     print(f"  (m={m}: cannot plant two partners — F-m >= ko)"); continue
                 we, wo = inst
-                all_ok &= run_instance(f"n{n} k{k} F{F} planted m={m}", n, k, F, we, wo, dom)
+                if m_inst is None and n == 8:
+                    m_inst = (n, k, F, dict(we), dict(wo), list(dom))
+                all_ok &= run_instance(f"n{n} k{k} F{F} planted m={m}", n, k, F, we, wo, dom,
+                                       min_Le=1)
+                n_planted += 1
             # random controls
             for i in range(2):
                 we = {x: random.randrange(P) for x in dom}
                 wo = {x: random.randrange(P) for x in dom}
                 all_ok &= run_instance(f"n{n} k{k} F{F} random {i}", n, k, F, we, wo, dom)
+                n_rand += 1
+    assert n_planted == 14, "work counter: planted instances"
+    assert n_rand == 12, "work counter: random controls"
+
+    # M: mutation controls (on the captured small planted cell)
+    assert m_inst is not None, "M: no small planted instance captured"
+    n_, k_, F_, we_, wo_, dom_ = m_inst
+    ke_, ko_ = (k_ + 1) // 2, (k_ - 1) // 2
+    Le_ = rs_list(we_, dom_, ke_, F_)
+    g0, A0 = max(Le_.items(), key=lambda kv: len(kv[1]))
+    assert len(A0) > F_, "M setup: planted g0 has surplus"
+    we_bad = dict(we_)
+    for x in sorted(A0)[: len(A0) - F_ + 1]:
+        v = random.randrange(P)
+        while v == peval(g0, x): v = random.randrange(P)
+        we_bad[x] = v
+    agr_bad = sum(1 for x in dom_ if peval(g0, x) == we_bad[x])
+    assert agr_bad < F_, "M: corrupted even word keeps g0 in the F-list"
+    T0 = next(T for T in itertools.combinations(dom_, ke_)
+              if top_dd(list(T), [wo_[x] for x in T]) == 0)
+    wo_bad = dict(wo_)
+    wo_bad[T0[0]] = (wo_bad[T0[0]] + 1) % P
+    assert top_dd(list(T0), [wo_bad[x] for x in T0]) != 0, \
+        "M: corrupted odd word keeps T consistent"
+    print("  M: mutation controls live (corrupted even word leaves the "
+          "F-list; corrupted odd word breaks T-consistency)")
     print("ALL CHAIN INEQUALITIES HOLD" if all_ok else "CHAIN VIOLATION FOUND")
 
     return 0 if all_ok else 1

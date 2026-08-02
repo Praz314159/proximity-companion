@@ -12,6 +12,11 @@ Even k': kev = kod = k'/2.  Claims under test (blackboard sketch):
       D_S(w) = 0  <=>  f_{Y(S)} agrees with w at the singleton;
       hence Z^(kod)(b) = sum_Y |{x available : f_Y(x) = w(x)}|.
   (4) COUNT STRUCTURE: 7-subsets with exactly kod pairs <-> (Y, x) pairs.
+  M (mutation): a corrupted channel value on a planted core breaks
+      PINNING; the resulting stale core codeword is caught
+      subset-by-subset by the IDENTITY predicate.
+
+Hardened standard.
 
 V2 PORT (2026-08-02): the four claims are desc:evenpencil (PINNING),
 desc:corecharge (CHARGE), and desc:evenstratum (IDENTITY + COUNT
@@ -28,7 +33,7 @@ GATE = {
     "labels": ["desc:evenpencil", "desc:corecharge", "desc:evenstratum"],
     "notes": "v2 ch.4 sec 4.5 (the even case)",
     "status": "PROVEN+GATED",
-    "runtime": "cpu-minutes",
+    "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": [],
     "supersedes": ["suite/s21_even_core_DRAFT.py"],
@@ -128,13 +133,17 @@ def run_cell16(w, tag, tvals):
     wev, wod = channel_words(w, domS)
     # list members via k'-subset interpolation
     members = {}
+    n_sub = 0
     for sub in itertools.combinations(domS, kp):
+        n_sub += 1
         c = interp(list(sub), [w[x] for x in sub])
         if c in members: continue
         A = frozenset(x for x in domS if peval(c, x) == w[x])
         members[c] = A
+    assert n_sub == comb(S, kp), f"work counter: k'-subsets {tag}"
     # cores and pinned codewords
     cores = list(itertools.combinations(sorted(domn), kod))
+    assert len(cores) == comb(n, kod), f"work counter: cores {tag}"
     fY = {Y: f_core(Y, wev, wod) for Y in cores}
     agrY = {Y: sum(1 for x in domS if fY[Y](x) == w[x]) for Y in cores}
     # (1) PINNING: every member with pairs >= kod equals f_Y on all contained cores
@@ -148,7 +157,9 @@ def run_cell16(w, tag, tvals):
             pin_checked += 1
     # (3)+(4) IDENTITY subset-by-subset over all r'-subsets with exactly kod pairs
     n_top, n_cut, n_rhs, structure = 0, 0, 0, 0
+    n_rsub = 0
     for sub in itertools.combinations(domS, rp):
+        n_rsub += 1
         A = set(sub)
         Y = pairs_and_fibers(A)
         npairs = len(Y)
@@ -167,6 +178,7 @@ def run_cell16(w, tag, tvals):
     for Y in cores:
         Yset = set(Y)
         rhs_total += sum(1 for x in domS if x * x % P not in Yset and fY[Y](x) == w[x])
+    assert n_rsub == comb(S, rp), f"work counter: r'-subsets {tag}"
     assert n_top == comb(n, kod) * (S - 2 * kod), "COUNT STRUCTURE FAILED"
     assert n_cut == rhs_total, f"IDENTITY TOTALS FAILED {tag}: {n_cut} vs {rhs_total}"
     # (2) CHARGE per threshold
@@ -204,6 +216,7 @@ def run_cell32(w, planted_f0, tag, t):
         for x in domS:
             assert f(x) == peval(planted_f0, x), f"PINNING FAILED {tag}"
         pin_checked += 1
+    assert pin_checked >= comb(8, kod), f"work counter: pinned cores {tag}"
     # (3) identity, sampled over (Y, x)
     checks, incut = 0, 0
     cores_all = list(itertools.combinations(sorted(domn), kod))
@@ -222,7 +235,9 @@ def run_cell32(w, planted_f0, tag, t):
         rhs = (f_core(Y, wev, wod)(x) == w[x])
         assert lhs == rhs, f"IDENTITY FAILED {tag}"
         checks += 1; incut += lhs
+    assert checks == 4000, f"work counter: sampled identity {tag}"
     # (2) M(t) over all cores
+    assert len(cores_all) == comb(n, kod), f"work counter: cores {tag}"
     M = 0
     for Y in cores_all:
         f = f_core(Y, wev, wod)
@@ -256,6 +271,7 @@ def main():
             while v == peval(f0, x): v = random.randrange(P)
             w2[x] = v
     run_cell16(w2, "S16 k6 planted(l=4,t'=10)", tvals=[9, 10])
+    f0_16, slots16 = f0, list(slots)   # kept for the M controls
 
     # ---------------- cell (32, 14) ----------------
     domS = mu(32)
@@ -278,6 +294,27 @@ def main():
             while v == peval(f0, x): v = random.randrange(P)
             w3[x] = v
     run_cell32(w3, f0, "S32 k14 planted(l=8,t'=21)", t=21)
+
+    # M: mutation controls (16-cell planted objects)
+    domS = mu(16)
+    wev, wod = channel_words(w2, domS)
+    Y = tuple(sorted(x * x % P for x, _ in slots16[:3]))  # 3 planted fibers
+    f_good = f_core(Y, wev, wod)
+    x_sing = slots16[4][0]                                # planted singleton
+    assert f_good(x_sing) == w2[x_sing], "M setup: singleton agrees"
+    wev_bad = dict(wev)
+    wev_bad[Y[0]] = (wev_bad[Y[0]] + 1) % P
+    f_bad = f_core(Y, wev_bad, wod)
+    assert any(f_bad(x) != peval(f0_16, x) for x in domS), \
+        "M: corrupted channel value not caught by PINNING"
+    sub = [x for pair in slots16[:3] for x in pair] + [x_sing]
+    assert len(sub) == 7 and len(pairs_and_fibers(set(sub))) == 3, "M setup"
+    lhs = (top_dd(sub, [w2[q] for q in sub]) == 0)
+    rhs_bad = (f_bad(x_sing) == w2[x_sing])
+    assert lhs and not rhs_bad, \
+        "M: stale core codeword not caught by IDENTITY"
+    print("  M: mutation controls live (corrupted channel value breaks "
+          "PINNING; stale core codeword breaks IDENTITY)")
     print("ALL EVEN-CELL CLAIMS VERIFIED")
 
     return 0

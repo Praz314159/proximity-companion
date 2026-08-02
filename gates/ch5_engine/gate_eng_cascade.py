@@ -24,10 +24,16 @@ route:
   G. the order formula log2|G_s| = s/4 - n + 1 at s = 16..128 by integer
      Smith normal form over the generator lattice (independent of the
      cascade's own induction).
+  M (mutation): a corrupted address row fails the B pairing-integrality
+     predicate; a corrupted half-bit pattern fails the E predicate.
+     (F and G were already mutation-flavored cross-routes -- closure vs
+     SNF -- and stay where they are; the M section adds the explicit
+     corrupted-object controls.)
 
 Ported from probes probe_cascade_verify (steps A-F) and probe_m1_group
 (the SNF order route), both of which it supersedes on the lattice side.
 Addresses come from the law table certified by gate_eng_addresslaw.
+Hardened standard.
 """
 
 GATE = {
@@ -128,6 +134,7 @@ def group_order(gens, D, k):
 
 def main():
     # A. pairing ring identity, exact
+    n_a = 0
     for s in (16, 32, 64):
         for j in range(1, s // 2, 2):
             lhs = vanish.Cyclo.prod_one_minus(s, [j]).mul(
@@ -135,17 +142,24 @@ def main():
             rhs = vanish.Cyclo.monomial(s, s - j).mul(
                 vanish.Cyclo.prod_one_minus(s, [2 * j]))
             assert lhs == rhs, f"A RING IDENTITY s={s} j={j}"
+            n_a += 1
+    assert n_a == 4 + 8 + 16, "work counter: A identities"
     print("  A: pairing ring identity exact in Z[zeta], s=16..64")
 
     tabs = {s: law_table(s) for s in (8, 16, 32, 64, 128)}
+    for s, tab in tabs.items():
+        assert len(tab) == s - 1, f"work counter: law table rows s={s}"
 
     # B. address pairing integral
+    n_b = 0
     for s in (16, 32, 64, 128):
         al = tabs[s]
         for j in range(1, s // 2, 2):
             v = [a + b - c for a, b, c in
                  zip(al[j], al[s // 2 - j], al[2 * j])]
             assert all(x.denominator == 1 for x in v), f"B PAIRING s={s} j={j}"
+            n_b += 1
+    assert n_b == 4 + 8 + 16 + 32, "work counter: B pairings"
     print("  B: alpha_j + alpha_(s/2-j) - alpha_2j integral, s=16..128")
 
     # C. doubling / descent
@@ -196,6 +210,8 @@ def main():
         k, kp = s // 4 - 1, s // 8 - 1
         H = closure([tuple(fr(x) for x in al[j]) for j in range(1, s)], k)
         Hp = closure([tuple(fr(x) for x in alp[j]) for j in range(1, s // 2)], kp)
+        assert len(H) == 2 ** (s // 4 - s.bit_length() + 2), \
+            f"work counter: closure size s={s}"
         two_h = {tuple(fr(2 * x) for x in h) for h in H}
         iota_hp = {tuple(iota(list(h), k)) for h in Hp}
         assert two_h == iota_hp, f"F 2H != iota(H') s={s}"
@@ -221,6 +237,20 @@ def main():
             f"G ORDER s={s}: log2 {math.log2(order)} != {expect}"
         print(f"  G: s={s}: log2|G_s| = {expect} (SNF, independent route)")
 
+    # M: mutation controls
+    al32 = tabs[32]
+    row_bad = list(al32[3])
+    row_bad[0] += F(1, 4)                       # corrupted address row
+    v = [a + b - c for a, b, c in zip(row_bad, al32[16 - 3], al32[6])]
+    assert not all(x.denominator == 1 for x in v), \
+        "M: corrupted address row passes the B pairing integrality"
+    bits_bad = [fr(x) for x in al32[3]]
+    bits_bad[0] = F(0)                          # erase the delta_1 half-bit
+    odd_bad = {cc for cc in range(1, 8, 2) if bits_bad[cc - 1] == F(1, 2)}
+    assert odd_bad != {1, fold_index(32, 3)}, \
+        "M: corrupted half-bit pattern passes the E predicate"
+    print("  M: mutation controls live (corrupted address fails B "
+          "integrality; corrupted half-bit pattern fails E)")
     print("gate_eng_cascade: ALL PASS")
     return 0
 

@@ -16,6 +16,11 @@ At (16,7), p = 65537 and 97:
      cut is <= 2^(h-1) unless the folded vector vanishes, in which
      case ALL 2^h sections lie in the cut -- checked for every
      configuration of every stratum at both primes.
+  M  (mutation): a corrupted folded-syndrome coordinate breaks the F1
+     section form; a joint (full) configuration misclassified as
+     non-joint is rejected by F3's half bound. Hardened standard
+     (F3 work counters: 1,107 configurations, 12,870 = C(16,8)
+     sections per word).
 """
 
 GATE = {
@@ -33,6 +38,7 @@ GATE = {
 import random
 import sys
 from itertools import combinations, product
+from math import comb
 
 import vanish
 import sys as _s, os as _o
@@ -81,9 +87,11 @@ def run_prime(p):
         return out
 
     # F1: the section form on random configurations
+    art = {}
     w = [random.randrange(p) for _ in range(s)]
     b = list(map(int, vs.syndrome(w)))
     bp = [sign ** j * b[j] % p for j in range(len(b))]
+    n_sec1 = 0
     for _ in range(20):
         ell = random.randrange(0, r // 2 + 1)
         h = r - 2 * ell
@@ -106,6 +114,9 @@ def run_prime(p):
             rhs = sum(bvec[j] * esym_vals(p, pts)[j]
                       for j in range(h + 1)) % p
             assert d == rhs, f"F1 p={p} ell={ell}"
+            n_sec1 += 1
+            art["f1"] = (d, list(bvec), list(pts))
+    assert n_sec1 >= 20, "work counter: F1 sections"
     print(f"  p={p}: F1 section form exact (20 random configurations, "
           f"all sections)")
 
@@ -128,6 +139,7 @@ def run_prime(p):
             q = sum(phi[j] * esym_vals(p, pts)[j] for j in range(h + 1)) % p
             zeros += q == 0
         assert zeros == 2 ** (h - 1), f"F2 witness h={h}: {zeros}"
+        n_nz = 0
         for _ in range(200):
             xs = random.sample(dom, h)
             while len({x * x % p for x in xs}) < h:
@@ -142,8 +154,10 @@ def run_prime(p):
                 zeros += q == 0
             if any(phi):
                 assert zeros <= 2 ** (h - 1), f"F2 h={h}: {zeros}"
+                n_nz += 1
             else:
                 assert zeros == 2 ** h
+        assert n_nz >= 150, f"work counter: F2 nonzero forms h={h}"
     print(f"  p={p}: F2 dichotomy (bound on 200 random forms/h; half "
           f"attained by the explicit witness)")
 
@@ -152,7 +166,7 @@ def run_prime(p):
                     ("top", list(map(int, vanish.top_word(p, s, r, 12))))):
         b = list(map(int, vs.syndrome(w)))
         bp = [sign ** j * b[j] % p for j in range(len(b))]
-        joint = full = 0
+        joint = full = n_cfg = n_sec3 = 0
         for ell in range(0, r // 2 + 1):
             h = r - 2 * ell
             for Y in combinations(dom8, ell):
@@ -172,19 +186,43 @@ def run_prime(p):
                         for i, y in enumerate(Hs):
                             S.append((-eta[i] * xis[i]) % p)
                         incut += dd(p, S, [w[idx[x]] for x in S]) == 0
+                        n_sec3 += 1
+                    n_cfg += 1
                     if is_joint:
                         assert incut == 2 ** h, f"F3 joint not full {wtag}"
                         full += 1
+                        if "full" not in art or (art["full"][0] == 0
+                                                 and h > 0):
+                            art["full"] = (h, incut)
                     else:
                         assert incut <= 2 ** (h - 1), f"F3 over half {wtag}"
                 joint += is_joint
+        assert n_cfg == 1107, f"work counter: F3 configurations {n_cfg}"
+        assert n_sec3 == comb(16, 8) == 12870, \
+            f"work counter: F3 sections {n_sec3}"
         print(f"  p={p} {wtag}: F3 fire law on all configurations "
               f"(joint Y's: {joint}, full configs: {full})")
+    return art
 
 
 def main():
     run_prime(97)
-    run_prime(65537)
+    art = run_prime(65537)
+
+    # M: mutation controls on the p = 65537 artifacts
+    pp = 65537
+    d, bvec, pts = art["f1"]
+    bvec_bad = list(bvec)
+    bvec_bad[0] = (bvec_bad[0] + 1) % pp
+    rhs_bad = sum(bvec_bad[j] * esym_vals(pp, pts)[j]
+                  for j in range(len(bvec_bad))) % pp
+    assert d != rhs_bad, "M: corrupted folded syndrome passes the F1 form"
+    assert "full" in art, "work counter: M full config"
+    h, incut = art["full"]
+    assert not (incut <= 2 ** (h - 1)), \
+        "M: misclassified joint config passes F3's half bound"
+    print("  M: mutation controls live (corrupted folded syndrome and "
+          "misclassified joint config both rejected)")
     print("gate_cut_dichotomy: ALL PASS")
     return 0
 
