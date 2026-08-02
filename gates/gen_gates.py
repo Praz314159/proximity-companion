@@ -52,8 +52,12 @@ def main():
     w("")
     w("A **gate** asserts a claim of the streamlined notes v2 and exits "
       "nonzero on failure; a **certification** is a gate whose successful "
-      "run is the proof of a finite claim. Gates are CPU-only, write no "
-      "files, and regenerate with the listed command. Analytic rows "
+      "run is the proof of a finite claim. Every gate has a mandatory CPU "
+      "baseline tier (laptop/CI); a gate may declare an optional GPU "
+      "scale tier extending its cells to larger s (self-validating "
+      "against a baseline cell; explicit not-run without CUDA, never a "
+      "silent pass). Gates write no files and regenerate with the "
+      "listed command. Analytic rows "
       "record labels with nothing to gate, so every labeled statement "
       "appears exactly once. Status vocabulary: CERTIFIED, PROVEN+GATED, "
       "PROVEN (analytic), PROVEN GATE-DEFERRED, DEFINITION, FRONTIER.")
