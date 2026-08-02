@@ -1,4 +1,0 @@
-s16 rate-1/2 (k=8,t=9) verified findings 2026-07-14:
-- ANTIPODAL ARTIFACT: k=7 "hard gap/bucket plateau" was r=s/2=8 (bucket 70). At rate 1/2 r=9 bucket=35, smooth continuum (max 39 = bucket+fringe). No gap.
-- COVERAGE ~0 (verified, canon shift+scale-invariant, not a bug): 600 runs -> 600 distinct attractors, linear saturation. Sampling does NOT characterize the landscape; "buckets win" was antipodal + not coverage-backed.
-- REDIRECT: (1) use Elias/counting UPPER bound (attack.rs/Table-4) at s=16 delta=0.4375 vs bucket 35 -> if equal, buckets provably extremal (sidesteps coverage). (2) convergent optimizer to measure true-maxima saturation.
