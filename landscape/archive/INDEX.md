@@ -47,6 +47,14 @@ pre-registration, n128 sampling).
 | `s20_band_occupancy_DRAFT.py` | band-occupancy DRAFT | `gates/ch4_descent/gate_desc_occupancy.py` |
 | `s21_even_core_DRAFT.py` | even-core DRAFT | `gates/ch4_descent/gate_desc_even.py` |
 
+
+## Archived 2026-08-02 (evening) — absorbed by the ch. 2 gate layer
+
+| file | was | successor |
+|---|---|---|
+| `s07_audit.py` | the standing scale-audit | A: `gates/ch2_primes/gate_prime_classlaw.py`; C: `gates/ch2_primes/gate_prime_l2_evidence.py`; B/D (attack thresholds, toy plateau): pins await the compilation chapter, recoverable here |
+| `s17_zoo_families.py` | zoo pins | cliques: `gates/ch0_dictionary/gate_dict_cliques.py`; floors/fibers: l2-evidence E1; accident jumps: `gate_prime_criterion` |
+
 ## Pre-2026-08 contents
 
 The earlier frozen arc (structure_probe through topcut_certify4,
