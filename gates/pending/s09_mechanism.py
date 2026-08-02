@@ -20,9 +20,9 @@ import numpy as np
 import sympy
 import vanish
 
-DATA = Path(__file__).resolve().parent.parent / "data"
-import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ensure
+DATA = Path(__file__).resolve().parent.parent.parent / "data"
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from _lib import ensure
 PFX = str(DATA / "badset_s64_w10")
 X = sympy.symbols('x')
 

@@ -85,15 +85,68 @@ def _selftest():
 _selftest()
 
 
+import os as _os
+
+DATA = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                     "..", "data")
+
+
 def pin_file(relpath, sha16, min_bytes=1):
     """Dataset identity pin: sha256 prefix + minimum size, from the
     store root. Store-coupled gates assert content, not filenames."""
     import hashlib
-    import os as _os
-    path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
-                         "..", "data", relpath)
+    path = _os.path.join(DATA, relpath)
     data = open(path, "rb").read()
     assert len(data) >= min_bytes, f"pin_file {relpath}: truncated"
     h = hashlib.sha256(data).hexdigest()[:16]
     assert h == sha16, f"pin_file {relpath}: sha {h} != pinned {sha16}"
     return path
+
+
+def ensure(name):
+    """Resolve a store input by name. If data/<name> is absent but
+    data/compressed/<name>.gz exists, decompress it in place (the .gz
+    stays canonical; the flat copy is a gitignored working artifact).
+    Returns the resolved path; raises if neither form exists."""
+    path = _os.path.join(DATA, name)
+    if not _os.path.exists(path):
+        gz = _os.path.join(DATA, "compressed", name + ".gz")
+        if _os.path.exists(gz):
+            import gzip
+            import shutil
+            print(f"[ensure] decompressing {name} from data/compressed/ ...")
+            with gzip.open(gz, "rb") as fin, open(path, "wb") as fout:
+                shutil.copyfileobj(fin, fout)
+        else:
+            raise FileNotFoundError(
+                f"store input {name!r}: not in data/ and no "
+                f"data/compressed/{name}.gz")
+    return path
+
+
+def report(name, checks):
+    """v1-binding reporter for gates/pending (writes data/<name>.json).
+    checks: list of (label, passed: bool, detail). New chapter gates do
+    NOT use this -- gates assert, they don't write output files; this
+    survives only until the pending gates' results chapter lands."""
+    import json
+    import time
+    ok = all(p for _, p, _ in checks)
+    out = {"module": name, "when": time.strftime("%Y-%m-%d %H:%M"),
+           "pass": ok,
+           "checks": [{"label": l, "pass": p, "detail": d}
+                      for l, p, d in checks]}
+    _os.makedirs(DATA, exist_ok=True)
+    json.dump(out, open(_os.path.join(DATA, f"{name}.json"), "w"), indent=1)
+    for l, p, d in checks:
+        print(f"  [{'PASS' if p else 'FAIL'}] {l}: {d}")
+    print(f"{name}: {'ALL PASS' if ok else 'FAILURES PRESENT'}")
+    return ok
+
+
+def zero_bucket_prediction(wc, s=32, r=16):
+    """Closure prediction for a bad prime's zero bucket from its kernel
+    word counts (prime:classlaw's B4 form)."""
+    return vanish.class_size(s, r, 0) + sum(
+        c * vanish.class_size(s, r, int(w))
+        for w, c in wc.items() if int(w) % 2 == 0)

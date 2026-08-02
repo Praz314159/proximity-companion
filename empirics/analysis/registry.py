@@ -3,7 +3,9 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "..", "data")
+# data lives at the repo root until the canon rebuild moves it to
+# empirics/data (proximity-companion issue #1)
+DATA = os.path.join(HERE, "..", "..", "data")
 
 
 def datasets():

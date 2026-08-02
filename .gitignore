@@ -19,3 +19,10 @@ legacy/
 # the data store: on-disk and in history (through 8ccbd52), not tracked
 # forward -- pending the canonical-datasets redesign (see issue)
 data/
+
+# viz renders are regenerable artifacts; sources stay tracked
+empirics/viz/*.pdf
+empirics/viz/*.png
+empirics/viz/atlas/
+empirics/viz/out/
+empirics/viz/trajectory_anatomy.html

@@ -18,7 +18,7 @@ natural invariant of the derivation (strata, orbits, histogram,
 |P|-profile) — spurious, resolved.
 """
 import sys as _s, os as _o
-_s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..'))
+_s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..', 'empirics'))
 from analysis.toolkit import negamul as _tk_negamul  # noqa: E402
 import itertools, math, cmath, sys
 import numpy as np

@@ -4,7 +4,9 @@ certified structural — for every rung level q = 1..8, from small certified
 primes up to primes beyond 2^49. Supersedes legacy exp2-4, exp13, exp16.
 Pass criteria: zero inequalities across the tested population."""
 import vanish
-from common import report
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from _lib import report
 
 def run(s=32, r=16):
     checks, bad = [], 0

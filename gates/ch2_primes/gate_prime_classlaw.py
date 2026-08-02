@@ -49,7 +49,7 @@ from math import comb
 import vanish
 import sys as _s, os as _o
 _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
-from _lib import pin_file
+from _lib import ensure, pin_file
 
 C = vanish.Cyclo
 S16, R16 = 16, 8
@@ -122,9 +122,6 @@ def main():
     # B4: store-coupled closure over the full bad set + clean controls
     pin_file("compressed/badset_s32.json.gz", "cc3ce0030f6114ab",
              min_bytes=10**5)
-    _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.dirname(
-        _o.path.abspath(__file__))), "..", "suite"))
-    from common import ensure
     bad = {int(p): wc for p, wc in
            json.load(open(ensure("badset_s32.json")))["primes"].items()}
     assert len(bad) == 23194, f"work counter: bad set {len(bad)}"

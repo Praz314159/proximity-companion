@@ -25,9 +25,9 @@ from sympy.matrices.normalforms import hermite_normal_form
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("s09", HERE / "s09_mechanism.py")
 s09 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s09)
-DATA = HERE.parent / "data"
-import sys as _sys; _sys.path.insert(0, str(HERE))
-from common import ensure
+DATA = HERE.parent.parent / "data"
+import sys as _sys; _sys.path.insert(0, str(HERE.parent))
+from _lib import ensure
 HALF = 32                          # deg Q(zeta_64) = phi(64) = 32
 CROSS = 3_048_883_595
 NCOL = 13

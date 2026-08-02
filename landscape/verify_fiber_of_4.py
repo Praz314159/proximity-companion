@@ -37,7 +37,7 @@ from collections import Counter
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..'))
+sys.path.insert(0, os.path.join(HERE, '..', 'empirics'))
 import vanish  # noqa: E402
 from analysis.toolkit import negamul as _tk_negamul  # noqa: E402
 

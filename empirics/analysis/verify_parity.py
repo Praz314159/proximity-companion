@@ -10,7 +10,7 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..'))
+sys.path.insert(0, os.path.join(HERE, '..'))  # empirics/ on path -> analysis package
 import vanish  # noqa: E402
 from analysis.toolkit import (  # noqa: E402
     e_vector_exact, foldunit_matrix, half_tables, fiber_counts,

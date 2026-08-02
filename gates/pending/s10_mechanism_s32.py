@@ -7,9 +7,9 @@ import sys, json, time, itertools, statistics
 from pathlib import Path
 import numpy as np, sympy, vanish
 
-DATA = Path(__file__).resolve().parent.parent / "data"
-import sys as _sys; _sys.path.insert(0, str((__import__("pathlib").Path(__file__)).resolve().parent))
-from common import ensure
+DATA = Path(__file__).resolve().parent.parent.parent / "data"
+import sys as _sys; _sys.path.insert(0, str((__import__("pathlib").Path(__file__)).resolve().parent.parent))
+from _lib import ensure
 X = sympy.symbols('x')
 CROSS = 46704
 

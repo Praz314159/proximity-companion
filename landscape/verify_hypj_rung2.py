@@ -26,7 +26,7 @@ Unlike level 8, the antipodal-pair law does NOT persist among the
 (2 at the base rung, 4 here).
 """
 import sys as _s, os as _o
-_s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..'))
+_s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..', 'empirics'))
 from analysis.toolkit import negamul as _tk_negamul  # noqa: E402
 import itertools, math, sys
 sys.path.insert(0, "/Users/prashanth/Dev/Research/cryptography/proximity_explorations/experiments")

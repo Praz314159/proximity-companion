@@ -30,9 +30,9 @@ from sympy.matrices.normalforms import hermite_normal_form
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("s10", HERE / "s10_mechanism_s32.py")
 s10 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s10)
-DATA = HERE.parent / "data"
-import sys as _sys; _sys.path.insert(0, str((__import__("pathlib").Path(__file__)).resolve().parent))
-from common import ensure
+DATA = HERE.parent.parent / "data"
+import sys as _sys; _sys.path.insert(0, str((__import__("pathlib").Path(__file__)).resolve().parent.parent))
+from _lib import ensure
 HALF = 16                      # deg Q(zeta_32) = phi(32) = 16
 CROSS = 46704
 

@@ -23,9 +23,9 @@ HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("s09", HERE / "s09_mechanism.py")
 s09 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s09)
 
-DATA = HERE.parent / "data"
-import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ensure
+DATA = HERE.parent.parent / "data"
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from _lib import ensure
 P = str(DATA / "badset_s64_w10")
 
 def negacyclic_mult_basis(u, a, sign):
