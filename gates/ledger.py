@@ -1,0 +1,45 @@
+"""The analytic ledger: notes labels with no gate, each with its reason.
+
+The generator merges these rows into GATES.md so that every labeled
+statement of the streamlined notes v2 appears exactly once, with an
+honest status. Vocabulary:
+
+  DEFINITION          -- names an object; nothing to assert
+  PROVEN (analytic)   -- proven in the notes; no finite computational
+                         content to gate
+  PROVEN, GATE-DEFERRED -- proven; a gate exists in principle but is
+                         deliberately not built (reason given)
+
+Rows: (label, kind, status, reason/pointer).
+"""
+
+LEDGER = {
+    "ch5_engine": [
+        ("eng:skeleton", "definition", "DEFINITION",
+         "the enriched tuple (P, H, [-1 in E])"),
+        ("eng:solvable", "definition", "DEFINITION",
+         "solvability and mass, notational"),
+        ("eng:target", "definition", "DEFINITION",
+         "target datum and standard equation"),
+        ("eng:atoms", "definition", "DEFINITION",
+         "atoms and unitized atoms"),
+        ("eng:lattice", "definition", "DEFINITION",
+         "well-definedness of addresses rests on cloud:rank -- the ch. 1 "
+         "certification row (vanish rank_certificate)"),
+        ("eng:torsiondetect", "lemma", "PROVEN (analytic)",
+         "Kronecker's theorem; no finite content beyond what "
+         "gate_eng_solvability exercises"),
+        ("eng:coords", "lemma", "PROVEN (analytic)",
+         "repackaging of eng:budget + eng:lattice + eng:torsiondetect"),
+        ("eng:family", "definition", "DEFINITION",
+         "the unit-equation family; instantiation gates land with the "
+         "sec 5.5 fill"),
+        ("eng:shelllaw", "definition", "DEFINITION",
+         "off-mainline (red tail of sec 5.4)"),
+        ("eng:enslave", "theorem", "PROVEN, GATE-DEFERRED",
+         "off-mainline (sharpness/census layer); the historical "
+         "verification instrument (349,571 same-address differences at "
+         "L=32) is not in the current tree; gate returns if the layer "
+         "is promoted"),
+    ],
+}
