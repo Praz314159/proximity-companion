@@ -83,3 +83,17 @@ def _selftest():
 
 
 _selftest()
+
+
+def pin_file(relpath, sha16, min_bytes=1):
+    """Dataset identity pin: sha256 prefix + minimum size, from the
+    store root. Store-coupled gates assert content, not filenames."""
+    import hashlib
+    import os as _os
+    path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                         "..", "data", relpath)
+    data = open(path, "rb").read()
+    assert len(data) >= min_bytes, f"pin_file {relpath}: truncated"
+    h = hashlib.sha256(data).hexdigest()[:16]
+    assert h == sha16, f"pin_file {relpath}: sha {h} != pinned {sha16}"
+    return path
