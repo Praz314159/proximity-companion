@@ -20,7 +20,10 @@ at both primes:
      The gate asserts the corrected form and REPORTS whether the
      notes' displayed form (with l in place of l' and C(s/2-l, l))
      also holds -- a finding for the ch. 3 prose, not a failure of
-     the mathematics at the rung.
+     the mathematics at the rung. The p = 65537 leg PLANTS its cut
+     (a random cut is empty w.h.p. at large p): two disjoint members
+     built from degree <= k-1 polynomials, one per stratum l = 0, 1,
+     so the corrected bound is exercised populated at both primes.
 
   M (mutation): a corrupted word coordinate is caught by the G1
      strata cross-check; a corrupted syndrome coordinate fails the
@@ -152,15 +155,30 @@ def main():
         assert sum(v[0] for v in rep.values()) >= 1, \
             f"work counter: rung {tag} cut population"
 
-    # off-rung probe: (16,5), r = 6 != s/2
+    # off-rung probe: (16,5), r = 6 != s/2. At p = 65537 a random cut
+    # is empty w.h.p. (C(16,6)/p < 1), so the large-prime leg PLANTS
+    # members: values on S0/S1 drawn from degree <= k-1 polynomials,
+    # S0 with one antipodal pair (stratum l=1), S1 with none (l=0).
     stated_ok = True
-    n_off = 0
-    for ptag, pp in (("p97", 97), ("p65537", 65537)):
-        wr = [random.randrange(pp) for _ in range(16)]
-        rep = analyze(pp, 16, 5, wr, f"OFF-RUNG (16,5) {ptag} rand")
-        stated_ok &= all(v[2] != "FAILS" for v in rep.values())
-        n_off += sum(v[0] for v in rep.values())
-    assert n_off >= 1, "work counter: off-rung strata population"
+    wr = [random.randrange(97) for _ in range(16)]
+    rep = analyze(97, 16, 5, wr, "OFF-RUNG (16,5) p97 rand")
+    stated_ok &= all(v[2] != "FAILS" for v in rep.values())
+    assert sum(v[0] for v in rep.values()) >= 1, \
+        "work counter: off-rung p97 population"
+    pp = 65537
+    domp = list(vanish.subgroup(pp, 16))
+    S0 = [0, 8, 1, 2, 3, 4]      # contains the antipodal pair (0, 8)
+    S1 = [5, 6, 7, 9, 10, 11]    # antipode-free
+    wp = [random.randrange(pp) for _ in range(16)]
+    for Spl in (S0, S1):
+        q = [random.randrange(pp) for _ in range(5)]
+        for i in Spl:
+            wp[i] = sum(c * pow(domp[i], j, pp)
+                        for j, c in enumerate(q)) % pp
+    rep = analyze(pp, 16, 5, wp, "OFF-RUNG (16,5) p65537 PLANTED")
+    stated_ok &= all(v[2] != "FAILS" for v in rep.values())
+    assert rep.get(0, (0,))[0] >= 1 and rep.get(1, (0,))[0] >= 1, \
+        "work counter: planted off-rung strata l=0 AND l=1 populated"
     print(f"  off-rung finding: notes' displayed form "
           f"{'also holds on this sample' if stated_ok else 'FAILS off the rung'}"
           f" (complement full-slot count l' = s/2 + l - r != l there)")
