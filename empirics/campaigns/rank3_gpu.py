@@ -25,11 +25,10 @@ Reported maxima are exact decodes; the ladder only prunes.
 
 Gates before any measurement (the campaign discipline): the s = 16
 engine selfcheck lives upstream (cloud_engine.py --selfcheck); here
-the pod run gates on the theorem-pinned top-word cut at s = 32
-(17 x 17,678,835 = 300,540,195 -- every one of the top word's
-codewords has agreement exactly 17, each contributing C(17,16) = 17
-disjoint cut subsets) and on the pinned record decode L = 2674 (the
-sign-flip word).
+the pod run gates on the theorem-pinned top-word cut at s = 32 --
+the (32, 15) top word has every agreement exactly 16, so its cut is
+the GS class size N_1(32, 16) = 18,783,360 on the nose -- and on the
+pinned record decode L = 2674 (the sign-flip word).
 
 Usage (pod):
   python rank3_gpu.py --gate            # pins only, then exit
@@ -54,12 +53,19 @@ from cloud_engine import CloudEngine, GPU  # noqa: E402
 if GPU:  # decode kernels are cupy-only; structure tests run without
     from decode_gpu import gpu_pool_counts, gpu_list_size  # noqa: E402
 
+
+def exact_L(dom, w):
+    """Exact distinct list size; overflow would silently truncate, so
+    it is a hard failure."""
+    l, overflow = gpu_list_size(P, dom, w, K, T)
+    assert not overflow, "gpu_list_size overflow — raise cap"
+    return int(l)
+
 P = 2_130_706_433  # KoalaBear (field::named)
 S, K, R, T = 32, 15, 16, 17
 TIER = 2674
 SHOWER = math.comb(T, R)      # 17
 MULT_FLOOR = math.comb(T, K)  # 136
-TOP_CUT_PIN = 17 * 17_678_835
 DRY = 3
 
 
@@ -103,15 +109,19 @@ class Cell:
 
 
 def gates(cell):
+    # the theorem pin at THIS cell: the (32, 15) top word of class c
+    # has every agreement exactly 16, so each of its N_c(32, 16) listed
+    # codewords contributes C(16, 16) = 1 sixteen-subset to the cut —
+    # |Z(b_top)| = the GS class size, exactly
     t0 = time.time()
+    pin = int(vanish.gs_class_counts(S, R)[1])
     got = int(cell.eng.pool_cut_counts(
         np.array([cell.bsyn[1]], dtype=np.int64))[0])
-    assert got == TOP_CUT_PIN, \
-        f"gate: top-word cut {got} != theorem pin {TOP_CUT_PIN}"
-    print(f"  gate: top-word cut = 17 x 17,678,835 reproduced over "
+    assert got == pin, f"gate: top-word cut {got} != N_1(32,16) = {pin}"
+    print(f"  gate: top-word cut = N_1(32,16) = {pin:,} reproduced over "
           f"{cell.eng.total:,} rows ({time.time() - t0:.0f}s)", flush=True)
     t0 = time.time()
-    l_flip = int(gpu_list_size(P, cell.dom, cell.flip, K, T))
+    l_flip = exact_L(cell.dom, cell.flip)
     assert l_flip == TIER, f"gate: record decode {l_flip} != {TIER}"
     print(f"  gate: sign-flip record L = {TIER} reproduced "
           f"({time.time() - t0:.0f}s)", flush=True)
@@ -288,7 +298,14 @@ def classify(cell, b):
     return "novel"
 
 
-def run_stratum(cell, st, pool_n, max_rounds, log=print):
+def run_stratum(cell, st, pool_n, max_rounds, mult_budget=192,
+                log=print):
+    """One stratum to saturation. The cut rung prunes what it can
+    (L <= cut/17 rules a candidate out entirely) and RANKS the rest;
+    the top-based strata sit on an ~N_c(32,16)-sized cut plateau where
+    the bound is loose, so at most mult_budget cut-ranked candidates
+    per round proceed to the mult rung — a declared cap, logged and
+    reported, not a silent one."""
     best_l, best_b, best_m, dry, rounds, hits = 0, None, None, 0, 0, []
     n_mult = n_exact = 0
     while dry < DRY and rounds < max_rounds:
@@ -298,7 +315,7 @@ def run_stratum(cell, st, pool_n, max_rounds, log=print):
         thresh = max(best_l, 1)
         cand = np.flatnonzero(
             (cuts / SHOWER > thresh) | (cuts / SHOWER >= TIER))
-        cand = cand[np.argsort(cuts[cand])[::-1]]
+        cand = cand[np.argsort(cuts[cand])[::-1]][:mult_budget]
         improved = False
         if len(cand):
             words = [cell.word(pool[i]) for i in cand]
@@ -307,7 +324,7 @@ def run_stratum(cell, st, pool_n, max_rounds, log=print):
             for i, w, m in zip(cand, words, mults):
                 if m / MULT_FLOOR <= best_l and m / MULT_FLOOR < TIER:
                     continue
-                l = int(gpu_list_size(P, cell.dom, w, K, T))
+                l = exact_L(cell.dom, w)
                 n_exact += 1
                 if l > best_l:
                     best_l, best_b = l, pool[i].copy()
@@ -324,10 +341,11 @@ def run_stratum(cell, st, pool_n, max_rounds, log=print):
         else:
             dry += 1
         log(f"    round {rounds}: pool {pool.shape[0]}, "
-            f"{len(cand)} past cut rung, best {best_l}, dry {dry}",
-            flush=True)
+            f"{len(cand)} to mult rung (budget {mult_budget}), "
+            f"best {best_l}, dry {dry}", flush=True)
     return {
         "stratum": st.name, "rounds": rounds, "drawn": st.drawn,
+        "mult_budget_per_round": mult_budget,
         "mult_screens": n_mult, "exact_decodes": n_exact,
         "best_L": best_l,
         "best_family": classify(cell, best_b) if best_b is not None
