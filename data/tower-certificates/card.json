@@ -1,0 +1,9 @@
+{
+ "name": "tower-certificates",
+ "description": "Named-prime tower cleanliness certificates at wmax = 12 (KoalaBear, BabyBear; levels 64/32/16/8), the first level-64 portraits — produced by ring::primes::certify_clean over the sort-join census (vanish PR #43), pod 31-vCPU run 2026-08-04, ~8.5 min per tower. RESULTS: both primes fully certified at 16 and 8; both CertifiedAtUnit at 32 (KB: one w14 orbit of [-2,2] vectors; BB: w12 + w14 orbits); both zero-class Dirty at 64 within the weight cap, with FIRST ZERO-CLASS WEIGHT 11 (KB: 320 at w11, 704 at w12) vs 8 (BB: 64 at w8, 64 at w11, 192 at w12) — the two standard 31-bit primes part ways at level 64 and KoalaBear is the cleaner deployment choice by a three-weight margin. Coverage note: every level-64 claim is weight-capped at 12 (the enum states this); the wmax-10 run had KB CertifiedAtUnit, refined by this deeper cap. Cross-engine verification: sort_join == mitm at s = 32 (dirty prime), == direct at s = 64, in the vanish test suite.",
+ "campaign": "pod-session-2026-08-04",
+ "instrument": "vanish.certify_clean (ring::primes, sort-join census)",
+ "cells": {"primes": ["KOALABEAR 2130706433", "BABYBEAR 2013265921"], "s_top": 64, "wmax_large": 12, "cmax": 2},
+ "files": {"certify64.json": "raw tower certificates, tier codes 0=Certified 1=CertifiedAtUnit 2=CertifiedToWeight 3=Dirty, census arrays indexed by weight"},
+ "verification": "level-32/16/8 rows reproduce the pinned tower test (KB w14=32 orbit; strictly-clean 2147489441; 77569 dirty); level-64 w<=8 rows cross-checked against the direct engine on-laptop before the pod run"
+}
