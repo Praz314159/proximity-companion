@@ -155,6 +155,7 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 | `eng:bits`<br>`eng:anatomy` | PROVEN+GATED | `gates/ch5_engine/gate_eng_bits.py` | cpu-minutes | — |
 | `eng:cascade`<br>`eng:congruence` | PROVEN+GATED | `gates/ch5_engine/gate_eng_cascade.py` | cpu-seconds | landscape/probes/probe_cascade_verify.py<br>landscape/probes/probe_m1_group.py (lattice side) |
 | `eng:collision`<br>`eng:familybound` | PROVEN+GATED | `gates/ch5_engine/gate_eng_collision.py` | cpu-minutes | landscape/probes/probe_parseval32.py |
+| `eng:dictionary`<br>`eng:leveldrop`<br>`eng:degeneration` | PROVEN+GATED | `gates/ch5_engine/gate_eng_leveldrop.py` | cpu-minutes | suite/s22_level_drop_DRAFT.py |
 | `eng:mass` | PROVEN+GATED | `gates/ch5_engine/gate_eng_mass.py` | cpu-minutes | landscape/verify_mass_law.py (stage 66)<br>landscape/probes/probe_lattice_box.py<br>landscape/probes/probe_mass_anomalies.py |
 | `eng:saddle`<br>`eng:occupancy`<br>`eng:profile` | PROVEN+GATED | `gates/ch5_engine/gate_eng_saddle.py` | cpu-seconds | landscape/probes/probe_saddle.py |
 | `eng:solvability`<br>`eng:standard`<br>`eng:budget`<br>`eng:linear`<br>`eng:argument`<br>`eng:box` | PROVEN+GATED | `gates/ch5_engine/gate_eng_solvability.py` | cpu-minutes | landscape/verify_membership_criterion.py (stage 67)<br>landscape/probes/probe_membership.py<br>landscape/probes/probe_coset_law.py |
@@ -172,6 +173,8 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - **`gates/ch5_engine/gate_eng_collision.py`** — Gate: the collision bound's proof chain, exact at L = 32  
   regenerate: `python3 gates/ch5_engine/gate_eng_collision.py`  
   instruments: gate_eng_addresslaw.law_table  
+- **`gates/ch5_engine/gate_eng_leveldrop.py`** — Frontier gate: the level drop (journal 2026-08-02d; claims proven in  
+  regenerate: `python3 gates/frontier/gate_level_drop.py`  
 - **`gates/ch5_engine/gate_eng_mass.py`** — Gate: the mass law (streamlined notes v2, ch. 5 sec 5.2, eng:mass).  
   regenerate: `python3 gates/ch5_engine/gate_eng_mass.py`  
   instruments: vanish.Cyclo, vanish.valuemap_fiber_members  
@@ -198,15 +201,6 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 | `eng:family` | definition | DEFINITION | the unit-equation family; instantiation gates land with the sec 5.5 fill |
 | `eng:shelllaw` | definition | DEFINITION | off-mainline (red tail of sec 5.4) |
 | `eng:enslave` | theorem | PROVEN, GATE-DEFERRED | off-mainline (sharpness/census layer); the historical verification instrument (349,571 same-address differences at L=32) is not in the current tree; gate returns if the layer is promoted |
-
-## frontier
-
-| labels | status | gate | runtime | supersedes |
-|---|---|---|---|---|
-| `frontier:level-drop (journal 2026-08-02d; future eng labels, sec 5.6)` | FRONTIER | `gates/frontier/gate_level_drop.py` | cpu-minutes | suite/s22_level_drop_DRAFT.py |
-
-- **`gates/frontier/gate_level_drop.py`** — Frontier gate: the level drop (journal 2026-08-02d; claims proven in  
-  regenerate: `python3 gates/frontier/gate_level_drop.py`  
 
 ## Reverse index: label -> gate
 
@@ -270,9 +264,12 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `eng:cocycle`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:collision`: `gates/ch5_engine/gate_eng_collision.py`
 - `eng:congruence`: `gates/ch5_engine/gate_eng_cascade.py`
+- `eng:degeneration`: `gates/ch5_engine/gate_eng_leveldrop.py`
 - `eng:denominator`: `gates/ch5_engine/gate_eng_addresslaw.py`
+- `eng:dictionary`: `gates/ch5_engine/gate_eng_leveldrop.py`
 - `eng:familybound`: `gates/ch5_engine/gate_eng_collision.py`
 - `eng:fold`: `gates/ch5_engine/gate_eng_addresslaw.py`
+- `eng:leveldrop`: `gates/ch5_engine/gate_eng_leveldrop.py`
 - `eng:linear`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
 - `eng:mass`: `gates/ch5_engine/gate_eng_mass.py`
 - `eng:monomial`: `gates/ch5_engine/gate_eng_addresslaw.py`
@@ -282,7 +279,6 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `eng:seed`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:solvability`: `gates/ch5_engine/gate_eng_solvability.py`
 - `eng:standard`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
-- `frontier:level-drop (journal 2026-08-02d; future eng labels, sec 5.6)`: `gates/frontier/gate_level_drop.py`
 - `prime:aaexact`: `gates/ch2_primes/gate_prime_classlaw.py`
 - `prime:accident`: `gates/ch2_primes/gate_prime_descent.py`
 - `prime:average`: `gates/ch2_primes/gate_prime_average.py`

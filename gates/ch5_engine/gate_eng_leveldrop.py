@@ -24,9 +24,9 @@ M (mutation): a corrupted codeword value breaks G0 annihilation; a
 """
 
 GATE = {
-    "labels": ["frontier:level-drop (journal 2026-08-02d; future eng labels, sec 5.6)"],
-    "notes": "v2 ch.5 sec 5.6 (The Derived Families) -- pending prose",
-    "status": "FRONTIER",
+    "labels": ["eng:dictionary", "eng:leveldrop", "eng:degeneration"],
+    "notes": "v2 ch.5 sec 5.6 (the derived families; prose landed 2026-08-04)",
+    "status": "PROVEN+GATED",
     "runtime": "cpu-minutes",
     "datasets": [],
     "instruments": [],
