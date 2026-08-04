@@ -2,10 +2,12 @@
 
 vanish is the authority wherever a kernel exists (e_syms here; the
 gates call VsSpace/list_decode/Cyclo directly for everything else).
-The generic-degree helpers below (dd, interp_eval, channels) have no
-vanish home yet -- they are chartered to move into the rs/pencil
-module (vanish issue #30) and are parity-pinned against the library
-at import time so drift is impossible meanwhile. The deliberately
+The #30 charter is discharged: the descent layer landed as
+vanish rs::descent, so `channels` now DELEGATES to vanish.Descent;
+`dd` and `interp_eval` have Rust homes (rs::linalg) but no standalone
+python bindings yet, so they remain here as mirrors, parity-pinned at
+import (dd against VsSpace.divided_difference, the delegated channels
+against the original closed form). The deliberately
 independent pure-python mirrors live ONLY in gate_dict_dictionary,
 whose purpose is the library-vs-independent-arithmetic cross-check.
 """
@@ -48,13 +50,13 @@ def interp_eval(p, xs, ys, t):
 
 def channels(p, dom, w):
     """The fold of a word: (w_even, w_odd) on the half domain
-    (desc:fold). Moves to vanish with issue #30."""
-    s = len(dom)
-    inv2 = pow(2, p - 2, p)
-    wev = [(w[j] + w[j + s // 2]) * inv2 % p for j in range(s // 2)]
-    wod = [(w[j] - w[j + s // 2]) * inv2 % p * pow(dom[j], p - 2, p) % p
-           for j in range(s // 2)]
-    return wev, wod
+    (desc:fold). Delegates to vanish.Descent (rs::descent, #30); the
+    original closed form survives only as the import-time parity pin.
+    The k argument to Descent is irrelevant to the split; 1 is valid
+    at every cell."""
+    d = vanish.Descent(p, len(dom), 1)
+    wev, wod = d.channels([int(v) % p for v in w])
+    return [int(v) for v in wev], [int(v) for v in wod]
 
 
 def _selftest():
@@ -76,10 +78,15 @@ def _selftest():
         v = interp_eval(p, xs, ys, t)
         assert isinstance(v, int)
     wev, wod = channels(p, dom, w)
+    inv2 = pow(2, p - 2, p)
     for j in range(8):
         x = dom[j]
+        # fold round-trip
         assert (wev[j] + x * wod[j]) % p == w[j]
         assert (wev[j] - x * wod[j]) % p == w[j + 8]
+        # parity of the delegation against the original closed form
+        assert wev[j] == (w[j] + w[j + 8]) * inv2 % p
+        assert wod[j] == (w[j] - w[j + 8]) * inv2 % p * pow(x, p - 2, p) % p
 
 
 _selftest()
