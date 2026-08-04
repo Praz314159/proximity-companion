@@ -60,6 +60,33 @@ def check(vs, dom, word, t, label):
     return checked
 
 
+def private_points(dom, word, t):
+    """Per-codeword (a_f, private-point) profile of the list — the
+    Lemma 3 instrument. A point is private to f when no other listed
+    agreement set contains it."""
+    lst = vanish.list_decode(P, dom, K, [int(x) for x in word], t)
+    sets = [frozenset(i for i in range(S)
+                      if int(f[i]) == int(word[i]) % P) for f in lst]
+    prof = []
+    for i, A in enumerate(sets):
+        others = frozenset().union(
+            *(B for j, B in enumerate(sets) if j != i)) \
+            if len(sets) > 1 else frozenset()
+        prof.append((len(A), len(A - others)))
+    return prof
+
+
+def check_private(dom, word, t, label):
+    prof = private_points(dom, word, t)
+    spread = sum(1 for a, p in prof if p >= a - K)
+    bound = (S - K - 1) // 2
+    assert spread <= bound, f"{label}: {spread} spread > bound {bound}"
+    total_priv = sum(p for _, p in prof)
+    print(f"  {label}: L = {len(prof)}, spread codewords {spread} "
+          f"(bound {bound}), total private points {total_priv}")
+    return total_priv
+
+
 def main():
     dom = list(vanish.subgroup(P, S))
     vs = vanish.VsSpace(P, S, K)
@@ -78,7 +105,14 @@ def main():
     n += check(vs, dom, top, 8, "top word, t=8 (a_f = r edge)")
 
     assert n == 870, f"work counter: {n} != 870"
-    print(f"GATE PASS ({n} identities)")
+
+    # Lemma 3: the private-point bound, plus the measured maximal
+    # clustering of the known heavy lists (zero private points)
+    priv = check_private(dom, flip, T, "private points: sign-flip")
+    priv += check_private(dom, w, T, "private points: inverse-law")
+    assert priv == 0, \
+        f"known heavy lists measured maximally clustered; got {priv}"
+    print(f"GATE PASS ({n} identities + Lemma 3 profiles)")
 
 
 if __name__ == "__main__":
