@@ -50,4 +50,4 @@ Canonical dataset per the data doctrine: card + payload
 (`rank3-falsification`), family-keyed (the spiked family's stratum
 neighbors), feeding the ch2/results-chapter tier-gap figures. Exact
 verification of every reported hit via batched decode before the card
-is written. Pod checklist: `empirics/campaigns/POD.md`.
+is written. Pod checklist: `empirics/campaigns/specs/POD.md`.

@@ -2,7 +2,7 @@
 
 Tail rigidity as stated says heavy words have impulse rank at most 2.
 This driver sweeps the four mixed corners of the rank-3 syndrome
-stratum at the base cell (spec: RANK3-FALSIFICATION.md) and measures,
+stratum at the base cell (spec: ../specs/RANK3-FALSIFICATION.md) and measures,
 per stratum, the best list size at t = 9 against the cell's rank-2
 tier L = 18 (the sign-flip word). Position grids are exhaustive; weight
 coordinates run over declared lattices plus random off-lattice draws.
@@ -408,7 +408,7 @@ def measure(cell, pool, vs, chunk=1 << 16, log=print):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(
-        os.path.dirname(__file__), "..", "..", "data",
+        os.path.dirname(__file__), "..", "..", "..", "data",
         "rank3-falsification"))
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()

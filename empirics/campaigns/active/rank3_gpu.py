@@ -46,7 +46,7 @@ import numpy as np
 
 sys.path.insert(0, "/workspace")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..",
-                                "..", "vanish", "gpu"))
+                                "..", "..", "vanish", "gpu"))
 import vanish  # noqa: E402
 from cloud_engine import CloudEngine, GPU  # noqa: E402
 
