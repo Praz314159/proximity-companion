@@ -1,17 +1,33 @@
 {
  "name": "rank3-falsification",
- "description": "The rank-3 falsification campaign (spec: empirics/campaigns/RANK3-FALSIFICATION.md; drivers rank3_cpu.py / rank3_gpu.py; pod session 2026-08-04). Adversarial test of tail rigidity (heavy => impulse rank <= 2) at the four mixed corners of the rank-3 syndrome stratum + the extremizer-perturbation pool. PRE-REGISTERED PREDICTION 1 (no rank-3 word above the rank-2 tier) HOLDS AT BOTH CELLS. ARM B (32,15,17), KoalaBear, pool search w/ cut->mult->exact ladder, DRY=3, ~39k draws/stratum, 0 tier hits anywhere: S1 three-spikes best 0; S2 top+nonantipodal best 1711 NOVEL; S3 top+single-delta 1730 (boundary member of the pair span, structurally never novel); S4 spike+antipodal 238 (weights = -/+4*zeta^5 = the classified pair shape on a degraded base); Sf signflip+third-delta best = flip+8d_0 = the (+4,+4) FAMILY variant at 2472 (the summit's best neighbor is another family member). Every stratum's best word is mu32-lattice-weighted. FOLLOW-UP PROBE (invlaw_probe.json, 142 exact decodes): the 1711 word heads a NEW GRADED FAMILY top(0) + sgn*m*(x^-1 deltas) at pair (1, zeta^j): L a function of (v2(j), m, sgn) only; m in {4,8} live (2, 16 collapse), minus dominates, v2-grading = Galois orbits with an m-dependent crossover (m=8: 1711/1703/1690/872 at v2=1/2/3/odd; m=4: 1213/1253/1498); peak 64% of tier — the tier-law grammar extends beyond the classified span, capped lower. ARM A (16,7,9), p=65537, exhaustive screen-then-confirm (shower bound + exact decodes to the adaptive stop rule): S1 three-spikes COMPLETE — best 8 over 11,010,048 candidates (gap 10 below tier 18, 96,792 exact decodes, 0 hits); S2..Sf + randoms PENDING (S2 mid-confirm at >2.2M exact decodes, best 10); armA payload will be appended on completion.",
+ "description": "The rank-3 falsification campaign (spec: empirics/campaigns/RANK3-FALSIFICATION.md; drivers rank3_cpu.py / rank3_gpu.py; pod session 2026-08-04). Adversarial test of tail rigidity (heavy => impulse rank <= 2) at the four mixed corners of the rank-3 syndrome stratum + the extremizer-perturbation pool. PRE-REGISTERED PREDICTION 1 (no rank-3 word above the rank-2 tier) HOLDS AT BOTH CELLS. ARM B (32,15,17), KoalaBear, pool search w/ cut->mult->exact ladder, DRY=3, ~39k draws/stratum, 0 tier hits anywhere: S1 three-spikes best 0; S2 top+nonantipodal best 1711 NOVEL; S3 top+single-delta 1730 (boundary member of the pair span, structurally never novel); S4 spike+antipodal 238 (weights = -/+4*zeta^5 = the classified pair shape on a degraded base); Sf signflip+third-delta best = flip+8d_0 = the (+4,+4) FAMILY variant at 2472 (the summit's best neighbor is another family member). Every stratum's best word is mu32-lattice-weighted. FOLLOW-UP PROBE (invlaw_probe.json, 142 exact decodes): the 1711 word heads a NEW GRADED FAMILY top(0) + sgn*m*(x^-1 deltas) at pair (1, zeta^j): L a function of (v2(j), m, sgn) only; m in {4,8} live (2, 16 collapse), minus dominates, v2-grading = Galois orbits with an m-dependent crossover (m=8: 1711/1703/1690/872 at v2=1/2/3/odd; m=4: 1213/1253/1498); peak 64% of tier \u2014 the tier-law grammar extends beyond the classified span, capped lower. ARM A (16,7,9), p=65537, COMPLETE (exhaustive; ~7.9M exact decodes, PREDICTION 1 HOLDS): S1 best 8 novel over 11.0M; S2 best 10 NOVEL over 7.34M (ALL decoded) = the inverse-law family peak \u2014 SEALED PREDICTION CONFIRMED up to dilation: measured best top(c=8)+(+4x^-1)-pair at offset v2=1 is the 3-step dilation image of the sealed representative top(c=0)+(-4x^-1)-pair (one step maps c to c+8 and multiplies the law weight by zeta^-(k+1) = -1: THE SIGN IS DILATION-COVARIANT, the invariant is (sign, class) mod (flip, +8) \u2014 a family lemma learned from the verdict); S3 best 10 (boundary member of the pair span); S4 best 18 with 88 tier hits ALL span-classified (11 per family cell x 8 \u2014 the classified family rediscovered, zero novel hits); Sf best 14 (extremizer isolation); random controls 3/5/3.",
  "campaign": "pod-session-2026-08-04",
  "cells": [
-  {"p": 2130706433, "s": 32, "k": 15, "t": 17, "rank2_tier": 2674, "arm": "B-gpu"},
-  {"p": 65537, "s": 16, "k": 7, "t": 9, "rank2_tier": 18, "arm": "A-cpu"}
+  {
+   "p": 2130706433,
+   "s": 32,
+   "k": 15,
+   "t": 17,
+   "rank2_tier": 2674,
+   "arm": "B-gpu"
+  },
+  {
+   "p": 65537,
+   "s": 16,
+   "k": 7,
+   "t": 9,
+   "rank2_tier": 18,
+   "arm": "A-cpu"
+  }
  ],
  "gates": "arm B: theorem-pinned top-word cut N_1(32,16)=18,783,360 over all 601,080,390 device rows + record decode 2674; arm A: flip L=18, top L=0, cuts 810/461, syndrome roundtrip/linearity, shower spot-check x100; engine selfcheck (incl. pool matmul + descent tier) PASS on CPU and A100",
  "method_notes": "all reported L are exact decodes; the ladders only prune (rigorous upper bounds: L <= cut/C(t,r) by r-subset disjointness; L <= mult/C(t,k)); arm B mult rung budgeted at 192/round (declared cap, per-round logged); hits and bests span-classified against the rank-2 family (two-spike / top(c)+antipodal-pair), prediction keys on novel hits only",
  "files": {
   "armB_32_15_17.json": "arm B payload: per-stratum rounds, coverage, ladder counts, best meta/syndrome/family",
   "invlaw_probe.json": "inverse-point-law family sweep (dilation quotient, 1,920 candidates, 142 exact)",
-  "rank3_armB.log": "arm B run log", "invlaw.log": "probe log", "certify64.log": "companion CPU job log (results in tower-certificates)",
-  "armA_16_7_9.json": "PENDING — written by rank3_cpu.py on completion"
+  "rank3_armB.log": "arm B run log",
+  "invlaw.log": "probe log",
+  "certify64.log": "companion CPU job log (results in tower-certificates)",
+  "armA_16_7_9.json": "PENDING \u2014 written by rank3_cpu.py on completion"
  }
 }
