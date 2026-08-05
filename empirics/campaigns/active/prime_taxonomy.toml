@@ -23,7 +23,7 @@ exhaustive_to = 100000
 dyadic_to = 2147483648
 dyadic_samples = 24
 # named deployment primes, certified to named_levels_top at named_wmax
-named = ["KOALABEAR", "BABYBEAR"]
+named = ["KOALABEAR", "BABYBEAR", "GOLDILOCKS"]
 named_levels_top = 64
 named_wmax = 12
 
@@ -50,6 +50,23 @@ out_prefix = "/workspace/norms_s64"
 paths = ["/workspace/norms_s64.shard0", "/workspace/norms_s64.shard1", "/workspace/norms_s64.shard2", "/workspace/norms_s64.shard3"]
 # retain events at named primes and at/above the die-out bound
 event_min_p = 140737488355328   # 2^47: the s=32 die-out frontier
+
+# --- height: clean-by-height certificates (zero computation) -------------
+# The Parseval ceiling (cmax^2 * s/2)^{s/4} bounds every enumerable
+# norm, so any prime above it admits NO kernel vector at that level and
+# coefficient bound — a theorem, not a measurement. The derive stage
+# emits one certified row per (level, cmax, prime) where p = 1 mod s
+# and p > ceiling, plus the open-ended range declaration. Values are
+# strings (several exceed TOML's integer range).
+[height]
+levels = [8, 16, 32, 64]
+cmaxes = [1, 2]
+
+[height.primes]
+GOLDILOCKS = "18446744069414584321"
+STARK252 = "3618502788666131213697322783095070105623107215331596699973092056135872020481"
+BN254_FR = "21888242871839275222246405745257275088548364400416034343698204186575808495617"
+BLS12_381_FR = "52435875175126190479447740508185965837690552500527637822603658699938581184513"
 
 # --- l2: derived from the archived census payloads (never re-run) --------
 [l2]

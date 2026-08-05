@@ -23,7 +23,12 @@ cap.
 - **primes.jsonl** — per (level, p): `certify` rows carry the tier
   verdict (certify_clean vocabulary: certified / certified_at_unit /
   certified_to_weight / dirty, with censuses); `badset` rows carry
-  the zero-class inversion counts (per-weight, Galois-normalized).
+  the zero-class inversion counts (per-weight, Galois-normalized);
+  `height` rows are clean-by-height certificates — for p = 1 mod s
+  above the Parseval ceiling (cmax^2 * s/2)^{s/4} no kernel vector
+  exists at any weight, so the >= 128-bit deployment fields
+  (Goldilocks at levels <= 32, Stark252, the KZG curve scalars)
+  enter as theorems, zero computation.
 - **accidents.jsonl** — the 12-field AccidentEvent rows (witness
   orbit representative in hand). Exhaustive + occupancy-certified at
   s = 16/32 (CPU); exemplar-only at s = 64 (filtered ingest).
@@ -55,6 +60,12 @@ so stages rerun independently as config knobs move.
 - G2: clean-iff-absent across certify x badset, respecting caps.
 - G3: events re-derive the bad-set counts (valuation-weighted orbit
   sizes / (s/2)) on every split-safe row.
+- G4: the height law against the measurements — a swept prime above
+  the [-2,2] ceiling must be fully certified, and no bad-set prime
+  may exceed its cmax-1 ceiling (a violation would refute Parseval).
+  Live instance: the Goldilocks tower at 32 runs the census at a
+  64-bit prime and lands exactly where the ceiling says (also pinned
+  in the vanish test suite).
 - Instrument gates upstream: vanish PR #50 suite (occupancy
   certificate, poster-prime census, scrambled-dump rejection),
   `norms_gpu.py --validate` (golden profile + exemplar association)

@@ -227,7 +227,36 @@ def read_badset_bins(prefix, s, wmax, cmax):
             for p, row, f in zip(ps, cs, fs)]
 
 
+def emit_height_rows(cfg):
+    """Clean-by-height certificates: for p = 1 mod s above the Parseval
+    ceiling (cmax^2 * s/2)^{s/4}, no kernel vector exists at any weight
+    — a theorem row, zero computation. How the >= 128-bit deployment
+    fields (Stark252, the KZG curve scalars) enter the dataset."""
+    h, d, rows = cfg["height"], cfg["_dir"], []
+    for s in h["levels"]:
+        for cmax in h["cmaxes"]:
+            ceiling = (cmax * cmax * s // 2) ** (s // 4)
+            declare_range(d, {"table": "primes", "instrument": "height",
+                              "level": s, "cmax": cmax,
+                              "p_lo": ceiling + 1, "p_hi": None,
+                              "coverage": "clean-by-height",
+                              "ceiling": str(ceiling),
+                              "note": "every p = 1 mod s above the "
+                                      "ceiling, unconditionally"})
+            for name, p_str in h["primes"].items():
+                p = int(p_str)
+                if (p - 1) % s == 0 and p > ceiling:
+                    rows.append({"instrument": "height", "level": s,
+                                 "p": p, "cmax": cmax, "tier": "certified",
+                                 "certificate": "height",
+                                 "ceiling": str(ceiling), "named": name})
+    n = replace_rows(d, "primes", "height", rows)
+    print(f"height: {n} certificate rows "
+          f"({len(h['primes'])} primes x levels x cmaxes, where applicable)")
+
+
 def stage_derive(cfg):
+    emit_height_rows(cfg)
     d = cfg["_dir"]
     l2_rows = []
     for src, level in ((s, cfg["l2"]["levels"][s]) for s in cfg["l2"]["sources"]):
@@ -299,8 +328,22 @@ def run_gates(d):
             assert derived[:len(r["counts_by_weight"])] == r["counts_by_weight"], \
                 f"G3: counts mismatch at p={r['p']}"
             g3 += 1
+    # G4: the height law against the measurements — a swept prime above
+    # the [-2,2] ceiling must be fully certified, and no bad-set prime
+    # can exceed its cmax-1 ceiling (a violation would refute Parseval)
+    ceiling = lambda s, cmax: (cmax * cmax * s // 2) ** (s // 4)
+    g4 = 0
+    for r in primes:
+        if r["instrument"] == "certify" and r["p"] > ceiling(r["level"], 2):
+            assert r["tier"] == "certified", \
+                f"G4: p={r['p']} above the level-{r['level']} ceiling " \
+                f"yet {r['tier']}"
+            g4 += 1
+        if r["instrument"].startswith("badset"):
+            assert r["p"] <= ceiling(r["level"], r["cmax"]), \
+                f"G4: bad-set prime {r['p']} exceeds its ceiling"
     print(f"gates: G1 die-out pin, G2 clean-iff-absent x{checked}, "
-          f"G3 events-rederive-badset x{g3} — ALL PASS")
+          f"G3 events-rederive-badset x{g3}, G4 height law x{g4} — ALL PASS")
 
 
 def write_card(cfg):
