@@ -8,14 +8,13 @@ tier L = 18 (the sign-flip word). Position grids are exhaustive; weight
 coordinates run over declared lattices plus random off-lattice draws.
 The output payload records exactly what was covered.
 
-Method: screen then confirm. The (k+1)-level cut bounds the list by
-the disjointness ("shower") inequality L_9 <= |Z(b)| / C(9, 8):
-agreement 9-sets of distinct codewords meet in at most k - 1 = 6 < 8
-points, so their 8-subsets land disjointly in the cut. Candidates are
-screened by batched cut counts (Rust kernel), then decoded exactly in
-descending cut order until the bound rules out both a new maximum and
-a tier hit. Every reported L is an exact decode; the screen only
-prunes.
+Method: one-pass cut-driven measurement (vanish #48) — every
+candidate is decoded exactly through VsSpace.list_sizes_cut, which
+interpolates only the cut elements of each word (the ownership
+identity as an algorithm), so no screen, no adaptive stop rule, and
+the payload carries the full L-histogram per stratum. (The 2026-08-04
+arm-A run used the earlier screen + shower-bound + adaptive-confirm
+driver; see git history.)
 
 Gates before any measurement: the pinned sign-flip decode L = 18, the
 top-word zero at t = 9, the pinned cuts 810/461, the
@@ -75,6 +74,24 @@ class Cell:
         return int(vanish.list_decode(P, self.dom, K,
                                       [int(x) for x in w], T).shape[0])
 
+    def words_from_syndromes(self, B):
+        """Canonical words for a syndrome matrix [N, dim] as one
+        split-matmul: w = sum_j (-1)^j b_j x^{k+j}, the linear inverse
+        of the syndrome map (signs folded into the matrix; verified
+        against word_from_syndrome in the gates)."""
+        if not hasattr(self, "_mword"):
+            dim = S - R + 1
+            M = np.zeros((dim, S), dtype=np.int64)
+            for j in range(dim):
+                sign = 1 if j % 2 == 0 else P - 1
+                for i, x in enumerate(self.dom):
+                    M[j, i] = sign * pow(int(x), K + j, P) % P
+            self._mword = M
+        B = np.asarray(B, dtype=np.int64) % P
+        lo, hi = B & 0xFFFF, B >> 16
+        return ((lo @ self._mword) % P
+                + (((hi @ self._mword) % P) << 16)) % P
+
 
 def gates(cell):
     l_flip = vanish.list_decode(P, cell.dom, K, cell.flip, T).shape[0]
@@ -109,8 +126,17 @@ def gates(cell):
     for w, c in zip(ws, cuts):
         lw = vanish.list_decode(P, cell.dom, K, w, T).shape[0]
         assert lw <= int(c) / SHOWER, f"gate: shower violated ({lw}, {c})"
+    # the cut-driven instrument agrees with the enumeration decoder,
+    # and the vectorized canonical-word map agrees with the authority
+    got = cell.vs.list_sizes_cut([cell.flip, top12], T)
+    assert list(got) == [TIER, 0], f"gate: cut-driven pins {got}"
+    wb = cell.words_from_syndromes(np.array(bs[:8], dtype=np.int64))
+    for b, w in zip(bs[:8], wb):
+        want = vanish.word_from_syndrome(P, cell.dom, R, b)
+        assert [int(x) for x in w] == [int(x) for x in want], \
+            "gate: canonical-word matmul"
     print("gates: PASS (flip 18, top 0, cuts 810/461, roundtrip, "
-          "linearity, shower x100)")
+          "linearity, shower x100, cut-driven pins, word matmul)")
 
 
 # ---------------------------------------------------------------------------
@@ -336,98 +362,45 @@ def classify(cell, b):
     return "novel"
 
 
-def screen(cell, pool, chunk=1 << 16, log=print):
-    cuts = np.zeros(len(pool), dtype=np.int32)
+def measure(cell, pool, vs, chunk=1 << 16, log=print):
+    """One-pass cut-driven measurement (vanish #48): decode EVERY
+    candidate exactly — no screen, no adaptive stop rule, no process
+    pool. The ownership identity makes the exact decode cheap enough
+    that rationing is pointless, and the payload gains the full
+    L-histogram per stratum instead of the maximum alone. (The
+    2026-08-04 arm-A run used the pre-#48 screen + adaptive-confirm
+    path; see git history for that driver.)"""
+    n = len(pool)
+    ls = np.zeros(n, dtype=np.int32)
     t0 = time.time()
-    for lo in range(0, len(pool), chunk):
-        hi = min(lo + chunk, len(pool))
-        bs = pool.syndromes(lo, hi).tolist()
-        cuts[lo:hi] = np.asarray(vanish.cut_counts(P, cell.dom, R, bs),
-                                 dtype=np.int32)
-        if lo // chunk % 32 == 0:
-            done = hi / len(pool)
-            log(f"    screen {100 * done:5.1f}%  "
-                f"({time.time() - t0:.0f}s)", flush=True)
-    return cuts
-
-
-def _init_worker():
-    global _WCELL
-    _WCELL = Cell()
-
-
-def _decode_batch(bs):
-    return [_WCELL.decode_L(b) for b in bs]
-
-
-class Workers:
-    """A process pool of decode workers, each owning its own Cell."""
-
-    def __init__(self, nprocs):
-        import multiprocessing as mp
-        self.pool_size = nprocs
-        self.pool = mp.get_context("spawn").Pool(
-            nprocs, initializer=_init_worker)
-
-    def decode(self, bs):
-        k = math.ceil(len(bs) / self.pool_size)
-        chunks = [bs[i:i + k] for i in range(0, len(bs), k)]
-        return [l for out in self.pool.map(_decode_batch, chunks)
-                for l in out]
-
-
-def confirm(cell, pool, cuts, workers=None, log=print):
-    """Exact decodes in descending cut order, batched across a process
-    pool. The stop rule: a candidate whose shower bound does not exceed
-    the running maximum can only tie it, so decoding continues exactly
-    while the bound beats the maximum or still reaches the tier."""
-    order = np.argsort(cuts, kind="stable")[::-1]
-    n = len(order)
-    best_l, best_idx, decoded, hits = 0, None, 0, []
-    t0 = time.time()
-    batch = (workers.pool_size if workers else 1) * 32
-    pos = 0
-    while pos < n:
-        take = []
-        for pos in range(pos, n + 1):
-            if pos == n or len(take) >= batch:
-                break
-            i = int(order[pos])
-            bound = cuts[i] / SHOWER
-            if cuts[i] < SHOWER:  # bound < 1: the list is empty
-                pos = n
-                break
-            if decoded and not (bound > best_l or bound >= TIER):
-                pos = n
-                break
-            take.append(i)
-        if not take:
-            break
-        bs = [pool.syndromes(i, i + 1)[0] for i in take]
-        if workers:
-            ls = workers.decode(bs)
-        else:
-            ls = [cell.decode_L(b) for b in bs]
-        decoded += len(take)
-        for i, b, l in zip(take, bs, ls):
-            if l > best_l:
-                best_l, best_idx = l, i
-            if l >= TIER:
-                hits.append({"index": i, "L": l, "cut": int(cuts[i]),
-                             "family": classify(cell, b),
-                             **pool.params(i)})
-        if decoded // batch % 10 == 0:
-            log(f"    confirm: {decoded} decodes, best {best_l} "
-                f"({time.time() - t0:.0f}s)", flush=True)
+    for lo in range(0, n, chunk):
+        hi = min(lo + chunk, n)
+        words = cell.words_from_syndromes(pool.syndromes(lo, hi))
+        ls[lo:hi] = np.asarray(
+            vs.list_sizes_cut([[int(x) for x in w] for w in words], T),
+            dtype=np.int32)
+        if lo // chunk % 8 == 0:
+            log(f"    measure {100 * hi / n:5.1f}%  best {ls[:hi].max()}"
+                f"  ({time.time() - t0:.0f}s)", flush=True)
+    best_idx = int(ls.argmax())
+    best_l = int(ls[best_idx])
+    hits = []
+    for i in np.flatnonzero(ls >= TIER):
+        b = pool.syndromes(int(i), int(i) + 1)[0]
+        hits.append({"index": int(i), "L": int(ls[i]),
+                     "family": classify(cell, b),
+                     **pool.params(int(i))})
     best = None
-    if best_idx is not None:
+    if best_l > 0:
         best = {**pool.params(best_idx),
                 "family": classify(
                     cell, pool.syndromes(best_idx, best_idx + 1)[0])}
+    hist = {int(v): int(c) for v, c in
+            zip(*np.unique(ls, return_counts=True)) if v > 0}
     return {
         "pool": pool.name, "coverage": pool.coverage,
-        "candidates": len(pool), "max_cut": int(cuts.max(initial=0)),
-        "decoded": decoded, "best_L": best_l, "best": best,
+        "candidates": n, "decoded": n,
+        "L_histogram": hist, "best_L": best_l, "best": best,
         "gap_vs_tier": TIER - best_l, "tier_hits": hits,
     }
 
@@ -438,31 +411,27 @@ def main():
         os.path.dirname(__file__), "..", "..", "data",
         "rank3-falsification"))
     ap.add_argument("--smoke", action="store_true")
-    ap.add_argument("--procs", type=int, default=os.cpu_count())
     a = ap.parse_args()
 
     cell = Cell()
     gates(cell)
-    workers = Workers(a.procs) if a.procs > 1 else None
     pools = build_pools(cell, smoke=a.smoke)
     results = []
     for pool in pools:
         print(f"  {pool.name}: {len(pool):,} candidates "
               f"[{pool.coverage}]", flush=True)
-        cuts = screen(cell, pool)
-        res = confirm(cell, pool, cuts, workers=workers)
+        res = measure(cell, pool, cell.vs)
         print(f"    -> best L = {res['best_L']} (tier {TIER}, gap "
-              f"{res['gap_vs_tier']}), {res['decoded']} exact decodes, "
-              f"max cut {res['max_cut']}, {len(res['tier_hits'])} tier "
-              f"hits", flush=True)
+              f"{res['gap_vs_tier']}), all {res['decoded']:,} decoded "
+              f"exactly, {len(res['tier_hits'])} tier hits", flush=True)
         results.append(res)
 
     os.makedirs(a.out, exist_ok=True)
     payload = {
         "campaign": "rank3-falsification", "arm": "A-cpu",
         "cell": {"p": P, "s": S, "k": K, "t": T, "rank2_tier": TIER},
-        "method": "cut screen (shower bound L <= |Z|/9) + exact decode "
-                  "in descending cut order to the adaptive stop rule",
+        "method": "one-pass cut-driven exact decode of every candidate "
+                  "(vanish #48; no screen, no adaptive rule)",
         "smoke": a.smoke,
         "results": results,
     }
