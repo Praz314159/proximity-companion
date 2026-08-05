@@ -99,6 +99,14 @@ class Cell:
         pairing the engine's cloud rows implement)."""
         return [int(x) for x in self.eng.space.syndrome([int(v) for v in w])]
 
+    def syndrome_batch(self, W):
+        """Syndromes for a word matrix [N, s] as one matmul (P4): the
+        syndrome map is linear, so the matrix assembled from unit-delta
+        authority calls converts the per-word pyo3 loop into numpy."""
+        W = np.asarray(W, dtype=np.int64) % P
+        lo, hi = W & 0xFFFF, W >> 16
+        return ((lo @ self.dsyn) % P + (((hi @ self.dsyn) % P) << 16)) % P
+
     def word(self, b):
         return [int(x) for x in
                 vanish.word_from_syndrome(P, self.dom, R, [int(v) for v in b])]
