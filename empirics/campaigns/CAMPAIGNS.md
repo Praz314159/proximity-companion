@@ -19,10 +19,11 @@ Every measurement campaign lives here through its lifecycle:
 
 | script | dataset(s) | status |
 |---|---|---|
+| `active/prime_taxonomy.py` (+ `.toml` config, spec `specs/PRIME-TAXONOMY.md`) | prime-taxonomy | active — THE canonical prime campaign (sweep/tables/gpu/ingest/derive; consolidates certify + badset + events + l2 transport) |
 | `active/rank3_cpu.py` | rank3-falsification (arm A) | active (v2, cut-driven; the 2026-08-04 run used the pre-#48 driver, see git history) |
 | `active/rank3_gpu.py` | rank3-falsification (arm B) | active |
 | `active/invlaw_probe.py` | rank3-falsification (inverse-law family) | active |
-| `active/certify64_pod.py` | tower-certificates | active |
+| `archive/tower-certificates/certify64_pod.py` | tower-certificates | frozen (superseded by prime_taxonomy's named-primes sweep arm) |
 | `archive/l2-census/census_l2_s16_upload.py` | l2-census-s16 | frozen (conj:equidist ground truth, K = 1.002) |
 | `archive/l2-census/census_l2_s32_upload.py` | l2-census-s32 | frozen |
 | `archive/l2-census/census_l2_s32_deep_upload.py` | l2-census-s32-deep | frozen (die-out hunt, 2^24..2^31) |

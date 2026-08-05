@@ -1,0 +1,61 @@
+# The prime-taxonomy campaign configuration.
+#
+# Every knob that shapes coverage lives here, and the campaign copies
+# this file's values into the dataset's `ranges` table as coverage
+# declarations — the config drives, the dataset records. Depth knobs
+# are meant to be played with; the dataset stays honest because every
+# row says what range and cap produced it.
+
+[dataset]
+dir = "../../../data/prime-taxonomy"
+
+# --- sweep: certify_clean tier verdicts over prime ranges ----------------
+[sweep]
+# tower top for the range sweep; each prime is certified at every level
+# 8..min(levels_top, 2^v2(p-1)). 64 is pod-scale; 32 runs locally.
+levels_top = 32
+# weight cap used above the full-census range (s > 32)
+wmax_large = 8
+# every prime p = 1 mod 8 up to here gets a tower certificate
+exhaustive_to = 100000
+# beyond that, sample this many primes per dyadic window [2^k, 2^{k+1})
+# up to dyadic_to (0 samples disables the dyadic arm)
+dyadic_to = 2147483648
+dyadic_samples = 24
+# named deployment primes, certified to named_levels_top at named_wmax
+named = ["KOALABEAR", "BABYBEAR"]
+named_levels_top = 64
+named_wmax = 12
+
+# --- tables: CPU norm-table inversion (bad set + accident events) --------
+[tables]
+levels = [16, 32]
+cmax = 1
+
+[tables.wmax]
+16 = 8
+32 = 16
+
+# --- gpu: the s = 64 dump run (pod only; stage prints the runbook) -------
+[gpu]
+s = 64
+wmax = 12
+cmax = 1
+shards = 4
+out_prefix = "/workspace/norms_s64"
+
+# --- ingest: events-retaining ingest of the s = 64 dumps -----------------
+[ingest]
+# dump prefixes (one per shard) as produced by the gpu stage
+paths = ["/workspace/norms_s64.shard0", "/workspace/norms_s64.shard1", "/workspace/norms_s64.shard2", "/workspace/norms_s64.shard3"]
+# retain events at named primes and at/above the die-out bound
+event_min_p = 140737488355328   # 2^47: the s=32 die-out frontier
+
+# --- l2: derived from the archived census payloads (never re-run) --------
+[l2]
+sources = ["l2-census-s16", "l2-census-s32", "l2-census-s32-deep"]
+
+[l2.levels]
+l2-census-s16 = 16
+l2-census-s32 = 32
+l2-census-s32-deep = 32
