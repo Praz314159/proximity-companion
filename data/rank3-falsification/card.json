@@ -28,6 +28,6 @@
   "rank3_armB.log": "arm B run log",
   "invlaw.log": "probe log",
   "certify64.log": "companion CPU job log (results in tower-certificates)",
-  "armA_16_7_9.json": "PENDING \u2014 written by rank3_cpu.py on completion"
+  "armA_16_7_9.json": "arm A payload: per-stratum exhaustive results, best meta, tier hits with span classification"
  }
 }
