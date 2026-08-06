@@ -195,36 +195,64 @@ def stage_gpu(cfg):
 
 
 def stage_ingest(cfg):
+    """The s = 64 arm is size-aware: the bad set at ingest scale is
+    expected at 10^7..10^8 primes, so the binary sidecar written by the
+    binding IS the canonical payload for this level. primes.jsonl gets
+    only the named-prime rows; the density statistics enter as
+    per-dyadic-window aggregate rows in ranges.jsonl (vectorized over
+    the bins — no per-prime Python objects are ever built)."""
+    import numpy as np
     ing, g, sw, d = cfg["ingest"], cfg["gpu"], cfg["sweep"], cfg["_dir"]
     named = [getattr(vanish, n) if isinstance(n, str) else n
              for n in sw["named"]]
+    prefix = d / f"badset_s{g['s']}"
     n_rows, mass, nmax, parsed, events = vanish.badset_and_events_from_gpu_bin(
         ing["paths"], g["s"], g["wmax"], g["cmax"],
-        str(d / f"badset_s{g['s']}"), named, ing["event_min_p"])
-    prime_rows = read_badset_bins(d / f"badset_s{g['s']}", g["s"], g["wmax"],
-                                  g["cmax"])
+        str(prefix), named, ing["event_min_p"])
+    ps = np.fromfile(f"{prefix}.primes.bin", dtype=np.uint64)
+    cs = np.fromfile(f"{prefix}.counts.bin",
+                     dtype=np.uint64).reshape(len(ps), g["wmax"] + 1)
+    fs = np.fromfile(f"{prefix}.flags.bin", dtype=np.uint8)
+    prime_rows = []
+    for name, p in zip(sw["named"], named):
+        (idx,) = np.nonzero(ps == p)
+        if len(idx):
+            i = idx[0]
+            prime_rows.append({"instrument": f"badset{g['s']}",
+                               "level": g["s"], "p": int(p),
+                               "named": str(name),
+                               "counts_by_weight": cs[i].tolist(),
+                               "wmax": g["wmax"], "cmax": g["cmax"],
+                               "unsafe_split": bool(fs[i])})
     replace_rows(d, "primes", f"badset{g['s']}", prime_rows)
     n = replace_rows(d, "accidents", f"events{g['s']}", event_dicts(events))
+    lo = 1 << (g["s"].bit_length() - 1)
+    while ps.size and lo <= int(ps.max()):
+        hi = 2 * lo
+        m = (ps >= lo) & (ps < hi)
+        if m.any():
+            declare_range(d, {"table": "primes",
+                              "instrument": f"badset{g['s']}-window",
+                              "level": g["s"], "p_lo": lo, "p_hi": hi,
+                              "coverage": "p-complete-aggregate",
+                              "n_primes": int(m.sum()),
+                              "n_unsafe": int(fs[m].sum()),
+                              "counts_mass_by_weight":
+                                  cs[m].sum(axis=0).tolist()})
+        lo = hi
     declare_range(d, {"table": "primes+accidents",
                       "instrument": f"badset{g['s']}", "level": g["s"],
                       "coverage": "p-complete", "wmax": g["wmax"],
                       "cmax": g["cmax"], "event_min_p": ing["event_min_p"],
                       "event_primes": named, "entries_parsed": parsed,
+                      "n_bad_primes": int(n_rows),
                       "mass_by_weight": mass, "n_max_by_weight": nmax,
+                      "payload": f"{prefix.name}.primes/.counts/.flags.bin "
+                                 "(canonical for this level; jsonl holds "
+                                 "named rows + window aggregates only)",
                       "note": "events are exemplar-only at ingest scale"})
-    print(f"ingest: {n_rows} bad-set rows, {n} event rows")
-
-
-def read_badset_bins(prefix, s, wmax, cmax):
-    import numpy as np
-    ps = np.fromfile(f"{prefix}.primes.bin", dtype=np.uint64)
-    cs = np.fromfile(f"{prefix}.counts.bin", dtype=np.uint64)
-    fs = np.fromfile(f"{prefix}.flags.bin", dtype=np.uint8)
-    cs = cs.reshape(len(ps), wmax + 1)
-    return [{"instrument": f"badset{s}", "level": s, "p": int(p),
-             "counts_by_weight": [int(c) for c in row], "wmax": wmax,
-             "cmax": cmax, "unsafe_split": bool(f)}
-            for p, row, f in zip(ps, cs, fs)]
+    print(f"ingest: {n_rows} bad-set primes (binary payload), "
+          f"{len(prime_rows)} named rows, {n} event rows")
 
 
 def emit_height_rows(cfg):
