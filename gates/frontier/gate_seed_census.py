@@ -50,19 +50,13 @@ for a in range(2, p):
 
 def build_cloud(s, sig):
     """Cloud points (e_1..e_sig of prod (1 + b x), b in the subset)
-    and support masks for all sig-subsets of mu_s."""
+    and support masks for all sig-subsets of mu_s. Symmetric
+    functions via vanish.e_syms (convention pinned: e_syms row =
+    (e_0..e_m) of prod(1 + y x), matching the census)."""
     dom = vanish.subgroup(p, s)
     subs = list(itertools.combinations(range(s), sig))
-    N = len(subs)
-    pts = np.zeros((N, sig), dtype=np.int64)
-    for i, T in enumerate(subs):
-        c = [1]
-        for ix in T:
-            x = dom[ix]
-            c = [(c[j] if j < len(c) else 0) +
-                 (x * c[j-1] if j >= 1 else 0) for j in range(len(c) + 1)]
-            c = [v % p for v in c]
-        pts[i] = c[1:]
+    rows = np.array([[dom[i] for i in T] for T in subs], dtype=np.uint64)
+    pts = np.asarray(vanish.e_syms(p, rows), dtype=np.int64)[:, 1:]
     masks = [sum(1 << ix for ix in T) for T in subs]
     return pts, masks
 

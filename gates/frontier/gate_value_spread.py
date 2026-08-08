@@ -31,30 +31,21 @@ s, k, t = 16, 7, 8
 
 dom = [int(x) for x in vanish.subgroup(P, s)]
 top = list(map(int, vanish.top_word(P, s, 8, 0)))
-lst = vanish.list_decode(P, dom, k, top, t)
+lst = np.asarray(vanish.list_decode(P, dom, k, top, t), dtype=np.int64)
 L = lst.shape[0]
 assert L == 809, L
-sets = [frozenset(i for i in range(s)
-                  if int(f[i]) == int(top[i]) % P) for f in lst]
-masks = [sum(1 << i for i in (set(range(s)) - A)) for A in sets]
-comps = [sorted(set(range(s)) - A) for A in sets]
-gaps = [[(int(lst[i][j]) - int(top[j])) % P for j in range(s)]
-        for i in range(L)]
+topv = np.array([int(x) % P for x in top], dtype=np.int64)
+comps = [np.flatnonzero(lst[i] != topv).tolist() for i in range(L)]
+masks = [sum(1 << i for i in c) for c in comps]
+gaps = (lst - topv) % P
 
 inv = np.zeros(P, dtype=np.int64)
 inv[1] = 1
 for a in range(2, P):
     inv[a] = (-(P // a) * inv[P % a]) % P
-width = 9
-pts = np.zeros((L, width), dtype=np.int64)
-for i, c in enumerate(comps):
-    e = [1]
-    for ix in c:
-        x = dom[ix]
-        e = [(e[j] if j < len(e) else 0) +
-             (x * e[j - 1] if j >= 1 else 0) for j in range(len(e) + 1)]
-        e = [v % P for v in e]
-    pts[i, :len(e)] = e
+domv = np.array([int(x) for x in dom], dtype=np.uint64)
+rows = domv[np.array(comps)]
+pts = np.asarray(vanish.e_syms(P, rows), dtype=np.int64)
 
 by_im = defaultdict(list)
 for i, j in itertools.combinations(range(L), 2):

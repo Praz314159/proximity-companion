@@ -34,15 +34,6 @@ P = 65537
 M = (1 << 61) - 1
 
 
-def econv(points, p):
-    e = [1]
-    for y in points:
-        e = [(e[i] if i < len(e) else 0) + (y * e[i - 1] if i >= 1 else 0)
-             for i in range(len(e) + 1)]
-        e = [x % p for x in e]
-    return e
-
-
 inv = np.zeros(P, dtype=np.int64)
 inv[1] = 1
 for a in range(2, P):
@@ -51,20 +42,24 @@ for a in range(2, P):
 
 def scan(s, k, word, t, label, dom):
     """Returns (L, D, ncoinc); prints the row."""
-    lst = vanish.list_decode(P, dom, k, [int(x) for x in word], t)
+    lst = np.asarray(vanish.list_decode(P, dom, k,
+                                        [int(x) for x in word], t),
+                     dtype=np.int64)
     L = lst.shape[0]
     if L < 3:
         print(f"  {label}: L = {L} (<3, no triples)", flush=True)
         return L, 0, 0
-    sets = [frozenset(i for i in range(s)
-                      if int(f[i]) == int(word[i]) % P) for f in lst]
-    comps = [sorted(set(range(s)) - A) for A in sets]
-    af = Counter(len(A) for A in sets)
+    wv = np.array([int(x) % P for x in word], dtype=np.int64)
+    comps = [np.flatnonzero(lst[i] != wv).tolist() for i in range(L)]
+    af = Counter(s - len(c) for c in comps)
     width = max(len(c) for c in comps) + 1
     pts = np.zeros((L, width), dtype=np.int64)
-    for i, c in enumerate(comps):
-        e = econv([dom[j] for j in c], P)
-        pts[i, :len(e)] = e
+    domv = np.array([int(x) for x in dom], dtype=np.uint64)
+    for size in {len(c) for c in comps}:
+        idx = [i for i in range(L) if len(comps[i]) == size]
+        rows = domv[np.array([comps[i] for i in idx])]
+        es = np.asarray(vanish.e_syms(P, rows), dtype=np.int64)
+        pts[np.array(idx)[:, None], np.arange(es.shape[1])] = es
     ncoinc = L - len({tuple(r) for r in pts.tolist()})
 
     def collinear(a, b, c):

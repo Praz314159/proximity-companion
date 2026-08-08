@@ -35,15 +35,10 @@ for a in range(2, P):
 
 def build_level(s, sig, width, dom):
     subs = list(itertools.combinations(range(s), sig))
+    rows = np.array([[dom[i] for i in T] for T in subs], dtype=np.uint64)
+    es = np.asarray(vanish.e_syms(P, rows), dtype=np.int64)
     pts = np.zeros((len(subs), width), dtype=np.int64)
-    for i, T in enumerate(subs):
-        e = [1]
-        for ix in T:
-            x = dom[ix]
-            e = [(e[j] if j < len(e) else 0) +
-                 (x * e[j - 1] if j >= 1 else 0) for j in range(len(e) + 1)]
-            e = [v % P for v in e]
-        pts[i, :len(e)] = e
+    pts[:, :es.shape[1]] = es
     masks = np.array([sum(1 << i for i in T) for T in subs], dtype=np.int64)
     return pts, masks
 
