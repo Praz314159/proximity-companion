@@ -54,3 +54,15 @@ Every dataset carries `card.json` with:
 `transforms.py` (dlog, orbit tools), `battery.py` (the standard
 exploration pass). Verifier scripts stay with their subject areas
 (`landscape/`, `suite/`); they consume the store via relative paths.
+
+## graded-dbcensus (2026-08-09)
+Realized partial cores by graded surplus a = m - k' across the cell
+ladder — the empirical basis of the graded bucket-rigidity
+hypothesis (vanish RigidityInterface, PR #63's conditional box
+result). VERDICT: extremal-word cap a = 3 at every cell (s = 16 to
+128) and every stratum (l-independence exact); zero realized cores
+beyond a = 3 anywhere; sampled rates at surplus >= 2 fall with s
+(7e-4 at 64, 2e-4 at 128); randoms 0-2 (Haar creep); AP-structured
+cores NOT enriched. Instrument: gates/frontier/gate_graded_census.py
+(cross-pinned, differential-self-tested). Card:
+data/graded-dbcensus/card.json.
