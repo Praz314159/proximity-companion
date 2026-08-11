@@ -14,8 +14,9 @@ form enumeration at p = 17:
       form pairs = the point-pair value 2^{h-2} C(M-2, h-2)
       (structured + random scans; proportional pairs excluded).
 See notes/proximity_clean/STAR-MAXIMUM-GENERAL.md section 10.
-A*2 is proven for levels 2, 3 (=> Lemma A* unconditional for
-h <= 4); this gate is the empirical base for levels >= 4.
+A*2 is proven in full (the base-point trichotomy, note section
+11) — Lemma A* and the per-stratum theorem are unconditional at
+every stratum; this gate is their standing verification.
 """
 from itertools import combinations, product
 from collections import Counter
