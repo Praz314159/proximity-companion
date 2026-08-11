@@ -263,9 +263,23 @@ def check_cell(p, s, m, r, full, n_greedy=0):
     U = np.array([[rng.randrange(p) for _ in range(r+1)]
                   for _ in range(3000)], dtype=np.int64)
     rc = np.sum((E @ U.T) % p == 0, axis=0)
-    if int(rc.max()) >= nstar: okB = False
+    # random u may LAND on a star form (prob ~ m/p^r); a hit at
+    # >= nstar zeros fails only if the form is NOT a star form
+    sf = {t0: [pow(-t0, r-a, p) for a in range(r+1)]
+          for t0 in dom_h}
+    def is_star_form(u):
+        for v in sf.values():
+            if all((int(u[i])*v[j] - int(u[j])*v[i]) % p == 0
+                   for i in range(r+1) for j in range(i+1, r+1)):
+                return True
+        return False
+    nonstar_hits = sum(1 for j in np.nonzero(rc >= nstar)[0]
+                       if not is_star_form(U[j]))
+    if nonstar_hits: okB = False
     print(f"  Lemma B: star forms kill exactly {nstar}; "
-          f"random-u max {int(rc.max())}: {okB}")
+          f"random-u max {int(rc.max())} "
+          f"(non-star forms reaching {nstar}: {nonstar_hits}): "
+          f"{okB}")
     ok &= okB
 
     # greedy packings (full cells only)
@@ -299,9 +313,16 @@ def check_cell(p, s, m, r, full, n_greedy=0):
 
 if __name__ == '__main__':
     ok = True
+    # rate 1/2 cells
     ok &= check_cell(65537, 16, 8, 3, full=True, n_greedy=800)
     ok &= check_cell(97, 16, 8, 3, full=True, n_greedy=400)
     ok &= check_cell(65537, 32, 16, 7, full=False)
     ok &= check_cell(97, 32, 16, 7, full=False)
-    print(f"\nGATE STAR-MAXIMUM: "
+    # rate-discriminating cells: 3/8 and 7/16 — separate the rate
+    # law (k+1)/s from a coincidental half-law
+    ok &= check_cell(65537, 16, 8, 2, full=True, n_greedy=600)
+    ok &= check_cell(97, 16, 8, 2, full=True, n_greedy=300)
+    ok &= check_cell(65537, 32, 16, 6, full=False)
+    ok &= check_cell(97, 32, 16, 6, full=False)
+    print(f"\nGATE STAR-MAXIMUM (8 legs, rates 1/2, 3/8, 7/16): "
           f"{'ALL PASS' if ok else 'FAIL'}")
