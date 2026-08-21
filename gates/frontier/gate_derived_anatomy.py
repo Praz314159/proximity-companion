@@ -13,6 +13,21 @@ h_j + h_{j'}, and the bits are invariant under side flips
 (sign-independence). That is the split of eng:anatomy with residual
 r_o = 0 for the content part.
 """
+
+GATE = {
+    "labels": ["splice:derived-anatomy", "eng:anatomy"],
+    "notes": "bit anatomy of the derived datum at (16,7,9): odd-orbit "
+             "exponent parity = half-indicator sum on every level-one "
+             "member, invariant under side flips; eng:anatomy split with "
+             "zero content residual",
+    "status": "FRONTIER",
+    "runtime": "cpu-seconds",
+    "datasets": [],
+    "instruments": ["vanish.subgroup"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_derived_anatomy.py",
+}
+
 import itertools
 import vanish
 

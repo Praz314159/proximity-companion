@@ -16,6 +16,21 @@ group; every >= 3-point line is exactly verified and its point
 triples classified by pairwise intersection size. PASS iff every
 collinear triple has some pairwise intersection >= 5.
 """
+
+GATE = {
+    "labels": ["splice:cloud-collinearity"],
+    "notes": "cloud collinearity lemma at (16,7): over all C(11440,2) "
+             "pairs of 7-subset cloud points, every affinely collinear "
+             "triple has some pairwise intersection >= 5, so no Bezout- "
+             "compatible collinear codeword triple exists",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_cloud_collinearity.py",
+}
+
 import itertools
 import numpy as np
 import vanish

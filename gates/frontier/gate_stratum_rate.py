@@ -9,6 +9,21 @@ mu/lambda = 1/q0) attains every stratum sup SIMULTANEOUSLY;
 annihilator-exact optimization + random probes as controls.
 See notes/proximity_clean/STAR-MAXIMUM-GENERAL.md sections 9-10.
 """
+
+GATE = {
+    "labels": ["splice:stratum-rate"],
+    "notes": "stratum-uniform rate law at (16,7), both primes: per- "
+             "stratum sup ratio (k+1)/s at every (ell,h), one point- "
+             "divisor syndrome attains all strata simultaneously; "
+             "annihilator-exact optimum + random probes",
+    "status": "FRONTIER",
+    "runtime": "cpu-seconds",
+    "datasets": [],
+    "instruments": [],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_stratum_rate.py",
+}
+
 from itertools import combinations
 from collections import Counter
 from math import comb

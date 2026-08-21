@@ -24,6 +24,21 @@ L = 2,678 (a_f histogram {17: 2596, 18: 82}; the remembered record
 value 2,674 differs by 4 — counting-convention discrepancy, flagged
 open), 3.6M member pairs, D(w) = 0 against deficit 5,340.
 """
+
+GATE = {
+    "labels": ["splice:routeb-dcount"],
+    "notes": "route-(b) counting scan at (16,7) t=9: D(w) = 0 degenerate "
+             "triples on every measured heavy list (sign-flip L=18, "
+             "inverse-law peaks); scale tier RUN_SCALE=1 at (32,15) t=17 "
+             "record flip word L=2678, D=0",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup", "vanish.top_word", "vanish.list_decode", "vanish.e_syms"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_routeb_dcount.py",
+}
+
 import itertools
 import os
 from collections import Counter

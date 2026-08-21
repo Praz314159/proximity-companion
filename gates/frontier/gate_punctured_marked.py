@@ -23,6 +23,21 @@ section 5.6 fill is written:
 Fiber counts are exact coefficient extraction from
 prod_e (1 + x z^{nu_e} + x^2 z^{2 nu_e}) — no enumeration.
 """
+
+GATE = {
+    "labels": ["eng:punctured", "eng:saddle"],
+    "notes": "punctured-marked collision bound at s=32: puncture "
+             "accounting + clamp exact, Chernoff e^{s Phi_s} dominates "
+             "exact fiber counts at shifted demands, even-slot deficit "
+             "identity, crossover table re-derived",
+    "status": "FRONTIER",
+    "runtime": "cpu-seconds",
+    "datasets": [],
+    "instruments": [],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_punctured_marked.py",
+}
+
 import math
 from collections import defaultdict
 

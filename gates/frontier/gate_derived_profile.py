@@ -11,6 +11,21 @@ below 1 (asymptotically 1/3 + o(1) by top-class stratification; the
 finite levels are certified by this table). Closed-form cross-pins
 throughout (lesson: an unpinned DP hid a shadowing bug for an hour).
 """
+
+GATE = {
+    "labels": ["splice:derived-profile"],
+    "notes": "mean-centered derived profile, three pillars at m=32,64: "
+             "fiber count within (n'-1)m/4, dominant fiber >= pigeonhole "
+             "share (LLT pin), per-fiber tilt delta strictly below 1 on "
+             "the +-2 sigma bulk",
+    "status": "FRONTIER",
+    "runtime": "cpu-seconds",
+    "datasets": [],
+    "instruments": [],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_derived_profile.py",
+}
+
 import math
 from collections import defaultdict
 

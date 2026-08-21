@@ -44,59 +44,44 @@ GATE = {
     "regenerate": "python3 gates/frontier/gate_provider_battery.py",
 }
 
+import argparse
 from itertools import combinations
 from math import comb
 import random
 
-p, s, k = 65537, 16, 7
-n, kod, kev, r = 8, 3, 4, 8
-def _factor(m):
-    fs, d = [], 2
-    while m > 1:
-        while m % d == 0: fs.append(d); m //= d
-        d += 1
-    return fs
-def subgroup(p, m):
-    for c in range(2, p):
-        x = pow(c, (p-1)//m, p)
-        if all(pow(x, m//q, p) != 1 for q in set(_factor(m))):
-            return [pow(x, i, p) for i in range(m)]
-dom = subgroup(p, s)
-fib = lambda x: x*x % p
-inv = lambda x: pow(x, p-2, p)
-fibs_all = sorted({fib(x) for x in dom})
+import vanish
+
+ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+ap.add_argument("--cell", nargs=2, type=int, default=(16, 7), metavar=("S", "K"),
+                help="the cell (s, k); default (16, 7). (32, 15) is minutes.")
+ap.add_argument("--p", type=int, default=65537, help="a prime = 1 mod s")
+ap.add_argument("--seed", type=int, default=11)
+args = ap.parse_args()
+s, k = args.cell
+p = args.p
+assert (p - 1) % s == 0, f"p = {p} is not 1 mod s = {s}"
+assert k % 2 == 1, "the battery's providers are stated at odd k"
+n, kod, kev, r = s // 2, k // 2, (k + 1) // 2, k + 1
+dom = vanish.subgroup(p, s)
+fib = lambda x: x * x % p
+
 
 def analyse(word):
-    """every codeword with |A_f| >= r, as (agreement pts, pairset)."""
+    """Every codeword with |A_f| >= r, as (agreement count, pair
+    fibers, singleton count) — the list at the rung, decoded exactly
+    by vanish.list_decode (the same instrument the ch0/ch1 gates use)."""
     vals = [word[x] for x in dom]
-    seen = {}
-    for S in combinations(range(s), k):
-        xs = [dom[i] for i in S]; ys = [vals[i] for i in S]
-        wts = []
-        for i2, xi in enumerate(xs):
-            den = 1
-            for j2, xj in enumerate(xs):
-                if j2 != i2: den = den*(xi-xj) % p
-            wts.append(inv(den))
-        c = []
-        for j, x in enumerate(dom):
-            if x in xs: c.append(ys[xs.index(x)])
-            else:
-                num = 1
-                for xj in xs: num = num*(x-xj) % p
-                tot = 0
-                for i2, xi in enumerate(xs):
-                    tot = (tot+ys[i2]*wts[i2]*inv(x-xi)) % p
-                c.append(tot*num % p)
-        key = tuple(c)
-        if key in seen: continue
-        ag = [dom[j] for j in range(s) if c[j] == vals[j]]
+    out = []
+    for c in vanish.list_decode(p, dom, k, vals, r):
+        ag = [dom[j] for j in range(s) if int(c[j]) == vals[j]]
         cnt = {}
-        for x in ag: cnt[fib(x)] = cnt.get(fib(x), 0) + 1
+        for x in ag:
+            cnt[fib(x)] = cnt.get(fib(x), 0) + 1
         prs = frozenset(y for y, v in cnt.items() if v == 2)
         sing = sum(1 for v in cnt.values() if v == 1)
-        seen[key] = (len(ag), prs, sing)
-    return [v for v in seen.values() if v[0] >= r]
+        out.append((len(ag), prs, sing))
+    return out
+
 
 def truth_db(info, a):
     t = 2*kod + a
@@ -124,7 +109,12 @@ def truth_dr(info, l, m):
         if ln >= t: ys |= set(combinations(sorted(prs), l))
     return len(ys)
 
-# ---- providers (mirroring the Rust exactly) ----
+# ---- providers: INDEPENDENT mirrors of vanish
+# src/soundness/envelope/interface.rs (trivial_d_c / shower_d_c /
+# star_d_c / TrivialInterface::d_b / RigidityInterface). The
+# duplication is deliberate — this gate is the Rust's external
+# check — but it is unpinned: a change to either side must be
+# carried to the other by hand. ----
 def stratum_geom(l):
     np_ = s//2
     if 2*l > r: return None
@@ -178,7 +168,7 @@ PROVIDERS = {
 }
 
 # ---- the battery: DEGENERATE CASES FIRST ----
-random.seed(11)
+random.seed(args.seed)
 def rand_code():
     g = [random.randrange(p) for _ in range(k)]
     return {x: sum(c*pow(x, j, p) for j, c in enumerate(g)) % p for x in dom}
@@ -190,10 +180,12 @@ for e in (1, 2, 3, 4):
     for x in random.sample(dom, e): w[x] = random.randrange(p)
     words.append((f"near, dist {e}", w))
 words.append(("zero word", {x: 0 for x in dom}))
-flip = {x: (pow(x, 7, p)+pow(x, 15, p)) % p for x in dom}
-flip[1 % p] = (-flip[1 % p]) % p; flip[p-1] = (-flip[p-1]) % p
+top = {x: (pow(x, k, p) + pow(x, s - 1, p)) % p for x in dom}
+flip = dict(top)                      # the tower-coherent extremizer:
+for x in (1, p - 1):                  # the top word negated at the real pair
+    flip[x] = (-flip[x]) % p
 words.append(("flip", flip))
-words.append(("top", {x: (pow(x, 7, p)+pow(x, 15, p)) % p for x in dom}))
+words.append(("top", top))
 for i in range(3):
     words.append((f"random {i}", {x: random.randrange(p) for x in dom}))
 
@@ -233,7 +225,7 @@ for wname, w in words:
                     if not codeword: viol_noncode[pname].append(wname)
 
 print(f"battery: {len(words)} words x {len(PROVIDERS)} providers, "
-      f"(16,7) p={p}\n")
+      f"({s},{k}) p={p}\n")
 checks = []
 def check(msg, ok):
     checks.append(ok)

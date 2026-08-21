@@ -11,6 +11,21 @@ WITHOUT sides, fibers are bounded by 2^{#half slots}; (3) at most
 one complementary half-slot pair exists per member, so the mass
 law's aligned count a <= 1 and mass <= 2 * #signs = O(1).
 """
+
+GATE = {
+    "labels": ["splice:species-mass", "eng:alignment"],
+    "notes": "species mass triviality at the (16,7,9) level drop: slot "
+             "map with sides injective, fibers without sides <= 2^{#half "
+             "slots}, <= 1 complementary half-pair; mass <= 2 * #signs, "
+             "eng:alignment not consumed",
+    "status": "FRONTIER",
+    "runtime": "cpu-seconds",
+    "datasets": [],
+    "instruments": ["vanish.subgroup"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_species_mass.py",
+}
+
 import itertools
 import vanish
 

@@ -13,6 +13,21 @@ locus here, with minimal sigma exactly 4 (the classified level-4
 seeds reappearing over smaller cores). Novel sigma = 5, 6 seeds are
 a finding either way (route (a): is the seed list bounded?).
 """
+
+GATE = {
+    "labels": ["splice:excess-monotonicity"],
+    "notes": "excess monotonicity of the collinearity locus at (16,7) "
+             "t=10 (cloud level 6): every collinear triple has equal "
+             "pairwise intersections (Lemma F); Bezout-compatible "
+             "triples have residual sigma >= 4 = e+1 (Lemma S)",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_excess_monotonicity.py",
+}
+
 import itertools
 import numpy as np
 import vanish

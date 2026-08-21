@@ -9,6 +9,21 @@ honest insufficiency that forces the alignment-rarity hypothesis
 (eng:alignment). A pass here certifies the numbers the prose cites;
 it does NOT certify the passage closed (that is eng:alignment's job).
 """
+
+GATE = {
+    "labels": ["splice:mass-passage", "eng:alignment"],
+    "notes": "mass-weighting passage (D1) pins: dominant (16,7,9) fiber "
+             "|Omega|=57, Sum m<=66, Sum m^2<=90 under worst alignment; "
+             "Phi_mass correction exceeds the exponent slack, so closure "
+             "needs eng:alignment",
+    "status": "FRONTIER",
+    "runtime": "cpu-seconds",
+    "datasets": [],
+    "instruments": [],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_mass_passage.py",
+}
+
 import itertools
 import math
 

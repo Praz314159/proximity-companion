@@ -22,6 +22,21 @@ The monomial basis makes this a test of the SPANNING conclusion
 Status: PROVEN + GATED (statement and proof in the note; conventions
 pinned here).
 """
+
+GATE = {
+    "labels": ["splice:windowed-recurrence"],
+    "notes": "windowed-recurrence lemma at (16,7,9): syndrome functional "
+             "annihilates gbar_f * P_{<= a_f - r} for every listed "
+             "codeword, all window offsets, monomial basis, on the sign- "
+             "flip extremizer, inverse-law peak, and top word",
+    "status": "PROVEN+GATED",
+    "runtime": "cpu-seconds",
+    "datasets": [],
+    "instruments": ["vanish.subgroup", "vanish.VsSpace", "vanish.top_word", "vanish.list_decode"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_windowed_recurrence.py",
+}
+
 import vanish
 
 P, S, K, R, T = 65537, 16, 7, 8, 9

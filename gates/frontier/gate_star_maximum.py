@@ -47,6 +47,22 @@ LEGS:
 
 Any FAIL falsifies the theorem at that cell/prime.
 """
+
+GATE = {
+    "labels": ["cons:starmax", "splice:star-maximum"],
+    "notes": "star-maximum theorem, 8 legs (rates 1/2, 3/8, 7/16; primes "
+             "65537, 97): sup N(b) = (k+1)/s #functionals attained by "
+             "point-divisor syndromes; Lemma A secants, Lemma B star "
+             "forms, greedy packings; (32,15) analog predicted then "
+             "measured",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": [],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_star_maximum.py",
+}
+
 from itertools import combinations
 from collections import Counter
 import numpy as np, random, time

@@ -35,6 +35,21 @@ canonical anchors) — the cap sigma <= 4 holds at the second domain,
 so Bezout-compatible collinearity dies at every cell over mu_32 with
 excess e >= 5, and the linear layer closes there unconditionally.
 """
+
+GATE = {
+    "labels": ["splice:seed-census"],
+    "notes": "seed census at mu_16 and mu_32, three cross-pinned engines "
+             "(pairs/anchor/orbit): mu_16 {3:64, 4:72, 5:0}, mu_32 "
+             "{3:1920, 4:4336, 5:0}; the cap sigma <= 4 holds at the "
+             "second domain",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup", "vanish.e_syms"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_seed_census.py",
+}
+
 import itertools
 import numpy as np
 import vanish

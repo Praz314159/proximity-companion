@@ -20,6 +20,21 @@ triples (all mixed, sizes (3,4,4)) were census-impossible before
 the list structure entered; the heaviness-exclusion residue is the
 equal-level design-rigidity statement only.
 """
+
+GATE = {
+    "labels": ["splice:seed-mixed"],
+    "notes": "mixed-size seeds empty at mu_16 (all (a,b,b) up to "
+             "(6,7,7)) and mu_32 ((3,3,4),(3,4,4)); equal-size cap "
+             "closed at sigma=6,7 on mu_16 (Lemma M: mixed seeds have "
+             "zero codimension of freedom)",
+    "status": "PROVEN+GATED",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup", "vanish.e_syms"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_seed_mixed.py",
+}
+
 import itertools
 import numpy as np
 import vanish

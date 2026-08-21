@@ -27,6 +27,22 @@ A member of a seed is ANTIPODAL if its support contains a pair
    mu_16, 1920 at mu_32.
 5. MONOMIAL LAW: (uvw)^2 mn = (ab)^4 on every sigma=3 seed.
 """
+
+GATE = {
+    "labels": ["splice:seed-anatomy"],
+    "notes": "seed anatomy at mu_8..mu_32: antipodal profile census, "
+             "tower bijection of the (2,2,2) stratum to the half domain, "
+             "Lemma phi identities, rational determination rebuilds the "
+             "sigma=3 census (64, 1920), monomial law (uvw)^2 mn = "
+             "(ab)^4",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup", "vanish.e_syms"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_seed_anatomy.py",
+}
+
 import itertools
 from collections import Counter
 from math import comb

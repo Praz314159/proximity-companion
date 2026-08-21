@@ -21,6 +21,21 @@ needs two members sharing a spike value at a common core point) —
 the dominant contamination channel from the degenerate-rich rung
 into e >= 2 lists is closed for the whole spiked family.
 """
+
+GATE = {
+    "labels": ["splice:value-spread"],
+    "notes": "rung degenerate triples + value-spread law at (16,7) t=8: "
+             "L=809, D(top)=9858 (9856 core-6 sigma=2 + 2 core-4 sigma=4 "
+             "seeds); across 59,144 (triple, core-point) events no two "
+             "members share a value",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup", "vanish.top_word", "vanish.list_decode", "vanish.e_syms"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_value_spread.py",
+}
+
 import itertools
 from collections import Counter, defaultdict
 import numpy as np

@@ -18,6 +18,21 @@ A*2 is proven in full (the base-point trichotomy, note section
 11) — Lemma A* and the per-stratum theorem are unconditional at
 every stratum; this gate is their standing verification.
 """
+
+GATE = {
+    "labels": ["cons:gensecant", "splice:secant-general"],
+    "notes": "generalized secant lemma A* by exhaustive projective form "
+             "enumeration at p=17: max zeros 2^{h-1} C(M-1,h-1), "
+             "equality = point forms (+ sign forms at M=h), non- "
+             "proportional pairs share <= 2^{h-2} C(M-2,h-2) zeros",
+    "status": "PROVEN+GATED",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": [],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_secant_general.py",
+}
+
 from itertools import combinations, product
 from collections import Counter
 from math import comb

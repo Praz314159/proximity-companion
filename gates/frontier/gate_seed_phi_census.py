@@ -28,6 +28,21 @@ Pinned findings:
   uniform model: the paired identities are strongly anti-correlated
   on disjoint triples. The cap's >=2-pair front holds at mu_64.
 """
+
+GATE = {
+    "labels": ["splice:seed-phi-census"],
+    "notes": "phi-collision seed census reaching mu_64: reproduces s=32 "
+             "(1920 seeds, 60 orbits) by a different algorithm; (0,0,1) "
+             "stratum nonempty at s=64 (profile law = suppression); "
+             "sigma=5 (2,1,1) empty at both domains",
+    "status": "FRONTIER",
+    "runtime": "cpu-minutes",
+    "datasets": [],
+    "instruments": ["vanish.subgroup"],
+    "supersedes": [],
+    "regenerate": "python3 gates/frontier/gate_seed_phi_census.py",
+}
+
 import itertools
 import time
 from collections import Counter, defaultdict
