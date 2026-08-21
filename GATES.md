@@ -100,14 +100,21 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 
 | labels | status | gate | runtime | supersedes |
 |---|---|---|---|---|
+| `cut:interleave`<br>`cut:channel`<br>`cut:topstratum` | PROVEN+GATED | `gates/ch3_cuts/gate_channel_form.py` | cpu-seconds | — |
 | `cut:form`<br>`cut:folded`<br>`cut:twisted`<br>`cut:dichotomy`<br>`cut:fire`<br>`cut:config` | PROVEN+GATED | `gates/ch3_cuts/gate_cut_dichotomy.py` | cpu-minutes | landscape/verify_cube_dichotomy.py (stage 51, v2 layer) |
 | `cut:general`<br>`cut:strata` | PROVEN+GATED | `gates/ch3_cuts/gate_cut_general.py` | cpu-minutes | landscape/verify_general_cut.py (stage 48, v2 layer) |
+| `cut:window`<br>`cut:shower-assembly`<br>`cut:topstratum` | PROVEN+GATED | `gates/ch3_cuts/gate_cut_shower.py` | cpu-minutes | — |
 
+- **`gates/ch3_cuts/gate_channel_form.py`** — Gate: the channel form of the folded functionals.  
+  regenerate: `python3 gates/ch3_cuts/gate_channel_form.py`  
 - **`gates/ch3_cuts/gate_cut_dichotomy.py`** — Gate: the section form and the cube dichotomy (streamlined notes  
   regenerate: `python3 gates/ch3_cuts/gate_cut_dichotomy.py`  
   instruments: vanish.VsSpace  
 - **`gates/ch3_cuts/gate_cut_general.py`** — Gate: the general cut bound (streamlined notes v2, ch. 3:  
   regenerate: `python3 gates/ch3_cuts/gate_cut_general.py`  
+  instruments: vanish.VsSpace  
+- **`gates/ch3_cuts/gate_cut_shower.py`** — Gate: the shower assembly of the general cut bound, the window  
+  regenerate: `python3 gates/ch3_cuts/gate_cut_shower.py`  
   instruments: vanish.VsSpace  
 
 ## ch4_descent
@@ -119,6 +126,8 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 | `desc:master`<br>`desc:smallform`<br>`desc:inject`<br>`desc:counting` | PROVEN+GATED | `gates/ch4_descent/gate_desc_master.py` | cpu-seconds (+gpu-minutes: s=32 cells, pending pod validation) | landscape/verify_sh_reduction.py (T2, the v1 master layer) |
 | `desc:occupancy` | PROVEN+GATED | `gates/ch4_descent/gate_desc_occupancy.py` | cpu-minutes | suite/s20_band_occupancy_DRAFT.py |
 | `desc:pencil`<br>`desc:derived`<br>`desc:derivedformula`<br>`desc:pencilagree`<br>`desc:stratumid`<br>`desc:cutcount`<br>`desc:pencilcharge` | PROVEN+GATED | `gates/ch4_descent/gate_desc_pencils.py` | cpu-seconds | landscape/verify_sh_reduction.py (stage 24)<br>suite/s18_sh_reduction.py |
+| `desc:gradedpencil`<br>`desc:gradeddict`<br>`desc:derivedjohnson`<br>`desc:gradedcharge` | FRONTIER | `gates/ch4_descent/gate_graded_pencils.py` | cpu-seconds | — |
+| `splice:battery`<br>`splice:interface`<br>`splice:rule9b`<br>`desc:interface-scope` | FRONTIER | `gates/ch4_descent/gate_provider_battery.py` | cpu-seconds | — |
 
 - **`gates/ch4_descent/gate_desc_antisquare.py`** — s19 — FT-2, the correlated-list bound (2026-07-30).  
   regenerate: `python3 gates/ch4_descent/gate_desc_antisquare.py`  
@@ -132,6 +141,12 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - **`gates/ch4_descent/gate_desc_pencils.py`** — Stage 24 — the SH -> stratified-rung-cut reduction, verified end to end  
   regenerate: `python3 gates/ch4_descent/gate_desc_pencils.py`  
   instruments: vanish  
+- **`gates/ch4_descent/gate_graded_pencils.py`** — Gate: higher-rank pencils and the graded derived dictionary,  
+  regenerate: `python3 gates/ch4_descent/gate_graded_pencils.py`  
+  instruments: vanish  
+- **`gates/ch4_descent/gate_provider_battery.py`** — Gate: the provider falsification battery. Every shipped interface  
+  regenerate: `python3 gates/ch4_descent/gate_provider_battery.py`  
+  instruments: vanish.list_decode, vanish.subgroup  
 
 ### Analytic ledger (no gate, by design)
 
@@ -151,6 +166,8 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 
 | labels | status | gate | runtime | supersedes |
 |---|---|---|---|---|
+| `eng:anatomy` | PROVEN+GATED | `gates/ch5_engine/gate_derived_anatomy.py` | cpu-seconds | — |
+| `eng:centered`<br>`eng:centeredprofile` | PROVEN+GATED | `gates/ch5_engine/gate_derived_profile.py` | cpu-seconds | — |
 | `eng:addresslaw`<br>`eng:denominator`<br>`eng:fold`<br>`eng:monomial`<br>`eng:cocycle`<br>`eng:seed` | CERTIFIED | `gates/ch5_engine/gate_eng_addresslaw.py` | cpu-seconds | — |
 | `eng:bits`<br>`eng:anatomy` | PROVEN+GATED | `gates/ch5_engine/gate_eng_bits.py` | cpu-minutes | — |
 | `eng:cascade`<br>`eng:congruence` | PROVEN+GATED | `gates/ch5_engine/gate_eng_cascade.py` | cpu-seconds | landscape/probes/probe_cascade_verify.py<br>landscape/probes/probe_m1_group.py (lattice side) |
@@ -160,7 +177,15 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 | `eng:saddle`<br>`eng:occupancy`<br>`eng:profile` | PROVEN+GATED | `gates/ch5_engine/gate_eng_saddle.py` | cpu-seconds | landscape/probes/probe_saddle.py |
 | `eng:solvability`<br>`eng:standard`<br>`eng:budget`<br>`eng:linear`<br>`eng:argument`<br>`eng:box` | PROVEN+GATED | `gates/ch5_engine/gate_eng_solvability.py` | cpu-minutes | landscape/verify_membership_criterion.py (stage 67)<br>landscape/probes/probe_membership.py<br>landscape/probes/probe_coset_law.py |
 | `eng:standard`<br>`eng:budget`<br>`eng:argument`<br>`eng:linear` | PROVEN+GATED | `gates/ch5_engine/gate_eng_solver_identities.py` | cpu-seconds | — |
+| `eng:masspassage`<br>`eng:alignment` | FRONTIER | `gates/ch5_engine/gate_mass_passage.py` | cpu-seconds | — |
+| `eng:punctured`<br>`eng:punctacct`<br>`eng:saddle` | PROVEN+GATED | `gates/ch5_engine/gate_punctured_marked.py` | cpu-seconds | — |
+| `eng:alignment` | FRONTIER | `gates/ch5_engine/gate_species_mass.py` | cpu-seconds | — |
 
+- **`gates/ch5_engine/gate_derived_anatomy.py`** — Gate: bit anatomy of the derived datum at (16,7,9).  
+  regenerate: `python3 gates/ch5_engine/gate_derived_anatomy.py`  
+  instruments: vanish.subgroup  
+- **`gates/ch5_engine/gate_derived_profile.py`** — Gate: the mean-centered (derived) profile — the three pillars.  
+  regenerate: `python3 gates/ch5_engine/gate_derived_profile.py`  
 - **`gates/ch5_engine/gate_eng_addresslaw.py`** — Gate: the address law, certified (streamlined notes v2, ch. 5 §5.3).  
   regenerate: `python3 gates/ch5_engine/gate_eng_addresslaw.py`  
   instruments: vanish.foldunit_alpha_certificate  
@@ -186,6 +211,13 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - **`gates/ch5_engine/gate_eng_solver_identities.py`** — Gate: the solver's identity layer (streamlined notes v2, ch. 5  
   regenerate: `python3 gates/ch5_engine/gate_eng_solver_identities.py`  
   instruments: vanish.Cyclo  
+- **`gates/ch5_engine/gate_mass_passage.py`** — Gate: the mass-weighting passage (D1) — Lemma M's bookkeeping.  
+  regenerate: `python3 gates/ch5_engine/gate_mass_passage.py`  
+- **`gates/ch5_engine/gate_punctured_marked.py`** — Gate for the punctured-marked collision bound (eng:punctured).  
+  regenerate: `python3 gates/ch5_engine/gate_punctured_marked.py`  
+- **`gates/ch5_engine/gate_species_mass.py`** — Gate: species mass triviality at the (16,7,9) level drop.  
+  regenerate: `python3 gates/ch5_engine/gate_species_mass.py`  
+  instruments: vanish.subgroup  
 
 ### Analytic ledger (no gate, by design)
 
@@ -206,138 +238,52 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 
 | labels | status | gate | runtime | supersedes |
 |---|---|---|---|---|
-| `eng:annihilator` | FRONTIER | `gates/frontier/gate_annihilator.py` | cpu-minutes | — |
 | `splice:m1retraction`<br>`splice:bandcollapse`<br>`splice:ft2` | FRONTIER | `gates/frontier/gate_band_collapse.py` | cpu-minutes | — |
-| `cut:interleave`<br>`cut:channel`<br>`cut:topstratum` | FRONTIER | `gates/frontier/gate_channel_form.py` | cpu-seconds | — |
-| `eng:cliqueclosure`<br>`eng:spectralfilt` | FRONTIER | `gates/frontier/gate_clique_closure.py` | cpu-minutes | — |
-| `splice:cloud-collinearity` | FRONTIER | `gates/frontier/gate_cloud_collinearity.py` | cpu-minutes | — |
-| `eng:compsupp` | PROVEN+GATED | `gates/frontier/gate_comp_suppression.py` | cpu-minutes | — |
-| `eng:crossingscale` | FRONTIER | `gates/frontier/gate_crossing_scale.py` | cpu-minutes | — |
-| `cut:window`<br>`cut:shower-assembly`<br>`cut:topstratum` | FRONTIER | `gates/frontier/gate_cut_shower.py` | cpu-minutes | — |
-| `splice:deepcap`<br>`splice:polarity`<br>`splice:killcascade` | FRONTIER | `gates/frontier/gate_deep_capacity.py` | cpu-minutes | — |
-| `splice:derived-anatomy`<br>`eng:anatomy` | FRONTIER | `gates/frontier/gate_derived_anatomy.py` | cpu-seconds | — |
-| `splice:derived-profile` | FRONTIER | `gates/frontier/gate_derived_profile.py` | cpu-seconds | — |
-| `eng:diffgraph` | FRONTIER | `gates/frontier/gate_diff_graph.py` | cpu-minutes | — |
-| `splice:excess-monotonicity` | FRONTIER | `gates/frontier/gate_excess_monotonicity.py` | cpu-minutes | — |
-| `eng:gradedcensus` | FRONTIER | `gates/frontier/gate_graded_census.py` | cpu-30min | — |
-| `desc:gradedpencil`<br>`desc:gradeddict`<br>`desc:derivedjohnson` | FRONTIER | `gates/frontier/gate_graded_pencils.py` | cpu-minutes | — |
-| `splice:mass-passage`<br>`eng:alignment` | FRONTIER | `gates/frontier/gate_mass_passage.py` | cpu-seconds | — |
+| `cons:spectrum`<br>`splice:deep-capacity` | FRONTIER | `gates/frontier/gate_deep_capacity.py` | cpu-seconds | — |
 | `rig:uniform`<br>`rig:ladder`<br>`rig:forced` | FRONTIER | `gates/frontier/gate_master_uniform.py` | cpu-minutes | — |
-| `splice:order3`<br>`splice:taxonomy`<br>`splice:moment3` | FRONTIER | `gates/frontier/gate_order3_ledger.py` | cpu-minutes | — |
-| `splice:battery`<br>`splice:interface`<br>`splice:rule9b` | FRONTIER | `gates/frontier/gate_provider_battery.py` | cpu-minutes | — |
-| `eng:punctured`<br>`eng:saddle` | FRONTIER | `gates/frontier/gate_punctured_marked.py` | cpu-seconds | — |
-| `eng:resonance` | FRONTIER | `gates/frontier/gate_resonance.py` | cpu-minutes | — |
-| `splice:routeb-dcount` | FRONTIER | `gates/frontier/gate_routeb_dcount.py` | cpu-minutes | — |
-| `cons:gensecant`<br>`splice:secant-general` | PROVEN+GATED | `gates/frontier/gate_secant_general.py` | cpu-minutes | — |
-| `splice:seed-anatomy` | FRONTIER | `gates/frontier/gate_seed_anatomy.py` | cpu-minutes | — |
+| `splice:routeb-dcount` | FRONTIER | `gates/frontier/gate_routeb_dcount.py` | cpu-seconds | — |
+| `cons:gensecant`<br>`splice:secant-general` | FRONTIER | `gates/frontier/gate_secant_general.py` | cpu-seconds | — |
+| `splice:seed-anatomy` | FRONTIER | `gates/frontier/gate_seed_anatomy.py` | cpu-seconds | — |
 | `splice:seed-census` | FRONTIER | `gates/frontier/gate_seed_census.py` | cpu-minutes | — |
-| `splice:seed-mixed` | PROVEN+GATED | `gates/frontier/gate_seed_mixed.py` | cpu-minutes | — |
+| `splice:seed-mixed` | FRONTIER | `gates/frontier/gate_seed_mixed.py` | cpu-seconds | — |
 | `splice:seed-phi-census` | FRONTIER | `gates/frontier/gate_seed_phi_census.py` | cpu-minutes | — |
-| `splice:species-mass`<br>`eng:alignment` | FRONTIER | `gates/frontier/gate_species_mass.py` | cpu-seconds | — |
-| `eng:spectralcut` | FRONTIER | `gates/frontier/gate_spectral_cut.py` | cpu-minutes | — |
-| `cons:starmax`<br>`splice:star-maximum` | FRONTIER | `gates/frontier/gate_star_maximum.py` | cpu-minutes | — |
-| `splice:stratum-rate` | FRONTIER | `gates/frontier/gate_stratum_rate.py` | cpu-seconds | — |
-| `eng:transferlemma` | FRONTIER | `gates/frontier/gate_surplus_transfer.py` | cpu-minutes | — |
-| `eng:taildissect` | FRONTIER | `gates/frontier/gate_tail_dissect.py` | cpu-minutes | — |
+| `cons:starmax`<br>`splice:star-maximum` | FRONTIER | `gates/frontier/gate_star_maximum.py` | cpu-seconds | — |
+| `cons:joint`<br>`cons:gensecant` | FRONTIER | `gates/frontier/gate_stratum_rate.py` | cpu-seconds | — |
 | `splice:value-spread` | FRONTIER | `gates/frontier/gate_value_spread.py` | cpu-minutes | — |
-| `splice:windowed-recurrence` | PROVEN+GATED | `gates/frontier/gate_windowed_recurrence.py` | cpu-seconds | — |
+| `splice:windowed-recurrence` | FRONTIER | `gates/frontier/gate_windowed_recurrence.py` | cpu-seconds | — |
 
-- **`gates/frontier/gate_annihilator.py`** — Round 10 of the graded-rigidity campaign: A2 — the annihilator  
-  regenerate: `python3 gates/frontier/gate_annihilator.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_band_collapse.py`** — Gate: THE REFUTATION of the band-collapse charge (SPLICE round  
+- **`gates/frontier/gate_band_collapse.py`** — Gate: the refutation of the band-collapse charge, the standing  
   regenerate: `python3 gates/frontier/gate_band_collapse.py`  
-  instruments: vanish envelope band_collapse (commit c2afa19)  
-- **`gates/frontier/gate_channel_form.py`** — Gate: the channel form of the folded functionals (ch3 blue pass,  
-  regenerate: `python3 gates/frontier/gate_channel_form.py`  
-- **`gates/frontier/gate_clique_closure.py`** — Round 6 of the graded-rigidity campaign: the clique-closure  
-  regenerate: `python3 gates/frontier/gate_clique_closure.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_cloud_collinearity.py`** — Gate: the cloud collinearity lemma at (16,7).  
-  regenerate: `python3 gates/frontier/gate_cloud_collinearity.py`  
-  instruments: vanish.subgroup  
-- **`gates/frontier/gate_comp_suppression.py`** — Gate: comp-density suppression on derived fibers — the  
-  regenerate: `python3 gates/frontier/gate_comp_suppression.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_crossing_scale.py`** — Round 7b of the graded-rigidity campaign: the crossing regime at  
-  regenerate: `python3 gates/frontier/gate_crossing_scale.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_cut_shower.py`** — Gate: the shower assembly of the general cut bound + the window  
-  regenerate: `python3 gates/frontier/gate_cut_shower.py`  
-  instruments: vanish.VsSpace  
-- **`gates/frontier/gate_deep_capacity.py`** — Gate: the deep capacity theorem at (16,7), p = 65537 — the  
+  instruments: pure python (independent of vanish by design)  
+- **`gates/frontier/gate_deep_capacity.py`** — Gate: the deep capacity theorem at (16,7), p = 65537, the  
   regenerate: `python3 gates/frontier/gate_deep_capacity.py`  
-- **`gates/frontier/gate_derived_anatomy.py`** — Gate: bit anatomy of the derived datum at (16,7,9).  
-  regenerate: `python3 gates/frontier/gate_derived_anatomy.py`  
-  instruments: vanish.subgroup  
-- **`gates/frontier/gate_derived_profile.py`** — Gate: the mean-centered (derived) profile — the three pillars.  
-  regenerate: `python3 gates/frontier/gate_derived_profile.py`  
-- **`gates/frontier/gate_diff_graph.py`** — Round 3 of the graded-rigidity campaign: the exact-minimal  
-  regenerate: `python3 gates/frontier/gate_diff_graph.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_excess_monotonicity.py`** — Gate: excess monotonicity of the collinearity locus at (16,7).  
-  regenerate: `python3 gates/frontier/gate_excess_monotonicity.py`  
-  instruments: vanish.subgroup  
-- **`gates/frontier/gate_graded_census.py`** — The graded D_b census — pinning the graded-rigidity hypothesis  
-  regenerate: `python3 gates/frontier/gate_graded_census.py`  
-  datasets: graded-dbcensus  
-  instruments: vanish  
-- **`gates/frontier/gate_graded_pencils.py`** — Gate: higher-rank pencils and the graded derived dictionary —  
-  regenerate: `python3 gates/frontier/gate_graded_pencils.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_mass_passage.py`** — Gate: the mass-weighting passage (D1) — Lemma M's bookkeeping.  
-  regenerate: `python3 gates/frontier/gate_mass_passage.py`  
-- **`gates/frontier/gate_master_uniform.py`** — Gate: uniform char-0 emptiness of the master class — the  
+- **`gates/frontier/gate_master_uniform.py`** — Gate: uniform char-0 emptiness of the master class, the  
   regenerate: `python3 gates/frontier/gate_master_uniform.py`  
-- **`gates/frontier/gate_order3_ledger.py`** — Gate: the order-3 dependency ledger of the stratum-kod  
-  regenerate: `python3 gates/frontier/gate_order3_ledger.py`  
-- **`gates/frontier/gate_provider_battery.py`** — Gate: THE PROVIDER FALSIFICATION BATTERY (rule 9b, round 20c).  
-  regenerate: `python3 gates/frontier/gate_provider_battery.py`  
-  instruments: vanish soundness::envelope::interface  
-- **`gates/frontier/gate_punctured_marked.py`** — Gate for the punctured-marked collision bound (eng:punctured).  
-  regenerate: `python3 gates/frontier/gate_punctured_marked.py`  
-- **`gates/frontier/gate_resonance.py`** — Round 9 of the graded-rigidity campaign: the resonance  
-  regenerate: `python3 gates/frontier/gate_resonance.py`  
-  datasets: graded-dbcensus  
-  instruments: vanish  
-- **`gates/frontier/gate_routeb_dcount.py`** — Gate: route-(b) counting scan — D(w) = 0 on every measured heavy  
+- **`gates/frontier/gate_routeb_dcount.py`** — Gate: cell measurement of the degenerate-triple count D(w) on the  
   regenerate: `python3 gates/frontier/gate_routeb_dcount.py`  
   instruments: vanish.subgroup, vanish.top_word, vanish.list_decode, vanish.e_syms  
-- **`gates/frontier/gate_secant_general.py`** — Gate: the generalized secant lemma A* (SPLICE round 8,  
+- **`gates/frontier/gate_secant_general.py`** — Gate: the generalized secant lemma A*.  
   regenerate: `python3 gates/frontier/gate_secant_general.py`  
-- **`gates/frontier/gate_seed_anatomy.py`** — Gate: seed anatomy — the antipodal profile law, the tower  
+- **`gates/frontier/gate_seed_anatomy.py`** — Gate: seed anatomy: the antipodal profile law, the tower  
   regenerate: `python3 gates/frontier/gate_seed_anatomy.py`  
   instruments: vanish.subgroup, vanish.e_syms  
-- **`gates/frontier/gate_seed_census.py`** — Gate: the seed census at mu_16 and mu_32 — the minimal-seed list  
+- **`gates/frontier/gate_seed_census.py`** — Gate: the seed census at mu_16 and mu_32 for sigma <= 5.  
   regenerate: `python3 gates/frontier/gate_seed_census.py`  
   instruments: vanish.subgroup, vanish.e_syms  
-- **`gates/frontier/gate_seed_mixed.py`** — Gate: mixed-size seeds are empty; the equal-size cap extends  
+- **`gates/frontier/gate_seed_mixed.py`** — Gate: census of mixed-size seeds at mu_16 and mu_32, and of  
   regenerate: `python3 gates/frontier/gate_seed_mixed.py`  
   instruments: vanish.subgroup, vanish.e_syms  
-- **`gates/frontier/gate_seed_phi_census.py`** — Gate: the phi-collision census at mu_64 — the profile law breaks,  
+- **`gates/frontier/gate_seed_phi_census.py`** — Gate: the phi-collision census at mu_64: the profile law breaks,  
   regenerate: `python3 gates/frontier/gate_seed_phi_census.py`  
   instruments: vanish.subgroup  
-- **`gates/frontier/gate_species_mass.py`** — Gate: species mass triviality at the (16,7,9) level drop.  
-  regenerate: `python3 gates/frontier/gate_species_mass.py`  
-  instruments: vanish.subgroup  
-- **`gates/frontier/gate_spectral_cut.py`** — Round 5 of the graded-rigidity campaign: the spectral face of the  
-  regenerate: `python3 gates/frontier/gate_spectral_cut.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_star_maximum.py`** — Gate: the star-maximum theorem — the lattice top of the  
+- **`gates/frontier/gate_star_maximum.py`** — Gate: the star-maximum theorem, the lattice top of the  
   regenerate: `python3 gates/frontier/gate_star_maximum.py`  
-- **`gates/frontier/gate_stratum_rate.py`** — Gate: the stratum-uniform rate law + the joint extremizer  
+- **`gates/frontier/gate_stratum_rate.py`** — Gate: attainment of the generalized-secant bound by one syndrome  
   regenerate: `python3 gates/frontier/gate_stratum_rate.py`  
-- **`gates/frontier/gate_surplus_transfer.py`** — Round 2 of the graded-rigidity campaign: the perturbation-transfer  
-  regenerate: `python3 gates/frontier/gate_surplus_transfer.py`  
-  instruments: vanish  
-- **`gates/frontier/gate_tail_dissect.py`** — Round 1 of the graded-rigidity campaign: the die-off dissection  
-  regenerate: `python3 gates/frontier/gate_tail_dissect.py`  
-  datasets: graded-dbcensus  
-  instruments: vanish  
-- **`gates/frontier/gate_value_spread.py`** — Gate: the rung's degenerate triples and the value-spread law  
+- **`gates/frontier/gate_value_spread.py`** — Gate: the rung's degenerate triples and the value-spread law.  
   regenerate: `python3 gates/frontier/gate_value_spread.py`  
   instruments: vanish.subgroup, vanish.top_word, vanish.list_decode, vanish.e_syms  
-- **`gates/frontier/gate_windowed_recurrence.py`** — Gate: the windowed-recurrence lemma (WINDOWED-RECURRENCE-2026-08-04).  
+- **`gates/frontier/gate_windowed_recurrence.py`** — Gate: the windowed-recurrence lemma.  
   regenerate: `python3 gates/frontier/gate_windowed_recurrence.py`  
   instruments: vanish.subgroup, vanish.VsSpace, vanish.top_word, vanish.list_decode  
 
@@ -353,21 +299,23 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `cloud:silence`: `gates/ch1_cloud/gate_cloud_identities.py`
 - `cloud:structural`: `gates/ch1_cloud/gate_cloud_identities.py`
 - `cloud:valuation`: `gates/ch1_cloud/gate_cloud_identities.py`
-- `cons:gensecant`: `gates/frontier/gate_secant_general.py`
+- `cons:gensecant`: `gates/frontier/gate_secant_general.py`, `gates/frontier/gate_stratum_rate.py`
+- `cons:joint`: `gates/frontier/gate_stratum_rate.py`
+- `cons:spectrum`: `gates/frontier/gate_deep_capacity.py`
 - `cons:starmax`: `gates/frontier/gate_star_maximum.py`
-- `cut:channel`: `gates/frontier/gate_channel_form.py`
+- `cut:channel`: `gates/ch3_cuts/gate_channel_form.py`
 - `cut:config`: `gates/ch3_cuts/gate_cut_dichotomy.py`
 - `cut:dichotomy`: `gates/ch3_cuts/gate_cut_dichotomy.py`
 - `cut:fire`: `gates/ch3_cuts/gate_cut_dichotomy.py`
 - `cut:folded`: `gates/ch3_cuts/gate_cut_dichotomy.py`
 - `cut:form`: `gates/ch3_cuts/gate_cut_dichotomy.py`
 - `cut:general`: `gates/ch3_cuts/gate_cut_general.py`
-- `cut:interleave`: `gates/frontier/gate_channel_form.py`
-- `cut:shower-assembly`: `gates/frontier/gate_cut_shower.py`
+- `cut:interleave`: `gates/ch3_cuts/gate_channel_form.py`
+- `cut:shower-assembly`: `gates/ch3_cuts/gate_cut_shower.py`
 - `cut:strata`: `gates/ch3_cuts/gate_cut_general.py`
-- `cut:topstratum`: `gates/frontier/gate_channel_form.py`, `gates/frontier/gate_cut_shower.py`
+- `cut:topstratum`: `gates/ch3_cuts/gate_channel_form.py`, `gates/ch3_cuts/gate_cut_shower.py`
 - `cut:twisted`: `gates/ch3_cuts/gate_cut_dichotomy.py`
-- `cut:window`: `gates/frontier/gate_cut_shower.py`
+- `cut:window`: `gates/ch3_cuts/gate_cut_shower.py`
 - `desc:alone`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:antisquare`: `gates/ch4_descent/gate_desc_antisquare.py`
 - `desc:corecharge`: `gates/ch4_descent/gate_desc_even.py`
@@ -375,12 +323,14 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `desc:cutcount`: `gates/ch4_descent/gate_desc_pencils.py`
 - `desc:derived`: `gates/ch4_descent/gate_desc_pencils.py`
 - `desc:derivedformula`: `gates/ch4_descent/gate_desc_pencils.py`
-- `desc:derivedjohnson`: `gates/frontier/gate_graded_pencils.py`
+- `desc:derivedjohnson`: `gates/ch4_descent/gate_graded_pencils.py`
 - `desc:evenpencil`: `gates/ch4_descent/gate_desc_even.py`
 - `desc:evenstratum`: `gates/ch4_descent/gate_desc_even.py`
-- `desc:gradeddict`: `gates/frontier/gate_graded_pencils.py`
-- `desc:gradedpencil`: `gates/frontier/gate_graded_pencils.py`
+- `desc:gradedcharge`: `gates/ch4_descent/gate_graded_pencils.py`
+- `desc:gradeddict`: `gates/ch4_descent/gate_graded_pencils.py`
+- `desc:gradedpencil`: `gates/ch4_descent/gate_graded_pencils.py`
 - `desc:inject`: `gates/ch4_descent/gate_desc_master.py`
+- `desc:interface-scope`: `gates/ch4_descent/gate_provider_battery.py`
 - `desc:master`: `gates/ch4_descent/gate_desc_master.py`
 - `desc:occupancy`: `gates/ch4_descent/gate_desc_occupancy.py`
 - `desc:pencil`: `gates/ch4_descent/gate_desc_pencils.py`
@@ -404,43 +354,36 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `dict:support`: `gates/ch0_dictionary/gate_dict_dictionary.py`
 - `dict:synseq`: `gates/ch0_dictionary/gate_dict_dictionary.py`
 - `eng:addresslaw`: `gates/ch5_engine/gate_eng_addresslaw.py`
-- `eng:alignment`: `gates/frontier/gate_mass_passage.py`, `gates/frontier/gate_species_mass.py`
-- `eng:anatomy`: `gates/ch5_engine/gate_eng_bits.py`, `gates/frontier/gate_derived_anatomy.py`
-- `eng:annihilator`: `gates/frontier/gate_annihilator.py`
+- `eng:alignment`: `gates/ch5_engine/gate_mass_passage.py`, `gates/ch5_engine/gate_species_mass.py`
+- `eng:anatomy`: `gates/ch5_engine/gate_derived_anatomy.py`, `gates/ch5_engine/gate_eng_bits.py`
 - `eng:argument`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
 - `eng:bits`: `gates/ch5_engine/gate_eng_bits.py`
 - `eng:box`: `gates/ch5_engine/gate_eng_solvability.py`
 - `eng:budget`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
 - `eng:cascade`: `gates/ch5_engine/gate_eng_cascade.py`
-- `eng:cliqueclosure`: `gates/frontier/gate_clique_closure.py`
+- `eng:centered`: `gates/ch5_engine/gate_derived_profile.py`
+- `eng:centeredprofile`: `gates/ch5_engine/gate_derived_profile.py`
 - `eng:cocycle`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:collision`: `gates/ch5_engine/gate_eng_collision.py`
-- `eng:compsupp`: `gates/frontier/gate_comp_suppression.py`
 - `eng:congruence`: `gates/ch5_engine/gate_eng_cascade.py`
-- `eng:crossingscale`: `gates/frontier/gate_crossing_scale.py`
 - `eng:degeneration`: `gates/ch5_engine/gate_eng_leveldrop.py`
 - `eng:denominator`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:dictionary`: `gates/ch5_engine/gate_eng_leveldrop.py`
-- `eng:diffgraph`: `gates/frontier/gate_diff_graph.py`
 - `eng:familybound`: `gates/ch5_engine/gate_eng_collision.py`
 - `eng:fold`: `gates/ch5_engine/gate_eng_addresslaw.py`
-- `eng:gradedcensus`: `gates/frontier/gate_graded_census.py`
 - `eng:leveldrop`: `gates/ch5_engine/gate_eng_leveldrop.py`
 - `eng:linear`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
 - `eng:mass`: `gates/ch5_engine/gate_eng_mass.py`
+- `eng:masspassage`: `gates/ch5_engine/gate_mass_passage.py`
 - `eng:monomial`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:occupancy`: `gates/ch5_engine/gate_eng_saddle.py`
 - `eng:profile`: `gates/ch5_engine/gate_eng_saddle.py`
-- `eng:punctured`: `gates/frontier/gate_punctured_marked.py`
-- `eng:resonance`: `gates/frontier/gate_resonance.py`
-- `eng:saddle`: `gates/ch5_engine/gate_eng_saddle.py`, `gates/frontier/gate_punctured_marked.py`
+- `eng:punctacct`: `gates/ch5_engine/gate_punctured_marked.py`
+- `eng:punctured`: `gates/ch5_engine/gate_punctured_marked.py`
+- `eng:saddle`: `gates/ch5_engine/gate_eng_saddle.py`, `gates/ch5_engine/gate_punctured_marked.py`
 - `eng:seed`: `gates/ch5_engine/gate_eng_addresslaw.py`
 - `eng:solvability`: `gates/ch5_engine/gate_eng_solvability.py`
-- `eng:spectralcut`: `gates/frontier/gate_spectral_cut.py`
-- `eng:spectralfilt`: `gates/frontier/gate_clique_closure.py`
 - `eng:standard`: `gates/ch5_engine/gate_eng_solvability.py`, `gates/ch5_engine/gate_eng_solver_identities.py`
-- `eng:taildissect`: `gates/frontier/gate_tail_dissect.py`
-- `eng:transferlemma`: `gates/frontier/gate_surplus_transfer.py`
 - `prime:aaexact`: `gates/ch2_primes/gate_prime_classlaw.py`
 - `prime:accident`: `gates/ch2_primes/gate_prime_descent.py`
 - `prime:average`: `gates/ch2_primes/gate_prime_average.py`
@@ -463,31 +406,19 @@ A **gate** asserts a claim of the streamlined notes v2 and exits nonzero on fail
 - `rig:ladder`: `gates/frontier/gate_master_uniform.py`
 - `rig:uniform`: `gates/frontier/gate_master_uniform.py`
 - `splice:bandcollapse`: `gates/frontier/gate_band_collapse.py`
-- `splice:battery`: `gates/frontier/gate_provider_battery.py`
-- `splice:cloud-collinearity`: `gates/frontier/gate_cloud_collinearity.py`
-- `splice:deepcap`: `gates/frontier/gate_deep_capacity.py`
-- `splice:derived-anatomy`: `gates/frontier/gate_derived_anatomy.py`
-- `splice:derived-profile`: `gates/frontier/gate_derived_profile.py`
-- `splice:excess-monotonicity`: `gates/frontier/gate_excess_monotonicity.py`
+- `splice:battery`: `gates/ch4_descent/gate_provider_battery.py`
+- `splice:deep-capacity`: `gates/frontier/gate_deep_capacity.py`
 - `splice:ft2`: `gates/frontier/gate_band_collapse.py`
-- `splice:interface`: `gates/frontier/gate_provider_battery.py`
-- `splice:killcascade`: `gates/frontier/gate_deep_capacity.py`
+- `splice:interface`: `gates/ch4_descent/gate_provider_battery.py`
 - `splice:m1retraction`: `gates/frontier/gate_band_collapse.py`
-- `splice:mass-passage`: `gates/frontier/gate_mass_passage.py`
-- `splice:moment3`: `gates/frontier/gate_order3_ledger.py`
-- `splice:order3`: `gates/frontier/gate_order3_ledger.py`
-- `splice:polarity`: `gates/frontier/gate_deep_capacity.py`
 - `splice:routeb-dcount`: `gates/frontier/gate_routeb_dcount.py`
-- `splice:rule9b`: `gates/frontier/gate_provider_battery.py`
+- `splice:rule9b`: `gates/ch4_descent/gate_provider_battery.py`
 - `splice:secant-general`: `gates/frontier/gate_secant_general.py`
 - `splice:seed-anatomy`: `gates/frontier/gate_seed_anatomy.py`
 - `splice:seed-census`: `gates/frontier/gate_seed_census.py`
 - `splice:seed-mixed`: `gates/frontier/gate_seed_mixed.py`
 - `splice:seed-phi-census`: `gates/frontier/gate_seed_phi_census.py`
-- `splice:species-mass`: `gates/frontier/gate_species_mass.py`
 - `splice:star-maximum`: `gates/frontier/gate_star_maximum.py`
-- `splice:stratum-rate`: `gates/frontier/gate_stratum_rate.py`
-- `splice:taxonomy`: `gates/frontier/gate_order3_ledger.py`
 - `splice:value-spread`: `gates/frontier/gate_value_spread.py`
 - `splice:windowed-recurrence`: `gates/frontier/gate_windowed_recurrence.py`
 

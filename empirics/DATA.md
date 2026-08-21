@@ -55,14 +55,13 @@ Every dataset carries `card.json` with:
 exploration pass). Verifier scripts stay with their subject areas
 (`landscape/`, `suite/`); they consume the store via relative paths.
 
-## graded-dbcensus (2026-08-09)
+## graded-dbcensus (2026-08-09; hypothesis refuted 2026-08-13)
 Realized partial cores by graded surplus a = m - k' across the cell
-ladder — the empirical basis of the graded bucket-rigidity
-hypothesis (vanish RigidityInterface, PR #63's conditional box
-result). VERDICT: extremal-word cap a = 3 at every cell (s = 16 to
-128) and every stratum (l-independence exact); zero realized cores
-beyond a = 3 anywhere; sampled rates at surplus >= 2 fall with s
-(7e-4 at 64, 2e-4 at 128); randoms 0-2 (Haar creep); AP-structured
-cores NOT enriched. Instrument: gates/frontier/gate_graded_census.py
-(cross-pinned, differential-self-tested). Card:
-data/graded-dbcensus/card.json.
+ladder (16,7)/(32,15) exhaustive, (64,31)/(128,63) sampled, for the
+words top/flip/spiked/random. The counts stand as measurements of
+those words. The word-free surplus cap that was read off them is
+false: a word at Hamming distance one from a codeword has a single
+member at surplus s - 1 - 2 kod owned by C(n - 1, kod) cores (35 at
+(16,7) up to surplus 9), and the battery contained no such word.
+The instrument (gate_graded_census.py) has been removed; the card
+records the refutation. Card: data/graded-dbcensus/card.json.

@@ -1,34 +1,38 @@
-"""Gate: mixed-size seeds are empty; the equal-size cap extends
-through the full range at mu_16 (WINDOWED-RECURRENCE round 6).
+"""Gate: census of mixed-size seeds at mu_16 and mu_32, and of
+equal-size seeds at sigma = 6, 7 on mu_16.
 
-Lemma M (proven, round 6.3): a seed dependence with member sizes
+Lemma M (working notes): a seed dependence with member sizes
 sigma_1 <= sigma_2 <= sigma_3 forces sigma_2 = sigma_3 (top
 coefficient), and for sigma_1 < sigma_2 the small member is
-DETERMINED: E_1 propto P_3 E_2 - P_2 E_3. Mixed seeds are therefore
+determined: E_1 propto P_3 E_2 - P_2 E_3. Mixed seeds are therefore
 membership statistics with zero codimension of freedom. This gate
-certifies their EMPTINESS at the censused domains, plus the sigma =
-6, 7 closure of the equal-size cap at mu_16:
+is the census of those statistics at the censused domains:
 
   mu_16: mixed (3,3,4) (3,4,4) (4,4,5) (4,5,5) (5,5,6) (5,6,6)
-         (6,6,7) (6,7,7) all ZERO; equal sigma = 6, 7 ZERO.
-  mu_32: mixed (3,3,4) (3,4,4) ZERO ((3,4,5) zero identically by
+         (6,6,7) (6,7,7) all zero; equal sigma = 6, 7 zero.
+  mu_32: mixed (3,3,4) (3,4,4) zero ((3,4,5) zero identically by
          Lemma M(i)).
 
-Consequence (round 6.4): at cell (16,7,9) NO mixed-level degenerate
-triple exists for ANY word — the flip list's 8 core-candidate
-triples (all mixed, sizes (3,4,4)) were census-impossible before
-the list structure entered; the heaviness-exclusion residue is the
+Positive controls run first: the same machinery at mu_16 with equal
+sizes (3,3,3) must return 64 and (4,4,4) must return 72, the minimal
+seed counts pinned by gate_seed_census.py; a zero census is only
+meaningful once the engine has found the seeds that exist.
+
+Consequence at cell (16,7,9): no mixed-level degenerate triple
+exists for any word; the flip list's 8 core-candidate triples (all
+mixed, sizes (3,4,4)) were census-impossible before the list
+structure entered; the heaviness-exclusion residue is the
 equal-level design-rigidity statement only.
 """
 
 GATE = {
     "labels": ["splice:seed-mixed"],
-    "notes": "mixed-size seeds empty at mu_16 (all (a,b,b) up to "
-             "(6,7,7)) and mu_32 ((3,3,4),(3,4,4)); equal-size cap "
-             "closed at sigma=6,7 on mu_16 (Lemma M: mixed seeds have "
-             "zero codimension of freedom)",
-    "status": "PROVEN+GATED",
-    "runtime": "cpu-minutes",
+    "notes": "mixed-size seed census: empty at mu_16 (all (a,b,b) up "
+             "to (6,7,7)) and mu_32 ((3,3,4),(3,4,4)); equal sigma=6,7 "
+             "empty on mu_16; positive controls (3,3,3)=64, (4,4,4)=72 "
+             "(Lemma M: mixed seeds have zero codimension of freedom)",
+    "status": "FRONTIER",
+    "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": ["vanish.subgroup", "vanish.e_syms"],
     "supersedes": [],
@@ -107,6 +111,13 @@ def census_mixed(s, sizes, dom):
 
 
 dom16 = [int(x) for x in vanish.subgroup(P, 16)]
+
+# positive controls: the engine must find the known minimal seeds
+for sizes, expect in [((3, 3, 3), 64), ((4, 4, 4), 72)]:
+    n = census_mixed(16, sizes, dom16)
+    print(f"mu_16 control {sizes}: {n} seeds (expect {expect})", flush=True)
+    assert n == expect, f"positive control failed at {sizes}: {n} != {expect}"
+
 for sizes in [(3, 3, 4), (3, 4, 4), (4, 4, 5), (4, 5, 5),
               (5, 5, 6), (5, 6, 6), (6, 6, 7), (6, 7, 7)]:
     n = census_mixed(16, sizes, dom16)
@@ -126,7 +137,7 @@ for sizes in [(3, 3, 4), (3, 4, 4)]:
     print(f"mu_32 mixed {sizes}: {n} seeds", flush=True)
     assert n == 0, f"mixed seed found at mu_32 {sizes}"
 
-print("\nGATE PASS: mixed-size seeds empty at both censused domains; "
-      "equal-size cap extends through sigma = 7 at mu_16 — no "
+print("\nGATE PASS: positive controls hold; mixed-size seeds empty at "
+      "both censused domains and equal sigma = 6, 7 empty at mu_16; no "
       "mixed-level degenerate triple exists at cell (16,7,9) for any "
       "word")

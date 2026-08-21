@@ -1,70 +1,72 @@
-"""Gate: the deep capacity theorem at (16,7), p = 65537 — the
-pair-allowed/deep extension of the epsilon-cube capacity theorem
-(SPLICE round 16, 2026-08-12).
+"""Gate: the deep capacity theorem at (16,7), p = 65537, the
+pair-allowed/deep extension of the epsilon-cube capacity theorem.
 
-THE TWO TWIN ARRANGEMENTS.  The 2,240 stratum-kod collision
-functionals admit two groupings by a 3-subset of fibers: by MISSED SET
-(the census family, phi_vec of the order-3 ledger) and by CORE (the
+The two twin arrangements.  The 2,240 stratum-kod collision
+functionals admit two groupings by a 3-subset of fibers: by missed set
+(the census family, phi_vec of the order-3 ledger) and by core (the
 vote family, Phi^v_{C,x1,x2}(w) = (w-q_C)(x1)V_C(x2) -
 (w-q_C)(x2)V_C(x1), whose vanishing = the vote-map collisions that
-d_b consumes).  The two families are PROJECTIVELY DISJOINT point sets
+d_b consumes).  The two families are projectively disjoint point sets
 in the 9-dim syndrome dual, not related by any domain automorphism
-x -> a x^{+-1} — yet combinatorially isomorphic: identical per-group
+x -> a x^{+-1}, yet combinatorially isomorphic: identical per-group
 rank (3), identical per-group line profile (10 eight-lines, 5
 four-lines, 2 three-lines), identical kill-cascade census, identical
-farness ladder, the SAME eight extremal 7-triple-systems, and
+farness ladder, the same eight extremal 7-triple-systems, and
 identical flip-word profile.  Each family is rank 9 under the
 opposite grouping.
 
-THE POLARITY LAW (census family, proven; 3-line algebra).  Per
+The polarity law (census family, proven; 3-line algebra).  Per
 window Y: Phi_{Y,q1,q2}(b) = alpha - (q1 q2) beta - (q1+q2) gamma
 with alpha = Lam_o(E_Y), beta = Lam_o(zE_Y), gamma = Lam_e(E_Y);
 vanishing pairs = conjugate pairs of the binary quadratic
 A_Y(b) = [[-beta, -gamma], [-gamma, alpha]] (a trace-zero Moebius
 involution).  Rank 1 with kernel at a window point = the 8-lines
 (the point-divisor/star mechanism one level down); rank 2 = an
-involution matching, capped at 4 pairs (NO cross-fiber 5-matching
-admits a rank-<=2 system: finite check, all 56 windows, 0 hits).
+involution matching, capped at 4 pairs (no cross-fiber 5-matching
+admits a rank-<=2 system: finite check over all 56 windows, 0 hits).
 Per-group spectrum: {0,1,2,3,4} u {8} u {40}.
 
-THE KILL-CASCADE AND FARNESS LADDER (finite certificates).  Two
+The kill cascade and farness ladder (finite certificates).  Two
 pencil-mate planes (groups sharing 2 fibers, rank 5) force the whole
 6-pencil: 240 vanishings at t_max = 12 (excluded from the band).
 Non-pencil triple closures realize J planes killed for J in
 {3,4,5,7,8,9,10,21}; J >= 8 forces t_max >= 12; J = 21 = the
-windows through one fiber, killed by the DIVISOR-STAR syndromes at
-N = 21*40 + 35*8 = 1,120, t_max = 14 — the star-maximum extremizers
+windows through one fiber, killed by the divisor-star syndromes at
+N = 21*40 + 35*8 = 1,120, t_max = 14: the star-maximum extremizers
 are the unrestricted lattice top of this arrangement too (one
 species, fourth role).
 
-THE DEEP CAPACITY THEOREM (both families).  For every word with
+The deep capacity theorem (both families).  For every word with
 t_max <= 10 (delta >= 3/8: the band), the total distinct-fiber
 collision count N(b) <= 280 = 7 x 40, attained exactly on eight
 frozen syndromes (rank-8 perps, 1-dim): the eight 7-triple-systems
-on the 8 fibers (each pair of fibers at most once — partial Steiner
+on the 8 fibers (each pair of fibers at most once, partial Steiner
 systems).  Completeness swept: on all sampled 3-dim perps every
-concurrency point with N >= 281 has t_max >= 12.  Vote-family
-corollary (the d_b face): for band-far words,
-sum_cores sum_v [C(lam_v,2) - within-fiber] <= 280, so pure
-pair-free surplus-a members number <= 280/C(1+a,2) — the measured
-die-off's ceiling.  Flip word: N = 192 (2 planes + 16 saturated
-matchings + 24 doubles) in BOTH families, per-core histogram
-{0:6, 2:18, 4:20, 6:10, 8:2}.
+concurrency point with N >= 281 has t_max >= 12.  Flip word: N = 192
+(2 planes + 16 saturated matchings + 24 doubles) in both families,
+per-core histogram {0:6, 2:18, 4:20, 6:10, 8:2}.
 
-CALIBRATION: the flip-word count 192 = direct decoder-side vote
-tally (192); the planted-collision control shows the two families
-are pointwise INEQUIVALENT (a single vote collision activates no
-census functional) — the twin isomorphism is combinatorial, not an
-index bijection.
+Calibration.  The flip-word count 192 = direct decoder-side vote
+tally (192).  Planted-collision control: the two families are
+projectively disjoint (no census functional is proportional to a
+vote functional, checked over all 2,240 x 2,240), so a generic point
+on a planted vote collision activates no census functional and vice
+versa; the gate plants one collision in each family and prints the
+cross-family activation count (0 except with probability ~ 2240/p).
+The twin isomorphism is combinatorial, not an index bijection.
+
+Method.  Ranks, line profiles and the matching cap are checked over
+all 56 groups; t_max is computed by vanish.list_decode (largest
+agreement threshold with a nonempty list).
 """
 
 GATE = {
-    "labels": ["splice:deepcap", "splice:polarity", "splice:killcascade"],
+    "labels": ["cons:spectrum", "splice:deep-capacity"],
     "notes": "deep capacity: polarity law, spectrum {0..4,8,40}, "
              "kill cascade + farness ladder, far top 280 = eight "
              "7-triple-systems, twin arrangements census/vote",
     "status": "FRONTIER",
-    "runtime": "cpu-minutes",
+    "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": [],
     "supersedes": [],
@@ -75,6 +77,7 @@ from itertools import combinations
 from collections import Counter
 import random
 import numpy as np
+import vanish
 
 p = 65537
 s_, k_ = 16, 7
@@ -171,29 +174,19 @@ def word_from_b(bb):
     return {dom[i]: ww[i] for i in range(16)}
 
 def t_max(w, cap=16):
-    vals = [w[x] for x in dom]
-    best = 0
-    for S in combinations(range(16), 7):
-        xs = [dom[i] for i in S]; ys = [vals[i] for i in S]
-        wts = []
-        for i2, xi in enumerate(xs):
-            den = 1
-            for j2, xj in enumerate(xs):
-                if j2 != i2: den = den*(xi-xj) % p
-            wts.append(inv(den))
-        agree = 0
-        for j, x in enumerate(dom):
-            if x in xs:
-                agree += 1; continue
-            num = 1
-            for xj in xs: num = num*(x-xj) % p
-            tot = 0
-            for i2, xi in enumerate(xs):
-                tot = (tot+ys[i2]*wts[i2]*inv(x-xi)) % p
-            if tot*num % p == vals[j]: agree += 1
-        if agree > best: best = agree
-        if best >= cap: return best
-    return best
+    """Largest agreement of a degree-<k_ codeword with w, by
+    vanish.list_decode: the largest threshold t <= cap with a nonempty
+    list (the list at t is exactly the codewords agreeing >= t, so the
+    first nonempty level is the maximum agreement).  Returns cap if
+    the list at cap is nonempty (the callers only compare against
+    values below cap)."""
+    vals = [int(w[x]) % p for x in dom]
+    for t in range(min(cap, s_), k_ - 1, -1):
+        L = vanish.list_decode(p, dom, k_, vals, t)
+        if len(L):
+            return max(sum(1 for a, b_ in zip(vals, c) if a == int(b_))
+                       for c in L) if t < cap else cap
+    return 0
 
 # ---------- census family ----------
 def abg_vecs(Y):
@@ -328,12 +321,12 @@ for i in [0, 17, 42]:
 check("polarity law Phi = alpha - Q beta - P gamma (3 windows, "
       "random b)", ok)
 
-rc = set(rank_rows(CFAM[i]) for i in range(0, 56, 7))
-rv = set(rank_rows(VFAM[i]) for i in range(0, 56, 7))
-rvC = rank_rows(VFAM_C[frozenset(windows[0])])
-check(f"per-group rank 3 both families (census {rc}, vote {rv}); "
-      f"vote per-CORE rank {rvC} = 9",
-      rc == {3} and rv == {3} and rvC == 9)
+rc = set(rank_rows(CFAM[i]) for i in range(56))
+rv = set(rank_rows(VFAM[i]) for i in range(56))
+rvC = set(rank_rows(VFAM_C[frozenset(Y)]) for Y in windows)
+check(f"per-group rank 3 both families, all 56 groups (census {rc}, "
+      f"vote {rv}); vote per-core rank {rvC} = 9",
+      rc == {3} and rv == {3} and rvC == {9})
 
 # ================= leg 2: line spectrum + matching cap ==========
 def normalize3(vec):
@@ -375,7 +368,7 @@ def group_line_profile(vecs):
     return Counter(len(v) for v in seen.values() if len(v) >= 3)
 
 ok_lp = True
-for i in (0, 23, 41):
+for i in range(56):
     pc = group_line_profile(CFAM[i])
     pv = group_line_profile(VFAM[i])
     if dict(pc) != dict(pv):
@@ -383,7 +376,7 @@ for i in (0, 23, 41):
     if pc[8] != 10 or any(sz > 4 for sz in pc if sz != 8):
         ok_lp = False
 check("per-group line profile: exactly 10 eight-lines, short lines "
-      "<= 4, census == vote per aligned group (3 groups)", ok_lp)
+      "<= 4, census == vote per aligned group (all 56 groups)", ok_lp)
 
 def five_matchings(i):
     pts = WPTS[i]
@@ -405,9 +398,9 @@ def five_matchings(i):
         if rank_rows(rows) <= 2: cnt += 1
     return cnt
 
-tot5 = sum(five_matchings(i) for i in range(0, 56, 7))
-check("matching cap: no rank-<=2 cross-fiber 5-matching (8 windows "
-      "checked; full-56 check done in exploration, 0 hits)", tot5 == 0)
+tot5 = sum(five_matchings(i) for i in range(56))
+check("matching cap: no rank-<=2 cross-fiber 5-matching (all 56 "
+      "windows)", tot5 == 0)
 
 # ================= leg 3: kill cascade + ladder =================
 def perp_sample(covs):
@@ -432,6 +425,28 @@ def perp_sample(covs):
         c = piv[r]
         bb[c] = (-sum(Mx[r][c2]*bb[c2] for c2 in range(c+1, 9))) % p
     return bb
+
+# planted-collision control: projective disjointness of the families
+def _proj(vec):
+    for c in range(9):
+        if vec[c] % p:
+            iv = inv(vec[c])
+            return tuple(v*iv % p for v in vec)
+    return None
+CSET = {_proj(v) for i in range(56) for v in CFAM[i]}
+VSET = {_proj(v) for i in range(56) for v in VFAM[i]}
+random.seed(23)
+bC = perp_sample([CFAM[5][3]])      # planted census collision
+bV = perp_sample([VFAM[5][3]])      # planted vote collision
+xC = sum(1 for i in range(56) for v in VFAM[i]
+         if sum(u*x for u, x in zip(v, bC)) % p == 0)
+xV = sum(1 for i in range(56) for v in CFAM[i]
+         if sum(u*x for u, x in zip(v, bV)) % p == 0)
+check(f"planted-collision control: families projectively disjoint "
+      f"({len(CSET)} census, {len(VSET)} vote points, 0 shared); "
+      f"cross-family activations at planted points: census->vote {xC}, "
+      f"vote->census {xV} (measured)",
+      len(CSET) == 2240 and len(VSET) == 2240 and not (CSET & VSET))
 
 def gbasis(fam, i):
     bas = []
@@ -546,7 +561,7 @@ for i in range(56):
 for C, vecs in VFAM_C.items():
     hcV[sum(1 for vec in vecs
             if sum(u*v for u, v in zip(vec, bf)) % p == 0)] += 1
-check(f"flip word: N = 192 in BOTH families; vote per-group "
+check(f"flip word: N = 192 in both families; vote per-group "
       f"{dict(sorted(hgV.items()))} = {{0:14, 2:24, 4:16, 40:2}}; "
       f"per-core {dict(sorted(hcV.items()))}",
       NC == 192 and NV == 192
@@ -628,6 +643,7 @@ for j in (j0, j1):
 check(f"completeness spot-sweep: no band-far point with N >= 281 on "
       f"sampled 3-dim perps (far hits: {fh})", fh == [])
 
-import time as _t
 print(("\nALL PASS" if all(checks) else "\nFAILURES")
       + f" ({len(checks)} checks)")
+import sys
+sys.exit(0 if all(checks) else 1)

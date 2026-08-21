@@ -1,15 +1,15 @@
-"""Gate: the seed census at mu_16 and mu_32 — the minimal-seed list
-caps at sigma = 4 per domain.
+"""Gate: the seed census at mu_16 and mu_32 for sigma <= 5.
 
-A seed at size sigma = three PAIRWISE-DISJOINT sigma-subsets whose
+A seed at size sigma = three pairwise-disjoint sigma-subsets whose
 cloud points are affinely collinear (any such triple is minimal:
 core promotion needs a common part, which disjointness forbids).
-The Seed Size Theorem (WINDOWED-RECURRENCE round 4) predicts a
-per-domain-uniform cap sigma <= 4; with Lemma S this kills
-Bezout-compatible collinearity at every cell with excess e >= 4 over
-a domain where the cap is verified. The seed FAMILY grows with the
-domain (60 dilation orbits at mu_32 sigma = 3 vs 4 at mu_16), so the
-cap — not a fixed list — is the theorem's shape.
+This gate is a census of the seed counts at sigma = 3, 4, 5 over the
+two domains, cross-pinned across three engines.  It is not a cap
+statement: sigma = 6 at mu_32 is nonempty by tower pullback of the
+mu_16 sigma = 3 seeds, so no per-domain-uniform cap sigma <= 4 or 5
+holds and nothing here closes a linear layer.  The seed family grows
+with the domain (60 dilation orbits at mu_32 sigma = 3 vs 4 at
+mu_16).
 
 Three engines, cross-pinned wherever two can run:
   A (pairs)  — global line-hash over all point pairs (the original
@@ -23,25 +23,24 @@ Three engines, cross-pinned wherever two can run:
                invertible diagonal map e_j -> zeta^j e_j — linear, so
                collinearity descends; it permutes index supports, so
                disjointness descends. Found triples are deduped by
-               canonical form and expanded by EXPLICIT orbit size
+               canonical form and expanded by explicit orbit size
                (orbits can be short: 72 at mu_16 sigma = 4 is not a
                multiple of 16).
 
 Cross-pins: mu_16 {sigma 3: 64 = 4 orbits, sigma 4: 72 = 8 orbits,
 sigma 5: 0} on A, B, C; mu_32 sigma 3 = 1,920 = 60 orbits on A, B,
-C; mu_32 sigma 4 = 4,336 = 182 orbits on B = C. THE FINDING: mu_32
-sigma 5 = ZERO (engine C; the 2e10-pair brute force reduced to 6,293
-canonical anchors) — the cap sigma <= 4 holds at the second domain,
-so Bezout-compatible collinearity dies at every cell over mu_32 with
-excess e >= 5, and the linear layer closes there unconditionally.
+C; mu_32 sigma 4 = 4,336 = 182 orbits on B = C; mu_32 sigma 5 = 0
+(engine C; the 2e10-pair brute force reduced to 6,293 canonical
+anchors).  The engine is shared with gate_seed_anatomy.py via
+_seeds.py.
 """
 
 GATE = {
     "labels": ["splice:seed-census"],
-    "notes": "seed census at mu_16 and mu_32, three cross-pinned engines "
-             "(pairs/anchor/orbit): mu_16 {3:64, 4:72, 5:0}, mu_32 "
-             "{3:1920, 4:4336, 5:0}; the cap sigma <= 4 holds at the "
-             "second domain",
+    "notes": "seed census at mu_16 and mu_32 for sigma <= 5, three "
+             "cross-pinned engines (pairs/anchor/orbit): mu_16 {3:64, "
+             "4:72, 5:0}, mu_32 {3:1920, 4:4336, 5:0}; a census, not a "
+             "cap (sigma = 6 at mu_32 is nonempty by tower pullback)",
     "status": "FRONTIER",
     "runtime": "cpu-minutes",
     "datasets": [],
@@ -54,42 +53,12 @@ import itertools
 import numpy as np
 import vanish
 
-p = 65537
-M = (1 << 61) - 1
-
-inv = np.zeros(p, dtype=np.int64)
-inv[1] = 1
-for a in range(2, p):
-    inv[a] = (-(p // a) * inv[p % a]) % p
-
-
-def build_cloud(s, sig):
-    """Cloud points (e_1..e_sig of prod (1 + b x), b in the subset)
-    and support masks for all sig-subsets of mu_s. Symmetric
-    functions via vanish.e_syms (convention pinned: e_syms row =
-    (e_0..e_m) of prod(1 + y x), matching the census)."""
-    dom = vanish.subgroup(p, s)
-    subs = list(itertools.combinations(range(s), sig))
-    rows = np.array([[dom[i] for i in T] for T in subs], dtype=np.uint64)
-    pts = np.asarray(vanish.e_syms(p, rows), dtype=np.int64)[:, 1:]
-    masks = [sum(1 << ix for ix in T) for T in subs]
-    return pts, masks
-
-
-def make_collinear(pts):
-    def collinear(a, b, c):
-        d1 = (pts[b] - pts[a]) % p
-        d2 = (pts[c] - pts[a]) % p
-        nz = np.flatnonzero(d1)
-        if len(nz) == 0:
-            return True
-        lam = d2[nz[0]] * inv[d1[nz[0]]] % p
-        return bool(np.all((d2 - lam * d1) % p == 0))
-    return collinear
+from _seeds import (p, M, inv, build_cloud, make_collinear, census_anchor,
+                    _rot, _canon_triple, _orbit_size, census_orbit)
 
 
 def census_pairs(sig, pts, masks):
-    """Engine A: the original committed machinery, verbatim —
+    """Engine A: the original committed machinery, verbatim:
     global line hash over all point pairs, groups >= 3 inspected."""
     N = pts.shape[0]
     rng = np.random.default_rng(20260808 + sig)
@@ -133,71 +102,6 @@ def census_pairs(sig, pts, masks):
     return seeds
 
 
-def census_anchor(sig, pts, masks, anchors=None):
-    """Engine B/C core: direction grouping at each anchor. With
-    anchors=None, anchor = least member over targets of higher index
-    (each seed found exactly once); with an explicit anchor list,
-    targets = all other points (dedup is the caller's job). Returns
-    the set of found seeds as frozensets of support masks."""
-    N = pts.shape[0]
-    least = anchors is None
-    it = range(N - 2) if least else anchors
-    rng = np.random.default_rng(20260808 + sig)
-    R = rng.integers(1, M, size=sig + 1, dtype=np.int64)
-    collinear = make_collinear(pts)
-    found = set()
-    for a in it:
-        tgt = (np.arange(a + 1, N) if least
-               else np.concatenate([np.arange(a), np.arange(a + 1, N)]))
-        if len(tgt) < 2:
-            continue
-        d = (pts[tgt] - pts[a]) % p
-        n = d.shape[0]
-        lead = (d != 0).argmax(axis=1)
-        lv = d[np.arange(n), lead]
-        dn = d * inv[lv][:, None] % p
-        h = (R[0] * lead) % M
-        for c in range(sig):
-            h = (h + R[1+c] * dn[:, c]) % M
-        order = np.argsort(h, kind="stable")
-        hs = h[order]
-        starts = np.flatnonzero(np.r_[True, hs[1:] != hs[:-1]])
-        ends = np.r_[starts[1:], len(hs)]
-        ma = masks[a]
-        for gi in np.flatnonzero((ends - starts) >= 2):
-            js = [int(tgt[order[u]]) for u in range(starts[gi], ends[gi])
-                  if masks[int(tgt[order[u]])] & ma == 0]
-            for x, y in itertools.combinations(js, 2):
-                if masks[x] & masks[y]:
-                    continue
-                if collinear(a, x, y):     # exact: hashes may merge lines
-                    found.add(frozenset((ma, masks[x], masks[y])))
-    return found
-
-
-def _rot(m, g, s):
-    return ((m << g) | (m >> (s - g))) & ((1 << s) - 1) if g else m
-
-
-def _canon_triple(t3, s):
-    return min(tuple(sorted(_rot(m, g, s) for m in t3)) for g in range(s))
-
-
-def _orbit_size(t3, s):
-    return len({tuple(sorted(_rot(m, g, s) for m in t3)) for g in range(s)})
-
-
-def census_orbit(s, sig, pts, masks):
-    """Engine C: engine B from canonical anchors only, then expand
-    by explicit orbit sizes. Returns (total count, canonical orbits)."""
-    canon = [i for i, m in enumerate(masks)
-             if min(_rot(m, g, s) for g in range(s)) == m]
-    tri = census_anchor(sig, pts, masks, anchors=canon)
-    orbits = {_canon_triple(t, s) for t in tri}
-    total = sum(_orbit_size(t, s) for t in orbits)
-    return total, sorted(orbits)
-
-
 # (s, sigma, engines to run, pinned total, pinned orbit count);
 # a None pin is a finding reported for baking in once measured.
 CELLS = [
@@ -206,7 +110,7 @@ CELLS = [
     (16, 5, "ABC", 0, 0),
     (32, 3, "ABC", 1920, 60),
     (32, 4, "BC", 4336, 182),
-    (32, 5, "C", 0, 0),        # THE FINDING: the cap's second domain
+    (32, 5, "C", 0, 0),
 ]
 
 for s, sig, engines, pin, pin_orb in CELLS:
@@ -220,7 +124,7 @@ for s, sig, engines, pin, pin_orb in CELLS:
     if "C" in engines:
         got["C"], orbits = census_orbit(s, sig, pts, masks)
     vals = sorted(set(got.values()))
-    tag = f"(cross-pin: expect {pin})" if pin is not None else "(THE FINDING)"
+    tag = f"(cross-pin: expect {pin})" if pin is not None else "(unpinned)"
     print(f"mu_{s} sigma = {sig}: {got} seeds, "
           f"{len(orbits) if orbits is not None else '-'} orbits {tag}")
     assert len(vals) == 1, f"engine disagreement at mu_{s} sigma={sig}: {got}"
@@ -231,5 +135,5 @@ for s, sig, engines, pin, pin_orb in CELLS:
         assert len(orbits) == pin_orb, \
             f"orbit pin failed at mu_{s} sigma={sig}: {len(orbits)} != {pin_orb}"
 
-print("\nGATE: engines agree and cross-pins hold at every cell; "
-      "the mu_32 sigma = 5 line is the cap's second domain")
+print("\nGATE: engines agree and cross-pins hold at every cell "
+      "(sigma <= 5 census at mu_16 and mu_32)")

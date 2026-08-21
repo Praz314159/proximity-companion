@@ -1,38 +1,49 @@
-"""Gate: route-(b) counting scan — D(w) = 0 on every measured heavy
-list (TAIL-DOSSIER sec 8; WINDOWED-RECURRENCE round 5).
+"""Gate: cell measurement of the degenerate-triple count D(w) on the
+heavy lists at (16,7) t=9: D = 0 on every populated heavy list.
 
 D(w) = the number of degenerate triples on the list of w: member
 triples whose complement cloud vectors E_f = coeffs of
 prod(1 + b x) are affinely dependent (c1 E1 + c2 E2 + c3 E3 = 0,
-sum c = 0 — level-agnostic, mixed agreement sizes padded). By
+sum c = 0; level-agnostic, mixed agreement sizes padded). By
 Theorem T + Lemma F these are exactly the seed x core promotions
-realizable on the list; the future annihilator proof tolerates
-D = o(rank deficit 2L - (s-k-1)); the a priori phi-bound is
-C(L,2) x kappa (quadratic). THE MEASURED LAW IS STRICTLY STRONGER:
-D = 0 on every populated heavy list.
+realizable on the list.  This gate is a measurement of D at the
+cell; no consumer of the value is claimed (the annihilator-proof
+route that would have consumed a bound D = o(2L - (s-k-1)) is
+withdrawn).  The a priori phi-bound is C(L,2) x kappa (quadratic);
+the measured value is zero on every populated heavy list.
 
-Baseline tier (cpu-minutes), cell (16,7) t=9: sign-flip extremizer
-(L = 18, deficit 28), inverse-law peak (L = 10), inverse-law at the
-j=8 real pair (L = 18), inverse-law j=4 (L = 8) — D = 0 and zero
-coincident cloud points on all; spike words at non-real pairs and
-random controls have L < 3 (heaviness sits where the tier law puts
-it); t=10 flip list collapses to L = 2 (deep excess vacuously safe).
+Positive control (runs first): the same scan on the top word at
+(16,7) t=8 must give L = 809 and D = 9,858, the degenerate-rich rung
+pinned by gate_value_spread.py, so a zero count below is the scan
+finding nothing, not the scan failing to look.
+
+Baseline tier, cell (16,7) t=9: sign-flip extremizer (L = 18,
+deficit 28), inverse-law peak (L = 10), inverse-law at the j=8 real
+pair (L = 18), inverse-law j=4 (L = 8): D = 0 and zero coincident
+cloud points on all; spike words at non-real pairs and random
+controls have L < 3 (heaviness sits where the tier law puts it);
+t=10 flip list collapses to L = 2 (deep excess vacuously safe).
 
 Scale tier (RUN_SCALE=1, ~50 cpu-minutes, decode-dominated), cell
-(32,15) t=17: the record flip word x^15 + x^31 - 4 d_0 + 4 d_16:
-L = 2,678 (a_f histogram {17: 2596, 18: 82}; the remembered record
-value 2,674 differs by 4 — counting-convention discrepancy, flagged
-open), 3.6M member pairs, D(w) = 0 against deficit 5,340.
+(32,15) t=17: the record flip word x^15 + x^31 - 4 d_0 + 4 d_16 at
+p = 65537: L = 2,678 (a_f histogram {17: 2596, 18: 82}), 3.6M
+member pairs, D(w) = 0 against deficit 5,340.  The generic record
+value is L = 2,674 = 2592 + 82 (exact at the large primes of dataset
+s32-accident-probe); p = 65537 carries the accident profile +4 of
+that dataset, so 2,678 = 2,674 + 4 is the expected count at this
+prime, not a counting discrepancy.  The baseline tier does not depend
+on the scale tier's value.
 """
 
 GATE = {
     "labels": ["splice:routeb-dcount"],
-    "notes": "route-(b) counting scan at (16,7) t=9: D(w) = 0 degenerate "
-             "triples on every measured heavy list (sign-flip L=18, "
-             "inverse-law peaks); scale tier RUN_SCALE=1 at (32,15) t=17 "
-             "record flip word L=2678, D=0",
+    "notes": "degenerate-triple count D(w) at (16,7) t=9: D = 0 on "
+             "every measured heavy list (sign-flip L=18, inverse-law "
+             "peaks); positive control top word t=8 D=9858; scale tier "
+             "RUN_SCALE=1 at (32,15) t=17 flip word L=2678 (= 2674 + "
+             "the +4 accident at 65537), D=0",
     "status": "FRONTIER",
-    "runtime": "cpu-minutes",
+    "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": ["vanish.subgroup", "vanish.top_word", "vanish.list_decode", "vanish.e_syms"],
     "supersedes": [],
@@ -124,6 +135,12 @@ def scan(s, k, word, t, label, dom):
 
 s, k = 16, 7
 dom = [int(x) for x in vanish.subgroup(P, s)]
+
+print("positive control, cell (16,7), t = 8 (e = 1):", flush=True)
+top = list(map(int, vanish.top_word(P, s, 8, 0)))
+L, D, nc = scan(s, k, top, 8, "top word (gate_value_spread pin)", dom)
+assert (L, D, nc) == (809, 9858, 0), (L, D, nc)
+
 print("cell (16,7), t = 9 (e = 2):", flush=True)
 
 flip = [(pow(x, 7, P) + pow(x, 15, P)) % P for x in dom]
@@ -165,7 +182,7 @@ if os.environ.get("RUN_SCALE") == "1":
     print("GATE PASS (baseline + scale): D = 0 on every measured "
           "heavy list, both cells")
 else:
-    print("scale tier (32,15) NOT RUN (set RUN_SCALE=1; ~50 min; "
-          "measured 2026-08-08: L = 2678, D = 0, deficit 5340)")
+    print("scale tier (32,15) not run (set RUN_SCALE=1; ~50 min; "
+          "measured: L = 2678, D = 0, deficit 5340)")
     print("GATE PASS (baseline): D = 0 on every measured heavy list "
           "at (16,7)")

@@ -1,12 +1,12 @@
-"""Gate: uniform char-0 emptiness of the master class — the
-pairing-type theorem (ch6 rewrite, 2026-08-10).
+"""Gate: uniform char-0 emptiness of the master class, the
+pairing-type theorem.
 
-THEOREM (rig:uniform). For every two-power s, no pair-free 6-subset
+Theorem (rig:uniform). For every two-power s, no pair-free 6-subset
 S of mu_s \\ {+-1} satisfies e1(S) + e3(S) + e5(S) = 0 in
 characteristic zero.  Consequently (rig:ladder) every a-fold master
 class is empty, at every two-power level.
 
-PROOF STRUCTURE VERIFIED HERE:
+Proof structure verified here:
 (1) [mathematics, in the manuscript] antipodal-pairing lemma: in
     Z[zeta_{2^m}] every vanishing sum of roots of unity pairs as
     eta + (-eta); hence A(S) = 0 iff the 32-monomial exponent
@@ -25,19 +25,19 @@ PROOF STRUCTURE VERIFIED HERE:
           {0, h} for every m: phi Z_(2)-derivable from the
           relations (j0), or 2 phi derivable with even coefficient
           sum (j1).
-    ZERO surviving types  =>  the theorem, uniformly in s.
+    Zero surviving types  =>  the theorem, uniformly in s.
 (3) [leg B] independent exact confirmations: direct enumeration in
     Z[zeta_s] at s = 16 (448 configs) and s = 32 (320,320): zero
     masters.
 (4) [leg C] positive control: with the pair-freeness targets
     removed from PHI, survivors appear immediately (the trivial
-    antipodally-paired family) — the machinery detects genuine
+    antipodally-paired family); the machinery detects genuine
     solution families when they exist.
 """
 
 GATE = {
     "labels": ["rig:uniform", "rig:ladder", "rig:forced"],
-    "notes": "master class char-0 empty at EVERY two-power level: "
+    "notes": "master class char-0 empty at every two-power level: "
              "antipodal pairing + fold descent + finite pairing-type "
              "analysis (77 classes, 0 survivors); replaces per-level "
              "unanimity as the proof of record",

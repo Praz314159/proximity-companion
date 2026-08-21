@@ -1,23 +1,23 @@
-"""Gate: THE REFUTATION of the band-collapse charge (SPLICE round
-17b) — the standing record of why the retracted M1 box certificate
-(vanish c2afa19, delta = 1/3) was unsound, kept green by asserting
-the counterexamples REPRODUCE.
+"""Gate: the refutation of the band-collapse charge, the standing
+record of why the retracted M1 box certificate (vanish c2afa19,
+delta = 1/3) was unsound, kept green by asserting that the
+counterexamples reproduce.
 
-THE REFUTED INEQUALITY. Cell (s, k), s = 2n, channels (kev, kod),
+The refuted inequality. Cell (s, k), s = 2n, channels (kev, kod),
 l* = ceil((n + k - 1)/3). Claimed: for every word w and threshold
 t with 3 (t + 1 - l*) >= n + k - 1,
 
     #{codewords g : agreement(g, w) >= t, pairs(g, w) < l*}
         <=  2 max(|Lam_e(F0)|, |Lam_o(F0)|),   F0 = t - l* + 1,
 
-with Lam_ch(F) the PLAIN channel list. FALSE: planted sub-l*
+with Lam_ch(F) the plain channel list. False: planted sub-l*
 members violate it at every audited cell and both primes (rhs = 0
 against a planted member; the flip word gives 16 > 4 at (16,7),
-t = 9). THE ERROR: thm:tc-ft2's joint list J_F (07_topcut.tex)
-takes channel pairs (g, h) with a COMMON F-fiber witness of PLAIN
+t = 9). The error: thm:tc-ft2's joint list J_F (07_topcut.tex)
+takes channel pairs (g, h) with a common F-fiber witness of plain
 agreement in both channels; an unfolded member's plain
-both-channel agreement is exactly its PAIR count l, so the only
-valid instantiation is F = l — the deep charge's, sound only at
+both-channel agreement is exactly its pair count l, so the only
+valid instantiation is F = l, the deep charge's, sound only at
 l >= l*. Single-fiber (marked) agreement never enters J_F; the
 fiber count t' - l is not a J_F index. The sub-l* strata remain
 priced by genuine mid-band data (the deep-capacity program).
@@ -33,7 +33,7 @@ enumeration exhaustive (k-subset interpolation).
 GATE = {
     "labels": ["splice:m1retraction", "splice:bandcollapse",
                "splice:ft2"],
-    "notes": "REFUTATION record: the band-collapse inequality is "
+    "notes": "refutation record: the band-collapse inequality is "
              "false (planted counterexamples at (16,7)/(16,5), "
              "p = 65537/97; flip word 16 > 4); tc-ft2's J_F needs "
              "a common plain-agreement witness => F = pair count; "
@@ -42,7 +42,7 @@ GATE = {
     "status": "FRONTIER",
     "runtime": "cpu-minutes",
     "datasets": [],
-    "instruments": ["vanish envelope band_collapse (commit c2afa19)"],
+    "instruments": ["pure python (independent of vanish by design)"],
     "supersedes": [],
     "regenerate": "python3 gates/frontier/gate_band_collapse.py",
 }
@@ -193,7 +193,7 @@ class Cellkit:
             rows.append((t, lhs, rhs))
             if lhs > rhs:
                 ok = False
-                print(f"    VIOLATION {label}: t = {t}, "
+                print(f"    violation {label}: t = {t}, "
                       f"lhs = {lhs} > rhs = {rhs}")
         return rows, ok, mem
 
@@ -285,7 +285,7 @@ for label, w in battery(kit, 7):
         check("calibration: flip word has exactly 8 members at "
               f"agreement 9 with 3 pairs (got {n93}) — the pure "
               "pair-free surplus-2 census", n93 == 8)
-check(f"(16,7) p=65537: REFUTED — violations reproduce "
+check(f"(16,7) p=65537: refuted — violations reproduce "
       f"(worst lhs/rhs = {worst[0]:.3f} at {worst[1]})",
       not allok and worst[0] >= 4.0)
 
@@ -299,7 +299,7 @@ for label, w in battery(kit5, 11):
     for t, lhs, rhs in rows:
         if rhs > 0 and lhs / rhs > worst5[0]:
             worst5 = (lhs / rhs, (label, t, lhs, rhs))
-check("(16,5) p=65537: REFUTED — planted violations reproduce "
+check("(16,5) p=65537: refuted — planted violations reproduce "
       "(rhs = 0 against planted sub-l* members)", not allok5)
 
 # ---- leg 3: (16, 7) spot at the accident prime 97 ----

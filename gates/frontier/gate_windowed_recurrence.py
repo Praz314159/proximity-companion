@@ -1,4 +1,4 @@
-"""Gate: the windowed-recurrence lemma (WINDOWED-RECURRENCE-2026-08-04).
+"""Gate: the windowed-recurrence lemma.
 
 The lemma: for every codeword f in the list of a word w, the syndrome
 functional annihilates the shifted space gbar_f * P_{<= a_f - r},
@@ -11,16 +11,21 @@ all window offsets, monomial basis) at (16, 7, 9) on three words
 chosen to cover the lemma's regimes:
 
   - the sign-flip extremizer (the classified family, L = 18),
-  - the inverse-law family peak (the 2026-08-04 discovery, L = 10,
-    the low-recurrence-order solution branch),
+  - the inverse-law family peak (L = 10, the low-recurrence-order
+    solution branch),
   - the top word at t = 8 (the rung: a_f = r, zero-length window
     edge case, L = 810).
 
-The monomial basis makes this a test of the SPANNING conclusion
+The monomial basis makes this a test of the spanning conclusion
 (Lemma 1 + Lemma 2), not just the trivial per-subset vanishing.
 
-Status: PROVEN + GATED (statement and proof in the note; conventions
-pinned here).
+Lemma 3 (the private-point bound) is asserted; the total private-
+point count of the known heavy lists (measured zero, maximal
+clustering) is printed as a measurement and does not affect the
+exit status.
+
+The lemmas live in a working note, not the mainline; the gate is
+their standing verification.
 """
 
 GATE = {
@@ -29,7 +34,7 @@ GATE = {
              "annihilates gbar_f * P_{<= a_f - r} for every listed "
              "codeword, all window offsets, monomial basis, on the sign- "
              "flip extremizer, inverse-law peak, and top word",
-    "status": "PROVEN+GATED",
+    "status": "FRONTIER",
     "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": ["vanish.subgroup", "vanish.VsSpace", "vanish.top_word", "vanish.list_decode"],
@@ -121,13 +126,14 @@ def main():
 
     assert n == 870, f"work counter: {n} != 870"
 
-    # Lemma 3: the private-point bound, plus the measured maximal
-    # clustering of the known heavy lists (zero private points)
+    # Lemma 3: the private-point bound (asserted inside check_private)
     priv = check_private(dom, flip, T, "private points: sign-flip")
     priv += check_private(dom, w, T, "private points: inverse-law")
-    assert priv == 0, \
-        f"known heavy lists measured maximally clustered; got {priv}"
-    print(f"GATE PASS ({n} identities + Lemma 3 profiles)")
+    # measured, not gated: total private points on the known heavy
+    # lists (zero = maximal clustering)
+    print(f"  measured: total private points on the heavy lists = {priv}"
+          + (" (maximally clustered)" if priv == 0 else ""))
+    print(f"GATE PASS ({n} identities + Lemma 3 bound)")
 
 
 if __name__ == "__main__":

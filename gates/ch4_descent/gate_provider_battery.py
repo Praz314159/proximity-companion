@@ -1,47 +1,49 @@
-"""Gate: THE PROVIDER FALSIFICATION BATTERY (rule 9b, round 20c).
-Every shipped interface provider, every data function, against
-exactly-computed truths at (16,7), with the DEGENERATE cases first
-— the discipline that the false cap hypotheses evaded for a month.
+"""Gate: the provider falsification battery. Every shipped interface
+provider, every data function, against exactly computed truths at
+(16,7), with the degenerate cases (codewords, near words, the zero
+word) first.
 
-DEFINITIONS (read from the manuscript, not remembered):
+Definitions, read from the manuscript:
   d_b(a)   >= sum_Y #{f in family through Y : |A_f| >= 2kod+a}
            = sum over f with pairs(f) >= kod, |A_f| >= t of
              C(pairs(f), kod)                      [desc:interface]
-  d_c(l)   >= |Z^(l)(b)|, the r-subsets on which SOME codeword
+  d_c(l)   >= |Z^(l)(b)|, the r-subsets on which some codeword
              agrees with w, containing exactly l antipodal pairs
                                                    [03_cuts]
   d_r(l,m) >= rho_l(2l+m), the partial cores Y of size l whose
              derived list at agreement m is nonempty
                                                    [desc:gradedcharge]
-  A `None` from d_c/d_r asserts the truth is ZERO.
+  A `None` from d_c/d_r asserts the truth is zero.
 
-VERDICT (asserted below, so a regression trips this gate):
-  Trivial            CLEAN on every word including codewords.
-  Shower, Star       CLEAN on every word with NONZERO syndrome;
-                     violated ONLY at b = 0 (codewords), where ch3
-                     explicitly does not define the cut ("fix a
-                     nonzero syndrome b"). Scope condition, not
-                     unsoundness — but the interface hypothesis as
-                     written quantifies over every word and must
-                     exclude b = 0 (codewords are trivial anyway:
-                     |Lam_t| = 1 for t > k).
-  Rigidity(4),       FALSE: violated by codewords AND near words
-  Derived(4)         (d_b truth 56 and 35 against a claimed 1).
-                     Every certificate computed under them is
-                     vacuous (round 20).
+Verdict, asserted below so a regression trips the gate:
+  Trivial        clean on every word including codewords.
+  Shower, Star   clean on every word with nonzero syndrome; violated
+                 only at b = 0 (codewords), where ch3 does not
+                 define the cut ("fix a nonzero syndrome b"). This
+                 is a scope condition, not unsoundness, but the
+                 interface hypothesis as written quantifies over
+                 every word and must exclude b = 0 (codewords are
+                 trivial anyway: |Lam_t| = 1 for t > k).
+
+Positive pin: a word at distance 1 from a codeword has d_b truth
+exactly C(n-1, kod) for every a <= s-1-2kod (the codeword alone,
+through its n-1 intact pairs); every provider's d_b must dominate
+this near-codeword floor.
 """
 
+
 GATE = {
-    "labels": ["splice:battery", "splice:interface", "splice:rule9b"],
+    "labels": ["splice:battery", "splice:interface", "splice:rule9b",
+               "desc:interface-scope"],
     "notes": "provider falsification battery: Trivial clean; "
              "Shower/Star clean off b = 0 (codeword scope gap); "
-             "Rigidity/Derived FALSE by near words and codewords",
+             "near-codeword floor C(n-1,kod) pinned and dominated",
     "status": "FRONTIER",
-    "runtime": "cpu-minutes",
+    "runtime": "cpu-seconds",
     "datasets": [],
-    "instruments": ["vanish soundness::envelope::interface"],
+    "instruments": ["vanish.list_decode", "vanish.subgroup"],
     "supersedes": [],
-    "regenerate": "python3 gates/frontier/gate_provider_battery.py",
+    "regenerate": "python3 gates/ch4_descent/gate_provider_battery.py",
 }
 
 import argparse
@@ -109,12 +111,11 @@ def truth_dr(info, l, m):
         if ln >= t: ys |= set(combinations(sorted(prs), l))
     return len(ys)
 
-# ---- providers: INDEPENDENT mirrors of vanish
+# ---- providers: independent mirrors of vanish
 # src/soundness/envelope/interface.rs (trivial_d_c / shower_d_c /
-# star_d_c / TrivialInterface::d_b / RigidityInterface). The
-# duplication is deliberate — this gate is the Rust's external
-# check — but it is unpinned: a change to either side must be
-# carried to the other by hand. ----
+# star_d_c / TrivialInterface::d_b). The duplication is deliberate,
+# this gate being the Rust's external check, but it is unpinned: a
+# change to either side must be carried to the other by hand. ----
 def stratum_geom(l):
     np_ = s//2
     if 2*l > r: return None
@@ -149,7 +150,7 @@ def dc_star(l):
     return star + point
 
 def db_trivial(a):
-    per = (s - 2*kod)//max(a, 1) if k % 2 == 1 else 1
+    per = (s - 2*kod)//max(a, 1)
     return comb(s//2, kod) * max(per, 1)
 
 PROVIDERS = {
@@ -159,15 +160,9 @@ PROVIDERS = {
                   dr=lambda l, m: comb(s//2, l)),
  "Star":     dict(db=db_trivial, dc=dc_star,
                   dr=lambda l, m: comb(s//2, l)),
- "Rigidity(4)": dict(db=lambda a: 0 if a > 4 else comb(s//2, kod)*(16//(2**min(a,4))),
-                  dc=dc_shower,
-                  dr=lambda l, m: None if (m-(k-2*l)) > 4 else comb(s//2, l)),
- "Derived(4)": dict(db=lambda a: 0 if a > 4 else comb(s//2, kod)*(16//(2**min(a,4))) + (2**(s//2-1) if a == 1 else 0),
-                  dc=dc_shower,
-                  dr=lambda l, m: None if (m-(k-2*l)) > 4 else comb(s//2, l)),
 }
 
-# ---- the battery: DEGENERATE CASES FIRST ----
+# ---- the battery: degenerate cases first ----
 random.seed(args.seed)
 def rand_code():
     g = [random.randrange(p) for _ in range(k)]
@@ -199,15 +194,15 @@ for wname, w in words:
         for a in range(1, 11):
             tr = truth_db(info, a)
             bd = P['db'](a)
-            if tr > (bd if bd else 1):
-                viol[pname].append(f"d_b(a={a}) on {wname}: truth {tr} > bound {bd if bd else 1}")
+            if tr > bd:
+                viol[pname].append(f"d_b(a={a}) on {wname}: truth {tr} > bound {bd}")
                 if not codeword: viol_noncode[pname].append(wname)
         for l in range(0, kod):
             tr = truth_dc(info, l)
             bd = P['dc'](l)
             if bd is None:
                 if tr > 0:
-                    viol[pname].append(f"d_c(l={l}) on {wname}: claimed EMPTY, truth {tr}")
+                    viol[pname].append(f"d_c(l={l}) on {wname}: claimed empty, truth {tr}")
                     if not codeword: viol_noncode[pname].append(wname)
             elif tr > bd:
                 viol[pname].append(f"d_c(l={l}) on {wname}: truth {tr} > bound {bd}")
@@ -218,7 +213,7 @@ for wname, w in words:
                 bd = P['dr'](l, m)
                 if bd is None:
                     if tr > 0:
-                        viol[pname].append(f"d_r(l={l},m={m}) on {wname}: claimed ZERO, truth {tr}")
+                        viol[pname].append(f"d_r(l={l},m={m}) on {wname}: claimed zero, truth {tr}")
                         if not codeword: viol_noncode[pname].append(wname)
                 elif tr > bd:
                     viol[pname].append(f"d_r(l={l},m={m}) on {wname}: truth {tr} > bound {bd}")
@@ -234,16 +229,24 @@ def check(msg, ok):
 for pname in PROVIDERS:
     v, vn = viol[pname], viol_noncode[pname]
     print(f"  {pname:<14} {len(v):3d} violations total, "
-          f"{len(set(vn)):2d} distinct NON-codeword words")
+          f"{len(set(vn)):2d} distinct non-codeword words")
 check("Trivial is clean on every word, codewords included",
       not viol["Trivial"])
 check("Shower is clean off b = 0 (violations only at codewords)",
       not viol_noncode["Shower"] and bool(viol["Shower"]))
 check("Star is clean off b = 0 (violations only at codewords)",
       not viol_noncode["Star"] and bool(viol["Star"]))
-check("Rigidity(4) is FALSE, refuted by NON-codewords too",
-      bool(viol_noncode["Rigidity(4)"]))
-check("Derived(4) is FALSE, refuted by NON-codewords too",
-      bool(viol_noncode["Derived(4)"]))
+# positive pin: the near-codeword floor
+near1 = dict(words)["near, dist 1"]
+info1 = analyse(near1)
+floor = comb(n - 1, kod)
+amax = s - 1 - 2 * kod
+check(f"dist-1 near word: d_b truth == C(n-1,kod) = {floor} for every "
+      f"a <= {amax}",
+      all(truth_db(info1, a) == floor for a in range(1, amax + 1)))
+for pname, P in PROVIDERS.items():
+    check(f"{pname}: d_b(a) >= near-codeword floor {floor} for every "
+          f"a <= {amax}",
+          all(P['db'](a) >= floor for a in range(1, amax + 1)))
 print(("\nALL PASS" if all(checks) else "\nFAILURES")
       + f" ({len(checks)} checks)")

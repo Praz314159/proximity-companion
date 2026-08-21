@@ -20,22 +20,25 @@ section 5.6 fill is written:
       note, recomputed independently (golden-section on the exact
       finite-s free energy, no scipy).
 
+The gate checks s = 32 only, while the theorem is stated for all
+n >= 7 (s = 2^n); this is a single-level instance, not the range.
+
 Fiber counts are exact coefficient extraction from
 prod_e (1 + x z^{nu_e} + x^2 z^{2 nu_e}) — no enumeration.
 """
 
 GATE = {
-    "labels": ["eng:punctured", "eng:saddle"],
+    "labels": ["eng:punctured", "eng:punctacct", "eng:saddle"],
     "notes": "punctured-marked collision bound at s=32: puncture "
              "accounting + clamp exact, Chernoff e^{s Phi_s} dominates "
              "exact fiber counts at shifted demands, even-slot deficit "
              "identity, crossover table re-derived",
-    "status": "FRONTIER",
+    "status": "PROVEN+GATED",
     "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": [],
     "supersedes": [],
-    "regenerate": "python3 gates/frontier/gate_punctured_marked.py",
+    "regenerate": "python3 gates/ch5_engine/gate_punctured_marked.py",
 }
 
 import math

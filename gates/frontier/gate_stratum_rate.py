@@ -1,21 +1,30 @@
-"""Gate: the stratum-uniform rate law + the joint extremizer
-(SPLICE round 7, 2026-08-11).
+"""Gate: attainment of the generalized-secant bound by one syndrome
+at every stratum of (16,7), and the joint extremizer.
 
-All strata (ell, h) of (16,7), both primes: per-stratum sup =
-C(m-1,ell-1) 2^h C(m-ell,h) + (C(m,ell)-C(m-1,ell-1)) 2^{h-1}
-C(m-ell-1,h-1); ratio = (2ell+h)/(2m) = (k+1)/s at EVERY stratum;
-the SAME point-divisor syndrome (evaluation vectors at -1/t0,
-mu/lambda = 1/q0) attains every stratum sup SIMULTANEOUSLY;
-annihilator-exact optimization + random probes as controls.
+Claim.  At every stratum (ell, h) with 2 ell + h = k+1, the
+generalized-secant bound on the number of vanishing collision
+functionals is
+    C(m-1,ell-1) 2^h C(m-ell,h) + (C(m,ell)-C(m-1,ell-1)) 2^{h-1}
+    C(m-ell-1,h-1),
+whose ratio to the stratum total is (2ell+h)/(2m) = (k+1)/s; and
+the same point-divisor syndrome (evaluation vectors at -1/t0,
+mu/lambda = 1/q0) attains the bound at all strata simultaneously.
+
+Method.  For both primes 65537 and 97 the gate builds the stratum
+functionals explicitly, evaluates the two explicit point-divisor
+syndromes, optimizes exactly over the 2-dimensional annihilator
+span, and uses random syndromes as a negative control (they must
+fall strictly below the bound).
 See notes/proximity_clean/STAR-MAXIMUM-GENERAL.md sections 9-10.
 """
 
 GATE = {
-    "labels": ["splice:stratum-rate"],
-    "notes": "stratum-uniform rate law at (16,7), both primes: per- "
-             "stratum sup ratio (k+1)/s at every (ell,h), one point- "
-             "divisor syndrome attains all strata simultaneously; "
-             "annihilator-exact optimum + random probes",
+    "labels": ["cons:joint", "cons:gensecant"],
+    "notes": "generalized-secant bound attained by one syndrome at "
+             "every stratum of (16,7), both primes: ratio (k+1)/s at "
+             "every (ell,h), one point-divisor syndrome attains all "
+             "strata simultaneously; annihilator-exact optimum + "
+             "random probes as control",
     "status": "FRONTIER",
     "runtime": "cpu-seconds",
     "datasets": [],
@@ -56,11 +65,15 @@ def polymul(a, b, p):
     return out
 
 
-def run_stratum(p, ell, h, verbose=True):
-    m = 8
-    dom = subgroup(p, 16); dom_h = subgroup(p, 8)
+def run_stratum(p, ell, h, s=16, k=7, verbose=True):
+    # cell geometry from (s, k): m fibers, cores are r-subsets,
+    # syndrome dimension 2r+3 split as odd r+2 / even r+1
+    m = s // 2
+    r = (k - 1) // 2
+    assert 2*ell + h == k + 1
+    dom = subgroup(p, s); dom_h = subgroup(p, m)
     fib = lambda x: x*x % p
-    d_o, d_e = 5, 4
+    d_o, d_e = r + 2, r + 1
     cores = list(combinations(dom_h, ell)) if ell else [()]
     roots_of = {y: [x for x in dom if fib(x) == y] for y in dom_h}
     vecs, tags = [], []
@@ -124,7 +137,7 @@ def run_stratum(p, ell, h, verbose=True):
     rng = random.Random(9)
     rmax = 0
     for _ in range(4000):
-        b = np.array([rng.randrange(p) for _ in range(9)],
+        b = np.array([rng.randrange(p) for _ in range(d_o + d_e)],
                      dtype=np.int64)
         rmax = max(rmax, int(np.sum((V @ b) % p == 0)))
     ok = all(N == predN for N in results.values()) and \
@@ -144,9 +157,17 @@ def run_stratum(p, ell, h, verbose=True):
     return ok
 
 
-print("=== STRATUM SWEEP (16,7): the per-stratum rate law ===")
-allok = True
-for p in (65537, 97):
-    for (ell, h) in [(3, 2), (2, 4), (1, 6), (0, 8)]:
-        allok &= run_stratum(p, ell, h)
-print(f"\nSTRATUM SWEEP: {'ALL PASS' if allok else 'FAIL'}")
+def main():
+    print("=== stratum sweep (16,7): generalized-secant bound attained "
+          "at every stratum ===")
+    allok = True
+    for p in (65537, 97):
+        for (ell, h) in [(3, 2), (2, 4), (1, 6), (0, 8)]:
+            allok &= run_stratum(p, ell, h)
+    print(f"\nGATE STRATUM-RATE: {'ALL PASS' if allok else 'FAIL'}")
+    return allok
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(0 if main() else 1)

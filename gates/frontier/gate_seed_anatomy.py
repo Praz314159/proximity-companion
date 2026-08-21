@@ -1,31 +1,34 @@
-"""Gate: seed anatomy — the antipodal profile law, the tower
-bijection, and the phi-identities (WINDOWED-RECURRENCE round 5).
+"""Gate: seed anatomy: the antipodal profile law, the tower
+bijection, and the phi-identities.
 
-A member of a seed is ANTIPODAL if its support contains a pair
+A member of a seed is antipodal if its support contains a pair
 {b, -b} (cyclic index gap s/2). Claims gated here:
 
-1. PROFILE CENSUS (a per-domain fact at s <= 32, NOT a universal
-   law — the (0,0,1) stratum appears at mu_64, see
+1. Profile census (a per-domain fact at s <= 32, not a universal
+   law: the (0,0,1) stratum appears at mu_64, see
    gate_seed_phi_census.py): per-member antipodal-pair counts
    (sorted) are exactly (0,1,1) at sigma=3 and (1,1,1) or (2,2,2)
    at sigma=4; at sigma=2 the profiles are (0,0,0)/(1,0,0)/(1,1,1)
-   with the (1,1,1) stratum EXACTLY C(s/2, 3) (the vacuity law:
+   with the (1,1,1) stratum exactly C(s/2, 3) (the vacuity law:
    sigma=1 is vacuously dependent, so every disjoint triple of
-   antipodal pairs descends — this one IS a theorem).
-2. TOWER BIJECTION: the (2,2,2) stratum at sigma=4 (all members
+   antipodal pairs descends; this one is a theorem).
+2. Tower bijection: the (2,2,2) stratum at sigma=4 (all members
    even) equals the sigma=2 census at the half domain, seed-for-seed
    and orbit-for-orbit: 40/6 orbits (mu_16 <- mu_8), 1328/88
    (mu_32 <- mu_16).
-3. LEMMA PHI: with phi_a(z) = (z-a)/(z+a), each antipodal pair
-   {a,-a} in one member forces equal phi_a-products of the OTHER two
+3. Lemma phi: with phi_a(z) = (z-a)/(z+a), each antipodal pair
+   {a,-a} in one member forces equal phi_a-products of the other two
    members' roots (pairs there cancel: phi_a(b)phi_a(-b) = 1).
    Zero failures across every sigma=3 and sigma=4 (1,1,1) orbit.
-4. DETERMINATION (sigma=3 solved): the two identities cross —
-   phi_a(u)phi_a(v)phi_a(w) = phi_a(n), phi_b(...) = phi_b(m) — so
+4. Determination (sigma=3 solved): the two identities cross,
+   phi_a(u)phi_a(v)phi_a(w) = phi_a(n), phi_b(...) = phi_b(m), so
    (a, b, u, v, w) determine the spares rationally; enumerating them
-   and testing mu_s-membership REBUILDS THE CENSUS EXACTLY: 64 at
+   and testing mu_s-membership rebuilds the census exactly: 64 at
    mu_16, 1920 at mu_32.
-5. MONOMIAL LAW: (uvw)^2 mn = (ab)^4 on every sigma=3 seed.
+5. Monomial law (measured only, no proof): (uvw)^2 mn = (ab)^4 on
+   every observed sigma=3 seed at mu_16 and mu_32.
+
+The census engine is shared with gate_seed_census.py via _seeds.py.
 """
 
 GATE = {
@@ -34,9 +37,9 @@ GATE = {
              "tower bijection of the (2,2,2) stratum to the half domain, "
              "Lemma phi identities, rational determination rebuilds the "
              "sigma=3 census (64, 1920), monomial law (uvw)^2 mn = "
-             "(ab)^4",
+             "(ab)^4 (measured only)",
     "status": "FRONTIER",
-    "runtime": "cpu-minutes",
+    "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": ["vanish.subgroup", "vanish.e_syms"],
     "supersedes": [],
@@ -49,92 +52,8 @@ from math import comb
 import numpy as np
 import vanish
 
-p = 65537
-M = (1 << 61) - 1
-
-inv = np.zeros(p, dtype=np.int64)
-inv[1] = 1
-for a in range(2, p):
-    inv[a] = (-(p // a) * inv[p % a]) % p
-
-
-def build_cloud(s, sig):
-    dom = vanish.subgroup(p, s)
-    subs = list(itertools.combinations(range(s), sig))
-    rows = np.array([[dom[i] for i in T] for T in subs], dtype=np.uint64)
-    pts = np.asarray(vanish.e_syms(p, rows), dtype=np.int64)[:, 1:]
-    masks = [sum(1 << ix for ix in T) for T in subs]
-    return pts, masks
-
-
-def make_collinear(pts):
-    def collinear(a, b, c):
-        d1 = (pts[b] - pts[a]) % p
-        d2 = (pts[c] - pts[a]) % p
-        nz = np.flatnonzero(d1)
-        if len(nz) == 0:
-            return True
-        lam = d2[nz[0]] * inv[d1[nz[0]]] % p
-        return bool(np.all((d2 - lam * d1) % p == 0))
-    return collinear
-
-
-def census_anchor(sig, pts, masks, anchors=None):
-    N = pts.shape[0]
-    least = anchors is None
-    it = range(N - 2) if least else anchors
-    rng = np.random.default_rng(20260808 + sig)
-    R = rng.integers(1, M, size=sig + 1, dtype=np.int64)
-    collinear = make_collinear(pts)
-    found = set()
-    for a in it:
-        tgt = (np.arange(a + 1, N) if least
-               else np.concatenate([np.arange(a), np.arange(a + 1, N)]))
-        if len(tgt) < 2:
-            continue
-        d = (pts[tgt] - pts[a]) % p
-        n = d.shape[0]
-        lead = (d != 0).argmax(axis=1)
-        lv = d[np.arange(n), lead]
-        dn = d * inv[lv][:, None] % p
-        h = (R[0] * lead) % M
-        for c in range(sig):
-            h = (h + R[1+c] * dn[:, c]) % M
-        order = np.argsort(h, kind="stable")
-        hs = h[order]
-        starts = np.flatnonzero(np.r_[True, hs[1:] != hs[:-1]])
-        ends = np.r_[starts[1:], len(hs)]
-        ma = masks[a]
-        for gi in np.flatnonzero((ends - starts) >= 2):
-            js = [int(tgt[order[u]]) for u in range(starts[gi], ends[gi])
-                  if masks[int(tgt[order[u]])] & ma == 0]
-            for x, y in itertools.combinations(js, 2):
-                if masks[x] & masks[y]:
-                    continue
-                if collinear(a, x, y):
-                    found.add(frozenset((ma, masks[x], masks[y])))
-    return found
-
-
-def _rot(m, g, s):
-    return ((m << g) | (m >> (s - g))) & ((1 << s) - 1) if g else m
-
-
-def _canon_triple(t3, s):
-    return min(tuple(sorted(_rot(m, g, s) for m in t3)) for g in range(s))
-
-
-def _orbit_size(t3, s):
-    return len({tuple(sorted(_rot(m, g, s) for m in t3)) for g in range(s)})
-
-
-def census_orbit(s, sig, pts, masks):
-    canon = [i for i, m in enumerate(masks)
-             if min(_rot(m, g, s) for g in range(s)) == m]
-    tri = census_anchor(sig, pts, masks, anchors=canon)
-    orbits = {_canon_triple(t, s) for t in tri}
-    total = sum(_orbit_size(t, s) for t in orbits)
-    return total, sorted(orbits)
+from _seeds import (p, M, inv, build_cloud, make_collinear, census_anchor,
+                    _rot, _canon_triple, _orbit_size, census_orbit)
 
 
 def inv_mod(x):

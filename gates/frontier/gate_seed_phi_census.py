@@ -1,32 +1,32 @@
-"""Gate: the phi-collision census at mu_64 — the profile law breaks,
-the cap's >=2-pair front holds (WINDOWED-RECURRENCE round 5.9).
+"""Gate: the phi-collision census at mu_64: the profile law breaks,
+the >=2-pair profiles stay empty.
 
 The phi-calculus turns seed search into collision search: a sigma=3
 seed whose third member carries the pair {a,-a} is a collision
 prod phi_a(T1) = prod phi_a(T2) between disjoint 3-subsets, with the
-spare m DETERMINED as the remaining root of the pencil member
+spare m determined as the remaining root of the pencil member
 through a (product of roots = -a^2 m). This reaches mu_64 — far
-beyond the O(N^2) cloud engines — and finds EVERY sigma=3 seed with
+beyond the O(N^2) cloud engines, and finds every sigma=3 seed with
 at least one antipodal pair ((1,1,1) is analytically empty:
 phi_a is injective, so a pair in one member with single free roots
 in the other two forces a support collision).
 
 Pinned findings:
 - s=32 reproduction: 1,920 seeds, all (0,1,1), 60 orbits — matches
-  gate_seed_census.py exactly, by a DIFFERENT algorithm.
+  gate_seed_census.py exactly, by a different algorithm.
 - s=64: 34,240 seeds with >= 1 pair in 535 orbits, profile split
-  {(0,1,1): 25,856, (0,0,1): 8,384}. THE (0,0,1) STRATUM IS
-  NONEMPTY: the s <= 32 profile law is finite-size suppression, not
-  an obstruction — sub-balanced profiles populate as the domain
+  {(0,1,1): 25,856, (0,0,1): 8,384}. The (0,0,1) stratum is
+  nonempty: the s <= 32 profile law is finite-size suppression, not
+  an obstruction; sub-balanced profiles populate as the domain
   grows. (The pair-free (0,0,0) stratum is outside this
   instrument's reach; mu_64's total sigma=3 census is therefore a
   lower bound here.)
-- sigma=5 profile (2,1,1) — the only >=2-pair profile not killed by
-  phi-injectivity ((2,2,1), (2,2,2) collide supports analytically) —
-  has ZERO members at BOTH s=32 and s=64; indeed zero 2-D identity
+- sigma=5 profile (2,1,1), the only >=2-pair profile not killed by
+  phi-injectivity ((2,2,1), (2,2,2) collide supports analytically),
+  has zero members at both s=32 and s=64; indeed zero 2-D identity
   collisions fire at all, against ~67 expected at s=64 under the
   uniform model: the paired identities are strongly anti-correlated
-  on disjoint triples. The cap's >=2-pair front holds at mu_64.
+  on disjoint triples. The >=2-pair profiles stay empty at mu_64.
 """
 
 GATE = {

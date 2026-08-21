@@ -1,60 +1,69 @@
-"""Gate: higher-rank pencils and the graded derived dictionary —
-the small-strata singleton-retention route (2026-08-09).
+"""Gate: higher-rank pencils and the graded derived dictionary,
+the small-strata singleton-retention route.
 
-SETUP. Cell (s, k), k odd, n = s/2, channel dims (kev, kod). For a
+Setup. Cell (s, k), k odd, n = s/2, channel dims (kev, kod). For a
 partial core Y (an l-subset of the folded domain, l <= kod) let
 g_Y, h_Y interpolate w_e|_Y, w_od|_Y (degree < l) and V_Y(z) =
 prod_{y in Y} (z - y).
 
-LEMMA R (rank-k' pencil). The codewords agreeing with w on both
+Lemma R (rank-k' pencil). The codewords agreeing with w on both
 lifts of every slot of Y are exactly
 
     f(x) = g_Y(x^2) + V_Y(x^2) gamma(x^2)
          + x (h_Y(x^2) + V_Y(x^2) eta(x^2)),
 
-with deg gamma < kev - l, deg eta < kod - l — an affine family of
+with deg gamma < kev - l, deg eta < kod - l, an affine family of
 rank k' = k - 2l. Distinct members agree on at most k' - 1 of the
 available points (their difference is V_Y(x^2)(gammabar(x^2) +
 x etabar(x^2)), degree of the bracket <= k' - 1 in x).
 
-LEMMA D (graded dictionary). A family member agrees with w at an
-available point x iff gamma(x^2) + x eta(x^2) = psi_Y(x), the SAME
+Lemma D (graded dictionary). A family member agrees with w at an
+available point x iff gamma(x^2) + x eta(x^2) = psi_Y(x), the same
 derived value map as the rank-one pencil dictionary, at general
 rank. Hence the class of exact pair-set Y at threshold t is the
 derived list Lam_m(psi_Y) at agreement m = t - 2l over the rank-k'
-derived structure — the small-strata charge is a GRADED D_b.
+derived structure.
 
-LEMMA J (derived Johnson). If m^2 > N (k' - 1) with N = s - 2l,
-the per-Y class is at most N(m - k' + 1)/(m^2 - N(k' - 1)) —
+Lemma J (derived Johnson). If m^2 > N (k' - 1) with N = s - 2l,
+the per-Y class is at most N(m - k' + 1)/(m^2 - N(k' - 1)),
 classical Johnson on the derived family.
 
-MARGINALITY IDENTITY. phi(l) = (t - 2l)^2 - (s - 2l)(k - 1 - 2l)
+The graded charge (desc:gradedcharge). Summing over the realized
+cores, the class-l population at threshold t is at most
+rho_l(t) times the derived-Johnson value, with rho_l(t) the number
+of realized l-cores.
+
+Marginality identity. phi(l) = (t - 2l)^2 - (s - 2l)(k - 1 - 2l)
 has d phi/d l = 2(s + k - 1 - 2t), constant in l: for band
 thresholds t < (s + k - 1)/2 the binding stratum is l = t - n,
-where phi > 0 reduces to z < 2(s - k + 1)/3 + O(1) — the coverage
-curve (1 + 2R)/3. The derived-Johnson condition covers EVERY small
+where phi > 0 reduces to z < 2(s - k + 1)/3 + O(1), the coverage
+curve (1 + 2R)/3. The derived-Johnson condition covers every small
 stratum exactly on the band the coverage split needs.
 
-The gate: (A) parametrization and (B) dictionary verified exactly
-on decoded lists (every class member recovered from its (gamma,
-eta), derived values matched pointwise); (C) pairwise available
-agreement <= k' - 1 exhaustively; (D) per-Y class sizes against
-the derived-Johnson bound with margins; (E) the marginality
-identity as arithmetic across cells; (F) the graded interface
-measurement: realized-Y counts and class sizes by (l, t) — the
-D_b^{(l)} data a graded provider would consume.
+The gate, on decoded (16,7) lists at two primes: (A) parametrization
+and (B) dictionary verified exactly (every class member recovered
+from its (gamma, eta), derived values matched pointwise); (C)
+pairwise available agreement <= k' - 1 exhaustively; (D) per-Y
+class sizes against the derived-Johnson bound with margins; (D')
+the graded charge inequality per stratum; (E) the marginality
+identity as arithmetic across cells; (F) a measurement of the
+realized-core counts and class populations by (l, t), printed for
+the record.
 """
 
+
 GATE = {
-    "labels": ["desc:gradedpencil", "desc:gradeddict", "desc:derivedjohnson"],
+    "labels": ["desc:gradedpencil", "desc:gradeddict", "desc:derivedjohnson",
+               "desc:gradedcharge"],
     "notes": "small-strata singleton retention: rank-k' pencils, graded "
-             "D_b, derived-Johnson bound with coverage-curve validity",
+             "dictionary, derived-Johnson and graded-charge bounds on "
+             "decoded (16,7) lists; realized-core populations measured",
     "status": "FRONTIER",
-    "runtime": "cpu-minutes",
+    "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": ["vanish"],
     "supersedes": [],
-    "regenerate": "python3 gates/frontier/gate_graded_pencils.py",
+    "regenerate": "python3 gates/ch4_descent/gate_graded_pencils.py",
 }
 
 import functools
@@ -64,9 +73,11 @@ import time
 print = functools.partial(print, flush=True)
 from collections import Counter, defaultdict
 from itertools import combinations
-from math import comb
 import numpy as np
 import vanish
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from _lib import word_battery
 
 t0 = time.time()
 checks = []
@@ -89,18 +100,6 @@ def lag(xs, ys, x, p):
     return tot
 
 
-def word_battery(p, s, k):
-    t = k + 1
-    top = [int(x) % p for x in vanish.top_word(p, s, t, 0)]
-    flip = list(top)
-    flip[0] = (-flip[0]) % p
-    flip[s // 2] = (-flip[s // 2]) % p
-    spiked = list(top)
-    spiked[0] = (spiked[0] - 4) % p
-    spiked[s // 2] = (spiked[s // 2] + 4) % p
-    return [("top", top), ("flip", flip), ("spiked", spiked)]
-
-
 def johnson(N, kp, m):
     """Agreement-form Johnson on the derived family; None when the
     quadratic condition fails."""
@@ -109,11 +108,9 @@ def johnson(N, kp, m):
     return N * (m - kp + 1) / (m * m - N * (kp - 1))
 
 
-def run_cell(p, s, k, words, thresholds, cached=None):
-    """cached: optional {(word_name, t): member array} — decoded lists
-    supplied from a carded dataset instead of vanish.list_decode (the
-    (32,15,17) decode is ~40 min single-threaded in the binding; the
-    census campaign already produced and carded the record list)."""
+def run_cell(p, s, k, words, thresholds):
+    """Legs A-D, D' and F on vanish.list_decode lists of each word at
+    each threshold."""
     n = s // 2
     kev, kod = (k + 1) // 2, (k - 1) // 2
     dom = [int(x) for x in vanish.subgroup(p, s)]
@@ -124,11 +121,8 @@ def run_cell(p, s, k, words, thresholds, cached=None):
         wo = [(w[i] - w[i + n]) * pow(2 * dom[i] % p, p - 2, p) % p
               for i in range(n)]
         for t in thresholds:
-            if cached and (name, t) in cached:
-                lst = cached[(name, t)]
-            else:
-                lst = np.asarray(vanish.list_decode(p, dom, k, w, t),
-                                 dtype=np.int64)
+            lst = np.asarray(vanish.list_decode(p, dom, k, w, t),
+                             dtype=np.int64)
             wv = np.array(w, dtype=np.int64)
             # partition by exact pair-set
             classes = defaultdict(list)
@@ -138,7 +132,6 @@ def run_cell(p, s, k, words, thresholds, cached=None):
                 Y = tuple(sorted(c for c, cnt in slots.items() if cnt == 2))
                 classes[Y].append(i)
             byl = Counter(len(Y) for Y in classes)
-            small = {Y: v for Y, v in classes.items() if len(Y) < kod}
             okA = okB = okC = okD = True
             worstJ = None
             for Y, members in classes.items():
@@ -218,6 +211,13 @@ def run_cell(p, s, k, words, thresholds, cached=None):
                      for ell in sorted(byl)}
             print(f"  {name} t={t}: L={lst.shape[0]}  "
                   f"(realized-Y, members) by l: {grade}")
+            okG = True
+            for ell, (rho, pop) in grade.items():
+                if ell >= kod:
+                    continue
+                J = johnson(s - 2 * ell, k - 2 * ell, t - 2 * ell)
+                if J is not None:
+                    okG &= pop <= rho * J
             check(f"{name} t={t}: A rank-k' parametrization (all "
                   f"members, all l <= kod)", okA)
             check(f"{name} t={t}: B graded dictionary psi_Y "
@@ -228,6 +228,8 @@ def run_cell(p, s, k, words, thresholds, cached=None):
                   if worstJ else "no stratum in condition range")
             check(f"{name} t={t}: D derived-Johnson per-Y bound ({wj})",
                   okD)
+            check(f"{name} t={t}: D' graded charge: class-l population "
+                  "<= realized cores x derived Johnson", okG)
 
 
 # ------------------------------------------------------------------
@@ -250,8 +252,8 @@ for (s, k) in [(16, 7), (32, 15), (64, 31), (256, 127), (1 << 21, (1 << 20) - 1)
         z = s - t
         okE &= phi(lmin) == z * (2 * (s - k + 1) - 3 * z)
 check("E marginality: phi linear in l (slope 2(s+k-1-2t)); binding "
-      "stratum l = t-n has phi = z(2(s-k+1) - 3z) — condition IS the "
-      "coverage curve z < 2(s-k+1)/3, all cells to the box", okE)
+      "stratum l = t-n has phi = z(2(s-k+1) - 3z), so the condition is "
+      "the coverage curve z < 2(s-k+1)/3, all cells to the box", okE)
 
 # ------------------------------------------------------------------
 # the decoded-list legs
@@ -260,35 +262,5 @@ run_cell(65537, 16, 7, word_battery(65537, 16, 7), [8, 9, 10])
 wr = [("rand97a", [random.randrange(97) for _ in range(16)]),
       ("rand97b", [random.randrange(97) for _ in range(16)])]
 run_cell(97, 16, 7, wr, [8, 9, 10])
-# (32,15) leg: the spiked/record word only, from the carded census
-# list (record_list.npy), validated member-by-member: every row must
-# be a degree-<15 codeword (16-point interpolation predicts the rest)
-# agreeing with the spiked word on >= 17 points. The exhaustive
-# two-prime (16,7) legs carry the proof burden; this leg is the
-# at-scale sanity + the graded-D_b measurement on the extremal word.
-_p, _s, _k = 65537, 32, 15
-_dom = [int(x) for x in vanish.subgroup(_p, _s)]
-_spiked = dict(word_battery(_p, _s, _k))["spiked"]
-_raw = np.load("/private/tmp/claude-501/-Users-prashanth-Dev-Research"
-               "-cryptography-proximity-explorations/08b1818a-1371-"
-               "4d60-ac02-f5b50b93926b/scratchpad/record_list.npy"
-               ).astype(np.int64)
-_valid = []
-for _row in _raw:
-    _ag = int((_row == np.array(_spiked, dtype=np.int64)).sum())
-    if _ag < 17:
-        continue
-    _pred = [lag(_dom[:16], [int(v) for v in _row[:16]], _dom[_j], _p)
-             for _j in range(16, 32)]
-    if all(_pred[_j - 16] == int(_row[_j]) % _p for _j in range(16, 32)):
-        _valid.append(_row)
-_lst = np.array(_valid, dtype=np.int64)
-check(f"(32,15) cached record list validates: {_lst.shape[0]} of "
-      f"{_raw.shape[0]} rows are codewords agreeing >= 17 with the "
-      f"spiked word (expect the carded 2674-record scope)",
-      _lst.shape[0] >= 2000)
-run_cell(_p, _s, _k, [("spiked", _spiked)], [17],
-         cached={("spiked", 17): _lst})
-
 print(f"\n{'ALL PASS' if all(checks) else 'FAILURES'} "
       f"({len(checks)} checks, {time.time() - t0:.0f}s)")

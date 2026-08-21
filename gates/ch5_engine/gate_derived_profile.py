@@ -13,17 +13,17 @@ throughout (lesson: an unpinned DP hid a shadowing bug for an hour).
 """
 
 GATE = {
-    "labels": ["splice:derived-profile"],
+    "labels": ["eng:centered", "eng:centeredprofile"],
     "notes": "mean-centered derived profile, three pillars at m=32,64: "
              "fiber count within (n'-1)m/4, dominant fiber >= pigeonhole "
              "share (LLT pin), per-fiber tilt delta strictly below 1 on "
              "the +-2 sigma bulk",
-    "status": "FRONTIER",
+    "status": "PROVEN+GATED",
     "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": [],
     "supersedes": [],
-    "regenerate": "python3 gates/frontier/gate_derived_profile.py",
+    "regenerate": "python3 gates/ch5_engine/gate_derived_profile.py",
 }
 
 import math

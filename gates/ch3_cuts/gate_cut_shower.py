@@ -1,15 +1,11 @@
-"""Gate: the shower assembly of the general cut bound + the window
-form of jointness (issue #61, 2026-08-09).
+"""Gate: the shower assembly of the general cut bound, the window
+form of jointness, and the low-strata pencil theorem.
 
-THE REPAIR. The verdict run (FRONTIER-cc) assembled the strata
-per-class, |Lam_t^(l)| <= |Z^(l)|/C(t-2l, r-2l), and lost to
-trivial ownership: the stratified divisor forgets that a member
-owns cut elements across ALL strata. The shower bound
-(dict:ownership) keeps the full divisor:
+The shower bound (dict:ownership) keeps the full divisor,
 
     |Lam_t(w)| <= |Z(b)| / C(t, r),      r = k + 1,
 
-and the cut is bounded stratum-by-stratum where the STRATA live:
+and the cut is bounded stratum by stratum where the strata live:
 
     |Z(b)| <= sum_{l=0}^{kod} 2^{h-1} (N^(l) + J_l(b) C(s/2-l, h))
               + Z^(top),                 h = r - 2l,
@@ -18,7 +14,7 @@ with cut:general supplying each stratum and the top stratum
 (l = r/2, h = 0, sections trivial) counted exactly by its own
 membership condition beta_0(Y) = 0.
 
-LEMMA W (window form of jointness). Let B(z) = sum_n b_n z^n be
+Lemma W (window form of jointness). Let B(z) = sum_n b_n z^n be
 the syndrome polynomial and M_Y(z) = prod_{y in Y} (z^2 - y).
 Then, for |Y| = l and h = r - 2l,
 
@@ -30,49 +26,55 @@ e_m(Y) b_{2m+j}, so the z^j-coefficient is beta_j(Y) for j >= 0;
 multiplying by z^{2l} shifts: beta_j(Y) = [z^{2l+j}](B M_Y), and
 jointness is beta_0 = ... = beta_h = 0.
 
-COROLLARY K (kernel compression). M_Y is an EVEN monic polynomial
+Corollary K (kernel compression). M_Y is an even monic polynomial
 of degree 2l whose coefficients are the signed elementary
 symmetrics of Y. Jointness places its coefficient vector in the
 linear kernel K_B(l) = {even M, deg <= 2l : [z^w](MB) = 0, w in
-[2l, r]} — l + 1 unknowns against h + 1 conditions, so
+[2l, r]} -- l + 1 unknowns against h + 1 conditions, so
 generically dim K_B(l) = max(0, (l+1) - (h+1)) and
 
     J_l(b) <= #{ l-subsets Y of mu_{s/2} : e-vector(Y) in K_B(l) },
 
 a cloud-cut count. At (32,15), generic dim = max(0, 3l - 16) = 0
-for l <= 5: five of the eight strata have joint count ZERO for
-every word with a generic window matrix, and the sup over words
-of the remaining cloud-cut counts is an L_q-layer quantity at
-level s/2 — the word-free residue, stated exactly.
+for l <= 5: five of the eight strata have joint count zero for
+every word with a generic window matrix.
 
-TOP STRATUM. At l = r/2 (rung r = s/2) membership is
+Top stratum. At l = r/2 (rung r = s/2) membership is
 beta_0(Y) = 0 with Y the missed slots. The gate tests the
 identification of this cut with the odd-channel rung cut {Y :
-dd(Y, w_od) = 0} SET-EQUAL, which is what lets B_mult word-free
+dd(Y, w_od) = 0} as sets, which is what lets B_mult word-free
 it (sup = max GS class = 810 at level 16, kod 7).
+
+Theorem P (low-strata pencil) is stated above leg 3; it makes
+J_l(b) <= C(s/2 - 1, l - 1) word-free for 4l - 1 < r + 1, so that
+with trivial J at l in 5..7 and B_mult at the top the (32,15) cut
+bound is word-free with no residue.
 
 The gate: (16,7) exhaustive legs [cut enumerated, strata pinned,
 Lemma W checked at every (l, Y), stratum bounds with exact J,
 top-stratum set identity, shower assembly vs true list sizes];
 (32,15) legs [J_l(b) exact for l <= 8 via both direct and window
 forms, kernel dims d_B(l) vs generic, top-stratum set identity,
-sampled-configuration dichotomy for l in {5,6,7}, and the
-CERTIFIED CURVE at t in [17,21]: shower assembly under measured
-J vs trivial ownership vs the measured-extremal reference].
-Mutation: a corrupted syndrome entry must break the window/direct
-jointness agreement.
+sampled-configuration dichotomy for l in {5,6,7}, the measured-J
+shower curve at t in [17,21] against trivial ownership]; planted
+pencil legs for Theorem P at v in {1,2,4}; and the word-free
+(32,15) curve against trivial ownership. Mutation: a corrupted
+syndrome entry must break the window/direct jointness agreement.
 """
+
 
 GATE = {
     "labels": ["cut:window", "cut:shower-assembly", "cut:topstratum"],
-    "notes": "issue #61 — the l'-corrected occupancy assembly; "
-             "J compressed to cloud-cut counts (word-free residue)",
-    "status": "FRONTIER",
+    "notes": "Lemma W, Theorem P and the top-stratum identity are "
+             "proven and gated exhaustively at (16,7) and on planted "
+             "(32,15) syndromes; the (32,15) word-free curve leg is a "
+             "measurement (shower vs trivial ownership)",
+    "status": "PROVEN+GATED",
     "runtime": "cpu-minutes",
     "datasets": [],
     "instruments": ["vanish.VsSpace"],
     "supersedes": [],
-    "regenerate": "python3 gates/frontier/gate_cut_shower.py",
+    "regenerate": "python3 gates/ch3_cuts/gate_cut_shower.py",
 }
 
 import random
@@ -81,6 +83,9 @@ from itertools import combinations
 from math import comb
 import numpy as np
 import vanish
+import sys as _s, os as _o
+_s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from _lib import word_battery
 
 t0 = time.time()
 checks = []
@@ -201,20 +206,6 @@ def channel_odd(p, s, w):
             for i in range(half)]
 
 
-def word_battery(p, s, k):
-    t = k + 1
-    top = [int(x) % p for x in vanish.top_word(p, s, t, 0)]
-    flip = list(top)
-    flip[0] = (-flip[0]) % p
-    flip[s // 2] = (-flip[s // 2]) % p
-    spiked = list(top)
-    spiked[0] = (spiked[0] - 4) % p
-    spiked[s // 2] = (spiked[s // 2] + 4) % p
-    rand = [random.randrange(p) for _ in range(s)]
-    return [("top", top), ("flip", flip), ("spiked", spiked),
-            ("rand", rand)]
-
-
 # ------------------------------------------------------------------
 # LEG 1: (16,7) exhaustive
 # ------------------------------------------------------------------
@@ -224,7 +215,7 @@ for p in (65537, 97):
     dom = [int(x) for x in vanish.subgroup(p, s)]
     dom_h = [int(x) for x in vanish.subgroup(p, half)]
     anti = {x: (p - x) % p for x in dom}
-    batt = word_battery(p, s, k)
+    batt = word_battery(p, s, k, random)
     if p == 97:
         batt = [("rand", [random.randrange(p) for _ in range(s)])]
     print(f"\n=== (16,7) exhaustive, p = {p} ===")
@@ -289,7 +280,7 @@ for p in (65537, 97):
 p, s, k = 65537, 16, 7
 r, half = k + 1, s // 2
 dom_h = [int(x) for x in vanish.subgroup(p, half)]
-w = word_battery(p, s, k)[0][1]
+w = word_battery(p, s, k, random)[0][1]
 bp = syndrome(p, s, k, w)
 bbad = list(bp)
 bbad[2] = (bbad[2] + 1) % p
@@ -302,13 +293,12 @@ check("mutation: corrupted syndrome shifts the folded functionals",
 # ------------------------------------------------------------------
 # LEG 2: (32,15) — J layer, kernel dims, top identity, curve
 # ------------------------------------------------------------------
-REF_EXTREMAL = {17: 564000, 18: 121000, 19: 40000, 20: 15000, 21: 7200}
 for p in (65537, 97):
     s, k = 32, 15
     r, half = k + 1, s // 2
     dom = [int(x) for x in vanish.subgroup(p, s)]
     dom_h = [int(x) for x in vanish.subgroup(p, half)]
-    batt = word_battery(p, s, k)
+    batt = word_battery(p, s, k, random)
     if p == 97:
         batt = [("rand", [random.randrange(p) for _ in range(s)]),
                 ("rand2", [random.randrange(p) for _ in range(s)])]
@@ -382,38 +372,37 @@ for p in (65537, 97):
         print(f"        cut bound: measured-J {cut_meas:,}; "
               f"J=0 ceiling + B_mult top {cut_wordfree_top:,}; "
               f"trivial C(32,16) = {comb(32, 16):,}")
-        print("        t | shower(measured J) | trivial | extremal-ref")
+        print("        t | shower(measured J) | trivial")
         beats = 0
         for t in range(17, 22):
             sh = cut_meas / comb(t, r)
             tr = comb(32, 16) / comb(t, r)
-            print(f"       {t:2d} | {sh:18,.0f} | {tr:11,.0f} | "
-                  f"{REF_EXTREMAL[t]:11,}")
+            print(f"       {t:2d} | {sh:18,.0f} | {tr:11,.0f}")
             beats += sh < tr
         check(f"{name}: shower beats trivial at {beats}/5 band points",
               beats == 5)
 
 # ------------------------------------------------------------------
-# LEG 3: THEOREM P (low-strata pencil) — planted verification +
+# LEG 3: Theorem P (low-strata pencil), planted verification and
 # the unconditional word-free curve.
 #
-# THEOREM P. Fix b != 0 and a stratum l with 4l - 1 < r + 1 (at
+# Theorem P. Fix b != 0 and a stratum l with 4l - 1 < r + 1 (at
 # (32,15): l <= 4). Write B M_Y = P_low + z^{r+1} P_high per
 # Lemma W (deg P_low, P_high <= 2l - 1; P_low != 0 always, since
 # z^{r+1} | B M_Y is impossible for B != 0 of degree <= r). For
 # any two joint Y, Y', the identity B M_Y M_{Y'} expanded both
-# ways gives P_low M_{Y'} = P'_low M_Y EXACTLY (degrees <= 4l-1
+# ways gives P_low M_{Y'} = P'_low M_Y exactly (degrees <= 4l-1
 # < r+1 admit no interference from the z^{r+1} parts), and
 # likewise for the high parts. Hence rho = P_low/M_Y and sigma =
 # P_high/M_Y are Y-independent; writing their reduced
 # denominators' fiber values as Y_W (nonempty: V = 1 would force
 # P_low = 0), every joint Y contains Y_W, and conversely every
 # l-set containing Y_W is joint. So either J_l(b) = 0 or the
-# joint sets are EXACTLY the pencil {Y : Y_W subseteq Y}:
+# joint sets are exactly the pencil {Y : Y_W subseteq Y}:
 #     J_l(b) = C(s/2 - v, l - v),  v = |Y_W| >= 1,
 # and word-free J_l(b) <= C(s/2 - 1, l - 1).
 #
-# THE SPLIT: l <= (r+1-1)/4 -> pencil theorem; l in {5,6,7} ->
+# The split: l <= (r+1-1)/4 -> pencil theorem; l in {5,6,7} ->
 # trivial C(16, l) (2^{h-1} already small); l = 8 -> B_mult 810.
 # Total word-free, no residue.
 # ------------------------------------------------------------------
@@ -519,7 +508,7 @@ for v in (1, 2, 4):
         expect = ({Yc for Yc in combinations(range(half), ell)
                    if set(Yw_idx) <= set(Yc)} if ell >= v else set())
         okP &= joints == expect
-    check(f"plant v={v}: joint sets at l <= 4 are EXACTLY the "
+    check(f"plant v={v}: joint sets at l <= 4 are exactly the "
           f"pencil over Y_W (J_l = C(16-{v}, l-{v}))", okP)
 
 # the unconditional word-free curve
@@ -531,19 +520,18 @@ jlow = sum(2 ** (r - 2 * ell - 1) * comb(half - 1, ell - 1)
 jmid = sum(2 ** (r - 2 * ell - 1) * comb(half, ell)
            * comb(half - ell, r - 2 * ell) for ell in range(5, 8))
 WF = config + jlow + jmid + 810
-print(f"\n  WORD-FREE cut bound: config {config:,} + pencil-J(l<=4) "
+print(f"\n  word-free cut bound: config {config:,} + pencil-J(l<=4) "
       f"{jlow:,} + trivial-J(5..7) {jmid:,} + B_mult top 810 = {WF:,}"
       f"  (trivial C(32,16) = {comb(32, 16):,})")
-print("        t | word-free shower | trivial | ratio | extremal-ref")
+print("        t | word-free shower | trivial | ratio")
 beats = 0
 for t in range(17, 22):
     sh = WF / comb(t, r)
     tr = comb(32, 16) / comb(t, r)
-    print(f"       {t:2d} | {sh:16,.0f} | {tr:11,.0f} | {tr / sh:5.2f} | "
-          f"{REF_EXTREMAL[t]:11,}")
+    print(f"       {t:2d} | {sh:16,.0f} | {tr:11,.0f} | {tr / sh:5.2f}")
     beats += sh < tr
-check(f"WORD-FREE curve beats trivial ownership at {beats}/5 band points "
-      f"(issue #61 acceptance)", beats == 5)
+check(f"word-free curve beats trivial ownership at {beats}/5 band points",
+      beats == 5)
 
 print(f"\n{'ALL PASS' if all(checks) else 'FAILURES'} "
       f"({len(checks)} checks, {time.time() - t0:.0f}s)")

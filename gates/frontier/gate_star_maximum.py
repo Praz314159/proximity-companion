@@ -1,7 +1,7 @@
-"""Gate: the star-maximum theorem — the lattice top of the
-collision arrangement (SPLICE round 5, 2026-08-10).
+"""Gate: the star-maximum theorem, the lattice top of the
+collision arrangement.
 
-THEOREM (stratum kod; cell (m, r) with m = s/2 fibers, cores =
+Theorem (stratum kod; cell (m, r) with m = s/2 fibers, cores =
 r-subsets, r = (k-1)/2).  For the arrangement of collision
 functionals Phi_{Y,q}(b) = <b^o, (1-Qz)E_Y> - P <b^e, E_Y> in
 dimension 2r+3,
@@ -9,18 +9,18 @@ dimension 2r+3,
     sup_b N(b)  =  (k+1)/s * #functionals,
 
 where N(b) = # functionals vanishing at b (= the stratum cut size
-of the word with syndrome b).  The supremum is attained EXACTLY by
+of the word with syndrome b).  The supremum is attained exactly by
 the point-divisor syndromes: for each fiber t0, the star flat
 (join of the core-planes of all cores containing t0) has co-rank 2,
 and the two optima in its annihilator line are the two roots
 q0 = +-sqrt(t0); the extremal zero set is (all configs on cores
 containing t0) + (all configs through the point q0).
 
-PROOF MECHANISMS (s-generic, verified here):
+Proof mechanisms (s-generic, verified here):
   Lemma A (secants).  Per core the configs sit at (P,Q) =
     (q1+q2, q1 q2).  A line a + bP + cQ = 0 admits at most one
     partner q2 per q1, hence <= (m-r) configs [<= 5 at (16,7)] --
-    UNLESS it is a point-line Q = q0 P - q0^2, which carries all
+    unless it is a point-line Q = q0 P - q0^2, which carries all
     2(m-r-1) configs through q0.
   Lemma B (window cubic forms).  A core-plane is orthogonal to b
     iff <b^o,E_Y> = <b^o,zE_Y> = <b^e,E_Y> = 0; a nonzero window u
@@ -32,15 +32,16 @@ PROOF MECHANISMS (s-generic, verified here):
     f = #orthogonal planes <= C(m-1,r-1), equality only at stars +
     point-lines.
 
-LEGS:
-  A. (16,7): full certificate -- Lemma A on every core (secant
-     histogram {2:464, 4:6, 8:10}, all 8-lines point-lines),
+Legs:
+  A. (16,7): full certificate -- Lemma A on every core (measured
+     secant histogram over all 56 cores {2:25888, 3:128, 4:288,
+     8:560}; every 8-line is a point-line),
      Lemma B (star forms score exactly 21; random forms tiny),
      greedy plane packings reaching 21 are all stars, star flats
      rank 7 with two optima N = 1120 = 2240/2 each obeying the
      point law.  Both primes 65537, 97.
   B. (32,15)-analog (m=16, r=7, dim 17): rate-law prediction made
-     BEFORE measurement -- rank 15, base 720,720, two optima
+     before measurement -- rank 15, base 720,720, two optima
      N = 823,680 = 1,647,360/2, point law, secant max 16 with only
      point-lines, star form kills exactly C(15,6) = 5005.  Both
      primes.
@@ -56,7 +57,7 @@ GATE = {
              "forms, greedy packings; (32,15) analog predicted then "
              "measured",
     "status": "FRONTIER",
-    "runtime": "cpu-minutes",
+    "runtime": "cpu-seconds",
     "datasets": [],
     "instruments": [],
     "supersedes": [],
@@ -334,7 +335,7 @@ if __name__ == '__main__':
     ok &= check_cell(97, 16, 8, 3, full=True, n_greedy=400)
     ok &= check_cell(65537, 32, 16, 7, full=False)
     ok &= check_cell(97, 32, 16, 7, full=False)
-    # rate-discriminating cells: 3/8 and 7/16 — separate the rate
+    # rate-discriminating cells: 3/8 and 7/16 -- separate the rate
     # law (k+1)/s from a coincidental half-law
     ok &= check_cell(65537, 16, 8, 2, full=True, n_greedy=600)
     ok &= check_cell(97, 16, 8, 2, full=True, n_greedy=300)

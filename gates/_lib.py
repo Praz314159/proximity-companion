@@ -59,6 +59,25 @@ def channels(p, dom, w):
     return [int(v) for v in wev], [int(v) for v in wod]
 
 
+def word_battery(p, s, k, rng=None):
+    """The standard word battery at a cell: the top word x^k + x^(s-1)
+    at weight 0, its sign flip at the real pair (slots 0 and s/2), and
+    its (-4, +4) spiked form at the same pair. With rng given, a
+    uniformly random word is appended as a fourth entry."""
+    t = k + 1
+    top = [int(x) % p for x in vanish.top_word(p, s, t, 0)]
+    flip = list(top)
+    flip[0] = (-flip[0]) % p
+    flip[s // 2] = (-flip[s // 2]) % p
+    spiked = list(top)
+    spiked[0] = (spiked[0] - 4) % p
+    spiked[s // 2] = (spiked[s // 2] + 4) % p
+    batt = [("top", top), ("flip", flip), ("spiked", spiked)]
+    if rng is not None:
+        batt.append(("rand", [rng.randrange(p) for _ in range(s)]))
+    return batt
+
+
 def _selftest():
     p = 97
     assert esym(p, [3, 5, 7]) == [1, 15, 71, 8]

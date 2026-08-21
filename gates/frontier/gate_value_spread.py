@@ -1,22 +1,21 @@
-"""Gate: the rung's degenerate triples and the value-spread law
-(WINDOWED-RECURRENCE round 6.5).
+"""Gate: the rung's degenerate triples and the value-spread law.
 
-At (16,7) t = 8 (e = 1) the rung is degenerate-RICH: support-level
+At (16,7) t = 8 (e = 1) the rung is degenerate-rich: support-level
 design rigidity is false. Pins:
   - L = 809 rung members, 29,338 equal-intersection candidates;
   - D(top, t=8) = 9,858 degenerate triples: 9,856 core-6 (sigma=2
     seeds) + 2 core-4 (sigma=4 seeds, both (2,2,2)/even-stratum
     with 4Z-coset cores — the first codeword-realized classified
     seeds);
-  - THE VALUE-SPREAD LAW: over all 59,144 (triple, core-point)
-    events, no two members share a value — pairwise-equal-gap
-    count identically ZERO.
+  - the value-spread law: over all 59,144 (triple, core-point)
+    events, no two members share a value; the pairwise-equal-gap
+    count is identically zero.
 
-Theorem V (proven, round 6.5): for the core-6 population this is
+Theorem V (proven in the working notes): for the core-6 population this is
 Bezout saturation — |A_i n A_j| = 6 = k-1 exhausts the agreement
 budget of distinct codewords, so members disagree everywhere else,
 in particular at core points. Corollary: no sigma = 2 degenerate
-triple descends into the t = 9 list of ANY spiked word (descent
+triple descends into the t = 9 list of any spiked word (descent
 needs two members sharing a spike value at a common core point) —
 the dominant contamination channel from the degenerate-rich rung
 into e >= 2 lists is closed for the whole spiked family.
